@@ -90,7 +90,7 @@ function addCommonOptions(cmd: Command): Command {
     .option('--title <title>', 'Override song title for lyrics search & window header')
     .option('--artist <artist>', 'Override artist name for lyrics search & window header')
     .option('--duration <seconds>', 'Limit max render duration in seconds (great for quick tests)')
-    .option('--transcribe', 'Transcribe lyrics directly from audio using local Whisper (ideal for DJ/Remix)')
+    .option('--transcribe', 'Transcribe lyrics directly from audio using Whisper Local')
     .option('--whisper-model <model>', 'Local Whisper model (base | small | medium)', 'small')
     .option('--whisper-lang <lang>', 'Vocal language for Whisper (auto | id | en)', 'auto')
     .option('--ollama-url <url>', 'Local Ollama server URL', 'http://127.0.0.1:11434')

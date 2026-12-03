@@ -142,7 +142,7 @@ export async function runInteractiveWizard(
   if (audioPath) {
     const pickedSource = await selectMenu<'auto' | 'whisper' | 'manual'>('Lyrics Source', [
       { label: 'Auto (LRCLIB → local Whisper fallback)', hint: 'best for original tracks', value: 'auto' },
-      { label: 'Local Whisper (Auto-Transcribe Audio)', hint: 'best for DJ / Remix / Cover tracks', value: 'whisper' },
+      { label: 'Whisper Local (Auto-Transcribe Audio)', hint: 'transcribe vocals directly from audio', value: 'whisper' },
       { label: 'Manual Lyrics File (.lrc / .txt)', hint: 'use your own lyrics file', value: 'manual' },
     ]);
 
@@ -167,7 +167,7 @@ export async function runInteractiveWizard(
         { label: 'English (en)', value: 'en' },
       ]);
       whisperModel = await selectMenu<WhisperModelChoice>('Local Whisper Model', [
-        { label: 'small (~460MB)', hint: 'recommended — better accuracy for DJ & non-English', value: 'small' },
+        { label: 'small (~460MB)', hint: 'recommended — better accuracy for vocals & non-English', value: 'small' },
         { label: 'base (~150MB)', hint: 'faster & lighter', value: 'base' },
       ]);
     } else {

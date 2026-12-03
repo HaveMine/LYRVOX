@@ -687,7 +687,7 @@
 
         <div class="pane-toolbar">
           <button class="btn btn-sm" id="fetchLrclibBtn">Auto (LRCLIB)</button>
-          <button class="btn btn-sm" id="whisperBtn">Whisper Local (DJ/Remix)</button>
+          <button class="btn btn-sm" id="whisperBtn">Whisper Local</button>
           <select id="whisperLangSelect" class="btn-sm" title="Whisper vocal language">
             <option value="auto">Lang: Auto</option>
             <option value="id">Lang: ID</option>
@@ -907,7 +907,7 @@
         list.innerHTML = `
           <div class="empty-state">
             <h3>No lyric cues yet</h3>
-            <p>Upload an audio file, then click <b>Auto (LRCLIB)</b> for original songs, <b>Whisper Local</b> for DJ/Remix tracks, or <b>Paste LRC/TXT</b>.</p>
+            <p>Upload an audio file, then click <b>Auto (LRCLIB)</b> for synced lyrics, <b>Whisper Local</b> to auto-transcribe directly from audio, or <b>Paste LRC/TXT</b>.</p>
           </div>
         `;
         return;
@@ -1290,7 +1290,7 @@
       const model = $('whisperModelSelect').value;
       const whisperLanguage = $('whisperLangSelect').value;
       $('whisperBtn').disabled = true;
-      setStatus(`Running local Whisper (${model}, lang=${whisperLanguage}) with DJ vocal filter... please wait.`);
+      setStatus(`Running Whisper Local (${model}, lang=${whisperLanguage}) with vocal filter... please wait.`);
       try {
         const res = await fetch('/api/lyrics/whisper', {
           method: 'POST',

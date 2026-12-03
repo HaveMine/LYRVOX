@@ -7,7 +7,7 @@ Create **60fps code-syntax music lyric videos** (VS Code IDE & Terminal styles) 
 - **Interactive CLI (`lyrvox`):** Arrow-key wizard with zero flags to memorize.
 - **Smart Lyrics Pipeline:**
   - Auto-detects song metadata (with downloader filename cleanup) & fetches synced `.lrc` from **LRCLIB** (free, no API key).
-  - **Local Whisper (`whisper.cpp`)** auto-transcription with FFmpeg vocal isolation & phrase merging — ideal for DJ / Remix / Cover tracks.
+  - **Whisper Local (`whisper.cpp`)** auto-transcription with FFmpeg vocal isolation & phrase merging — transcribes lyrics directly from any audio file.
   - Manual `.lrc` or `.txt` import.
 - **3 Animation Modes:** `hybrid`, `pure`, and `metaphor` (uses local **Ollama** if running, with seamless **Smart Rule-Based Fallback**).
 - **60fps Remotion + Shiki Renderer:** Authentic VS Code themes (`tokyo-night`, `dracula`, `catppuccin-mocha`, `one-dark-pro`, `github-dark`, `monokai`), 6 code languages (`ts`, `py`, `cpp`, `rust`, `go`, `bash`), beat-reactive glow/equalizer, and `9:16`, `16:9`, `1:1` aspect ratios.
@@ -24,7 +24,7 @@ Create **60fps code-syntax music lyric videos** (VS Code IDE & Terminal styles) 
   - macOS: `brew install ffmpeg`
 
 ### Optional
-- **C++ build tools (`make` & `g++`)** — only needed if you want **Local Whisper (`whisper.cpp`)** auto-transcription for DJ / Remix / Cover tracks (compiled & model downloaded automatically on first use):
+- **C++ build tools (`make` & `g++`)** — only needed if you want **Whisper Local (`whisper.cpp`)** auto-transcription directly from audio (compiled & model downloaded automatically on first use):
   - Ubuntu / Debian: `sudo apt install build-essential`
   - Arch Linux: `sudo pacman -S base-devel`
   - macOS: `xcode-select --install`
@@ -71,8 +71,8 @@ lyrvox song.mp3
 # Direct CLI render (60fps MP4)
 lyrvox render song.mp3 --mode hybrid --theme tokyo-night --ratio 9:16
 
-# Direct DJ / Remix auto-transcribe with local Whisper
-lyrvox render dj_remix.mp3 --transcribe --whisper-lang id --mode hybrid
+# Auto-transcribe lyrics directly from audio with Whisper Local
+lyrvox render song.mp3 --transcribe --whisper-lang id --mode hybrid
 
 # List all supported modes, styles, themes, languages, and aspect ratios
 lyrvox options

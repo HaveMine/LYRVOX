@@ -246,7 +246,7 @@ export async function startWebStudioServer(options?: {
 
         if (!found) {
           sendJson(res, 404, {
-            error: `No lyrics found on LRCLIB for "${body.artist} - ${body.title}". Try Local Whisper for DJ/Remix tracks or paste lyrics manually.`,
+            error: `No lyrics found on LRCLIB for "${body.artist} - ${body.title}". Try Whisper Local to auto-transcribe from audio or paste lyrics manually.`,
           });
           return;
         }
