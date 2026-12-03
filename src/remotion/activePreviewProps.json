@@ -1,1 +1,2336 @@
-{}
+{
+  "title": "Shawn Mendes - Treat You Better",
+  "artist": "ShawnMendesVEVO",
+  "fileName": "shawn_mendes_treat_you_better.rs",
+  "audioFileName": "track.mp3",
+  "fps": 60,
+  "width": 1080,
+  "height": 1080,
+  "durationInFrames": 15381,
+  "themeName": "one-dark-pro",
+  "theme": {
+    "name": "one-dark-pro",
+    "shikiTheme": "one-dark-pro",
+    "label": "One Dark Pro",
+    "bg": "#181a1f",
+    "bgAccent": "#282c34",
+    "editorBg": "#282c34",
+    "chromeBg": "#21252b",
+    "sidebarBg": "#1d2026",
+    "border": "#353b45",
+    "fg": "#abb2bf",
+    "muted": "#5c6370",
+    "accent": "#61afef",
+    "glow": "rgba(97, 175, 239, 0.32)",
+    "error": "#e06c75",
+    "success": "#98c379",
+    "warning": "#e5c07b",
+    "lineNumber": "#4b5263",
+    "activeLineBg": "rgba(97, 175, 239, 0.08)"
+  },
+  "visualStyle": "vscode",
+  "mode": "pure",
+  "language": "rust",
+  "engineLabel": "Pure Syntax",
+  "cues": [
+    {
+      "id": 0,
+      "startSec": 34.64,
+      "endSec": 39.4,
+      "originalLyric": "I won't lie to you",
+      "codeText": "let won = \"I won't lie to you\";",
+      "lines": [
+        {
+          "raw": "let won = \"I won't lie to you\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "won",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I won't lie to you\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 1,
+      "startSec": 39.4,
+      "endSec": 45.58,
+      "originalLyric": "I know he's just not right for you",
+      "codeText": "println!(\"I know he's just not right for you\");",
+      "lines": [
+        {
+          "raw": "println!(\"I know he's just not right for you\");",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "println!",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I know he's just not right for you\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ");",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 2,
+      "startSec": 45.58,
+      "endSec": 47.15,
+      "originalLyric": "And you can tell me if I'm off",
+      "codeText": "heart.send(\"And you can tell me if I'm off\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"And you can tell me if I'm off\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"And you can tell me if I'm off\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 3,
+      "startSec": 47.15,
+      "endSec": 48.73,
+      "originalLyric": "But I see it on your face",
+      "codeText": "if playing { emit(\"But I see it on your face\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"But I see it on your face\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"But I see it on your face\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 4,
+      "startSec": 48.73,
+      "endSec": 51.3,
+      "originalLyric": "When you say that he's the one that you want",
+      "codeText": "Some(\"When you say that he's the one that you want\")",
+      "lines": [
+        {
+          "raw": "Some(\"When you say that he's the one that you want\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"When you say that he's the one that you want\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 5,
+      "startSec": 51.3,
+      "endSec": 52.95,
+      "originalLyric": "And you're spending all your time",
+      "codeText": "let spending = \"And you're spending all your time\";",
+      "lines": [
+        {
+          "raw": "let spending = \"And you're spending all your time\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "spending",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"And you're spending all your time\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 6,
+      "startSec": 52.95,
+      "endSec": 54.52,
+      "originalLyric": "In this wrong situation",
+      "codeText": "println!(\"In this wrong situation\");",
+      "lines": [
+        {
+          "raw": "println!(\"In this wrong situation\");",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "println!",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"In this wrong situation\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ");",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 7,
+      "startSec": 54.52,
+      "endSec": 56.98,
+      "originalLyric": "And anytime you want it to stop",
+      "codeText": "heart.send(\"And anytime you want it to stop\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"And anytime you want it to stop\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"And anytime you want it to stop\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 8,
+      "startSec": 56.98,
+      "endSec": 62.31,
+      "originalLyric": "I know I can treat you better than he can",
+      "codeText": "if playing { emit(\"I know I can treat you better than he can\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"I know I can treat you better than he can\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I know I can treat you better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 9,
+      "startSec": 62.31,
+      "endSec": 68.16,
+      "originalLyric": "And any girl like you deserves a gentleman",
+      "codeText": "Some(\"And any girl like you deserves a gentleman\")",
+      "lines": [
+        {
+          "raw": "Some(\"And any girl like you deserves a gentleman\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"And any girl like you deserves a gentleman\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 10,
+      "startSec": 68.16,
+      "endSec": 69.99,
+      "originalLyric": "Tell me why are we wasting time",
+      "codeText": "let tell = \"Tell me why are we wasting time\";",
+      "lines": [
+        {
+          "raw": "let tell = \"Tell me why are we wasting time\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "tell",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Tell me why are we wasting time\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 11,
+      "startSec": 69.99,
+      "endSec": 71.89,
+      "originalLyric": "On all your wasted crying",
+      "codeText": "Err(\"On all your wasted crying\")?;",
+      "lines": [
+        {
+          "raw": "Err(\"On all your wasted crying\")?;",
+          "isComment": false,
+          "kind": "error",
+          "tokens": [
+            {
+              "content": "Err",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"On all your wasted crying\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")?;",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "error"
+    },
+    {
+      "id": 12,
+      "startSec": 71.89,
+      "endSec": 74.27,
+      "originalLyric": "When you should be with me instead",
+      "codeText": "heart.send(\"When you should be with me instead\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"When you should be with me instead\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"When you should be with me instead\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 13,
+      "startSec": 74.27,
+      "endSec": 79.21,
+      "originalLyric": "I know I can treat you better",
+      "codeText": "if playing { emit(\"I know I can treat you better\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"I know I can treat you better\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I know I can treat you better\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 14,
+      "startSec": 79.21,
+      "endSec": 81.84,
+      "originalLyric": "Better than he can",
+      "codeText": "Some(\"Better than he can\")",
+      "lines": [
+        {
+          "raw": "Some(\"Better than he can\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 15,
+      "startSec": 81.84,
+      "endSec": 82.44,
+      "originalLyric": "Better than he can",
+      "codeText": "let better = \"Better than he can\";",
+      "lines": [
+        {
+          "raw": "let better = \"Better than he can\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "better",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 16,
+      "startSec": 82.11,
+      "endSec": 82.71,
+      "originalLyric": "Better than he can",
+      "codeText": "println!(\"Better than he can\");",
+      "lines": [
+        {
+          "raw": "println!(\"Better than he can\");",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "println!",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ");",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 17,
+      "startSec": 82.62,
+      "endSec": 85.89,
+      "originalLyric": "I'll stop time for you",
+      "codeText": "heart.send(\"I'll stop time for you\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"I'll stop time for you\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I'll stop time for you\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 18,
+      "startSec": 85.89,
+      "endSec": 91.91,
+      "originalLyric": "The second you say you'd like me too",
+      "codeText": "if playing { emit(\"The second you say you'd like me too\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"The second you say you'd like me too\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"The second you say you'd like me too\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 19,
+      "startSec": 91.91,
+      "endSec": 95.16,
+      "originalLyric": "I just wanna give you the loving that you're missing",
+      "codeText": "Some(\"I just wanna give you the loving that you're missing\")",
+      "lines": [
+        {
+          "raw": "Some(\"I just wanna give you the loving that you're missing\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I just wanna give you the loving that you're missing\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 20,
+      "startSec": 95.16,
+      "endSec": 97.76,
+      "originalLyric": "Baby, just to wake up with you",
+      "codeText": "let baby = \"Baby, just to wake up with you\";",
+      "lines": [
+        {
+          "raw": "let baby = \"Baby, just to wake up with you\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "baby",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Baby, just to wake up with you\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 21,
+      "startSec": 97.76,
+      "endSec": 100.95,
+      "originalLyric": "Would be everything I need and this could be so different",
+      "codeText": "println!(\"Would be everything I need and this could be so different\");",
+      "lines": [
+        {
+          "raw": "println!(\"Would be everything I need and this could be so different\");",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "println!",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Would be everything I need and this could be so different\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ");",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 22,
+      "startSec": 100.95,
+      "endSec": 103.06,
+      "originalLyric": "Tell me what you want to do",
+      "codeText": "heart.send(\"Tell me what you want to do\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"Tell me what you want to do\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Tell me what you want to do\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 23,
+      "startSec": 103.06,
+      "endSec": 108.58,
+      "originalLyric": "'Cause I know I can treat you better than he can",
+      "codeText": "if playing { emit(\"'Cause I know I can treat you better than he can\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"'Cause I know I can treat you better than he can\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"'Cause I know I can treat you better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 24,
+      "startSec": 108.58,
+      "endSec": 114.43,
+      "originalLyric": "And any girl like you deserves a gentleman",
+      "codeText": "Some(\"And any girl like you deserves a gentleman\")",
+      "lines": [
+        {
+          "raw": "Some(\"And any girl like you deserves a gentleman\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"And any girl like you deserves a gentleman\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 25,
+      "startSec": 114.43,
+      "endSec": 116.52,
+      "originalLyric": "Tell me why are we wasting time",
+      "codeText": "let tell = \"Tell me why are we wasting time\";",
+      "lines": [
+        {
+          "raw": "let tell = \"Tell me why are we wasting time\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "tell",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Tell me why are we wasting time\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 26,
+      "startSec": 116.52,
+      "endSec": 118.14,
+      "originalLyric": "On all your wasted crying",
+      "codeText": "Err(\"On all your wasted crying\")?;",
+      "lines": [
+        {
+          "raw": "Err(\"On all your wasted crying\")?;",
+          "isComment": false,
+          "kind": "error",
+          "tokens": [
+            {
+              "content": "Err",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"On all your wasted crying\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")?;",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "error"
+    },
+    {
+      "id": 27,
+      "startSec": 118.14,
+      "endSec": 120.28,
+      "originalLyric": "When you should be with me instead",
+      "codeText": "heart.send(\"When you should be with me instead\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"When you should be with me instead\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"When you should be with me instead\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 28,
+      "startSec": 120.28,
+      "endSec": 125.54,
+      "originalLyric": "I know I can treat you better",
+      "codeText": "if playing { emit(\"I know I can treat you better\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"I know I can treat you better\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I know I can treat you better\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 29,
+      "startSec": 125.54,
+      "endSec": 131.31,
+      "originalLyric": "Better than he can",
+      "codeText": "Some(\"Better than he can\")",
+      "lines": [
+        {
+          "raw": "Some(\"Better than he can\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 30,
+      "startSec": 131.31,
+      "endSec": 137.42,
+      "originalLyric": "Better than he can",
+      "codeText": "let better = \"Better than he can\";",
+      "lines": [
+        {
+          "raw": "let better = \"Better than he can\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "better",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 31,
+      "startSec": 137.42,
+      "endSec": 138.04,
+      "originalLyric": "Better than he can",
+      "codeText": "println!(\"Better than he can\");",
+      "lines": [
+        {
+          "raw": "println!(\"Better than he can\");",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "println!",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ");",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 32,
+      "startSec": 138.04,
+      "endSec": 140.99,
+      "originalLyric": "Give me a sign",
+      "codeText": "heart.send(\"Give me a sign\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"Give me a sign\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Give me a sign\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 33,
+      "startSec": 140.99,
+      "endSec": 144.37,
+      "originalLyric": "Take my hand, we'll be fine",
+      "codeText": "if playing { emit(\"Take my hand, we'll be fine\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"Take my hand, we'll be fine\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Take my hand, we'll be fine\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 34,
+      "startSec": 144.37,
+      "endSec": 149.95,
+      "originalLyric": "Promise I won't let you down",
+      "codeText": "Some(\"Promise I won't let you down\")",
+      "lines": [
+        {
+          "raw": "Some(\"Promise I won't let you down\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Promise I won't let you down\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 35,
+      "startSec": 149.95,
+      "endSec": 153.09,
+      "originalLyric": "Just know that you don't",
+      "codeText": "let know = \"Just know that you don't\";",
+      "lines": [
+        {
+          "raw": "let know = \"Just know that you don't\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "know",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Just know that you don't\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 36,
+      "startSec": 153.09,
+      "endSec": 155.94,
+      "originalLyric": "Have to do this alone",
+      "codeText": "Err(\"Have to do this alone\")?;",
+      "lines": [
+        {
+          "raw": "Err(\"Have to do this alone\")?;",
+          "isComment": false,
+          "kind": "error",
+          "tokens": [
+            {
+              "content": "Err",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Have to do this alone\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")?;",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "error"
+    },
+    {
+      "id": 37,
+      "startSec": 155.94,
+      "endSec": 163.94,
+      "originalLyric": "Promise I'll never let you down",
+      "codeText": "heart.send(\"Promise I'll never let you down\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"Promise I'll never let you down\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Promise I'll never let you down\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "intense"
+    },
+    {
+      "id": 38,
+      "startSec": 190.37,
+      "endSec": 195.97,
+      "originalLyric": "'Cause I know I can treat you better than he can",
+      "codeText": "if playing { emit(\"'Cause I know I can treat you better than he can\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"'Cause I know I can treat you better than he can\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"'Cause I know I can treat you better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 39,
+      "startSec": 195.97,
+      "endSec": 201.75,
+      "originalLyric": "And any girl like you deserves a gentleman",
+      "codeText": "Some(\"And any girl like you deserves a gentleman\")",
+      "lines": [
+        {
+          "raw": "Some(\"And any girl like you deserves a gentleman\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"And any girl like you deserves a gentleman\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 40,
+      "startSec": 201.75,
+      "endSec": 203.84,
+      "originalLyric": "Tell me why are we wasting time",
+      "codeText": "let tell = \"Tell me why are we wasting time\";",
+      "lines": [
+        {
+          "raw": "let tell = \"Tell me why are we wasting time\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "tell",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Tell me why are we wasting time\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 41,
+      "startSec": 203.84,
+      "endSec": 205.16,
+      "originalLyric": "On all your wasted crying",
+      "codeText": "Err(\"On all your wasted crying\")?;",
+      "lines": [
+        {
+          "raw": "Err(\"On all your wasted crying\")?;",
+          "isComment": false,
+          "kind": "error",
+          "tokens": [
+            {
+              "content": "Err",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"On all your wasted crying\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")?;",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "error"
+    },
+    {
+      "id": 42,
+      "startSec": 205.16,
+      "endSec": 207.84,
+      "originalLyric": "When you should be with me instead",
+      "codeText": "heart.send(\"When you should be with me instead\").ok();",
+      "lines": [
+        {
+          "raw": "heart.send(\"When you should be with me instead\").ok();",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "heart",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "send",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"When you should be with me instead\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ").",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "ok",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "();",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 43,
+      "startSec": 207.84,
+      "endSec": 212.8,
+      "originalLyric": "I know I can treat you better",
+      "codeText": "if playing { emit(\"I know I can treat you better\"); }",
+      "lines": [
+        {
+          "raw": "if playing { emit(\"I know I can treat you better\"); }",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "playing",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " { ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "emit",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"I know I can treat you better\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": "); }",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 44,
+      "startSec": 212.8,
+      "endSec": 218.66,
+      "originalLyric": "Better than he can",
+      "codeText": "Some(\"Better than he can\")",
+      "lines": [
+        {
+          "raw": "Some(\"Better than he can\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "Some",
+              "color": "#E5C07B",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 45,
+      "startSec": 218.66,
+      "endSec": 224.48,
+      "originalLyric": "Better than he can, oh",
+      "codeText": "let better = \"Better than he can, oh\";",
+      "lines": [
+        {
+          "raw": "let better = \"Better than he can, oh\";",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "let",
+              "color": "#C678DD",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "better",
+              "color": "#E06C75",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#56B6C2",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can, oh\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ";",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 46,
+      "startSec": 224.48,
+      "endSec": 228.98,
+      "originalLyric": "Better than he can",
+      "codeText": "println!(\"Better than he can\");",
+      "lines": [
+        {
+          "raw": "println!(\"Better than he can\");",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "println!",
+              "color": "#61AFEF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"Better than he can\"",
+              "color": "#98C379",
+              "fontStyle": 0
+            },
+            {
+              "content": ");",
+              "color": "#ABB2BF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    }
+  ]
+}

@@ -12,15 +12,54 @@ Create **60fps code-syntax music lyric videos** (VS Code IDE & Terminal styles) 
 - **3 Animation Modes:** `hybrid`, `pure`, and `metaphor` (uses local **Ollama** if running, with seamless **Smart Rule-Based Fallback**).
 - **60fps Remotion + Shiki Renderer:** Authentic VS Code themes (`tokyo-night`, `dracula`, `catppuccin-mocha`, `one-dark-pro`, `github-dark`, `monokai`), 6 code languages (`ts`, `py`, `cpp`, `rust`, `go`, `bash`), beat-reactive glow/equalizer, and `9:16`, `16:9`, `1:1` aspect ratios.
 
+## Prerequisites
+
+### Required
+- **Git** (to clone the repository)
+- **Node.js** `>= 20`
+- **pnpm** (`npm install -g pnpm` or `corepack enable`)
+- **FFmpeg & FFprobe** installed and available in your `PATH` (used for audio analysis, demo generation, Whisper preprocessing, and video rendering)
+  - Ubuntu / Debian: `sudo apt install ffmpeg`
+  - Arch Linux: `sudo pacman -S ffmpeg`
+  - macOS: `brew install ffmpeg`
+
+### Optional
+- **C++ build tools (`make` & `g++`)** — only needed if you want **Local Whisper (`whisper.cpp`)** auto-transcription for DJ / Remix / Cover tracks (compiled & model downloaded automatically on first use):
+  - Ubuntu / Debian: `sudo apt install build-essential`
+  - Arch Linux: `sudo pacman -S base-devel`
+  - macOS: `xcode-select --install`
+- **[Ollama](https://ollama.com)** — optional local LLM for richer AI code metaphors (e.g., `ollama pull qwen2.5:3b`). If Ollama isn't running, LYRVOX automatically falls back to its built-in Smart Rule-Based Engine.
+
+> **Note:** On the first video render, Remotion automatically downloads its headless Chromium shell (~100MB). After that, rendering works offline.
+
 ## Setup
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/HaveMine/LYRVOX.git
+cd LYRVOX
+```
+
+### 2. Install dependencies & build
 ```bash
 pnpm install
 pnpm run build
-sudo npm link   # makes `lyrvox` available globally
 ```
+
+### 3. (Optional) Link `lyrvox` globally
+```bash
+# Linux (if global npm prefix requires root, use sudo)
+npm link
+# or: sudo npm link
+```
+
+If you prefer not to link globally, replace `lyrvox` in the commands below with `node dist/cli/index.js` (or `pnpm dev --`).
 
 ## Usage
 ```bash
+# Quick 10s test render to verify everything works
+lyrvox demo
+
 # Launch the interactive Web Studio Editor (recommended!)
 lyrvox ui
 lyrvox ui song.mp3
@@ -35,6 +74,6 @@ lyrvox render song.mp3 --mode hybrid --theme tokyo-night --ratio 9:16
 # Direct DJ / Remix auto-transcribe with local Whisper
 lyrvox render dj_remix.mp3 --transcribe --whisper-lang id --mode hybrid
 
-# Render a quick 10s built-in demo
-lyrvox demo
+# List all supported modes, styles, themes, languages, and aspect ratios
+lyrvox options
 ```
