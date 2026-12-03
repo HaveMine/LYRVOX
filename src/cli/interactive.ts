@@ -12,7 +12,7 @@ import type {
 import type { WhisperModelChoice } from '../core/whisper.js';
 
 export interface InteractiveSelection {
-  audioPath: string | null; // null = run demo
+  audioPath: string | null;
   lyricsPath?: string;
   lyricSource: LyricSourceStrategy;
   whisperModel: WhisperModelChoice;
@@ -22,7 +22,7 @@ export interface InteractiveSelection {
   theme: ThemeName;
   language: CodeLanguage;
   ratio: AspectRatio;
-  action: 'render' | 'preview';
+  action: 'render' | 'preview' | 'ui';
 }
 
 interface Choice<T> {
@@ -32,14 +32,13 @@ interface Choice<T> {
 }
 
 async function selectMenu<T>(title: string, choices: Choice<T>[]): Promise<T> {
-  // Fallback to simple numbered prompt if TTY raw mode isn't available
   if (!input.isTTY || typeof input.setRawMode !== 'function') {
     const rl = createInterface({ input, output });
     console.log(chalk.cyan.bold(`\n? ${title}`));
     choices.forEach((c, i) => {
       console.log(`  ${i + 1}) ${c.label}${c.hint ? chalk.dim(` — ${c.hint}`) : ''}`);
     });
-    const ans = await rl.question(chalk.dim('Pilih nomor [1]: '));
+    const ans = await rl.question(chalk.dim('Select number [1]: '));
     rl.close();
     const idx = Math.max(0, Math.min(choices.length - 1, (Number.parseInt(ans, 10) || 1) - 1));
     return choices[idx].value;
@@ -49,10 +48,9 @@ async function selectMenu<T>(title: string, choices: Choice<T>[]): Promise<T> {
 
   const render = (first: boolean) => {
     if (!first) {
-      // Move cursor up to redraw menu cleanly
       output.write(`\x1b[${choices.length + 1}A`);
     }
-    output.write(`\x1b[2K${chalk.cyan.bold(`? ${title}`)} ${chalk.dim('(↑↓ pilih, Enter konfirmasi)')}\n`);
+    output.write(`\x1b[2K${chalk.cyan.bold(`? ${title}`)} ${chalk.dim('(↑↓ to select, Enter to confirm)')}\n`);
     for (let i = 0; i < choices.length; i++) {
       const c = choices[i];
       const active = i === selected;
@@ -72,24 +70,20 @@ async function selectMenu<T>(title: string, choices: Choice<T>[]): Promise<T> {
     const onData = (buf: Buffer) => {
       const key = buf.toString('utf8');
       if (key === '\u0003') {
-        // Ctrl+C
         input.setRawMode(false);
         input.off('data', onData);
         output.write('\n');
         process.exit(0);
       } else if (key === '\u001b[A' || key === 'k') {
-        // Up
         selected = (selected - 1 + choices.length) % choices.length;
         render(false);
       } else if (key === '\u001b[B' || key === 'j') {
-        // Down
         selected = (selected + 1) % choices.length;
         render(false);
       } else if (key === '\r' || key === '\n') {
         input.setRawMode(false);
         input.pause();
         input.off('data', onData);
-        // Collapse menu into a single summary line
         output.write(`\x1b[${choices.length + 1}A`);
         for (let i = 0; i < choices.length + 1; i++) {
           output.write('\x1b[2K\n');
@@ -132,12 +126,12 @@ export async function runInteractiveWizard(
   try {
     if (!audioPath) {
       const rawAudio = await rl.question(
-        `${chalk.cyan.bold('?')} File lagu (.mp3/.wav) ${chalk.dim('[drag file ke sini, atau Enter untuk Demo]')}: `,
+        `${chalk.cyan.bold('?')} Audio file (.mp3/.wav) ${chalk.dim('[drag file here, or press Enter for Demo]')}: `,
       );
       const cleaned = cleanPathInput(rawAudio);
       audioPath = cleaned.length > 0 ? cleaned : null;
     } else {
-      console.log(`${chalk.green('✔')} ${chalk.bold('File lagu')}: ${chalk.cyan(audioPath)}`);
+      console.log(`${chalk.green('✔')} ${chalk.bold('Audio file')}: ${chalk.cyan(audioPath)}`);
     }
   } finally {
     rl.close();
@@ -146,17 +140,17 @@ export async function runInteractiveWizard(
   console.log('');
 
   if (audioPath) {
-    const pickedSource = await selectMenu<'auto' | 'whisper' | 'manual'>('Sumber Lirik', [
-      { label: 'Auto (LRCLIB → fallback Whisper Lokal)', hint: 'terbaik untuk lagu original', value: 'auto' },
-      { label: 'Whisper Lokal (Auto-Transcribe Audio)', hint: 'khusus lagu DJ / Remix / Cover', value: 'whisper' },
-      { label: 'File Lirik Manual (.lrc / .txt)', hint: 'pakai file lirik sendiri', value: 'manual' },
+    const pickedSource = await selectMenu<'auto' | 'whisper' | 'manual'>('Lyrics Source', [
+      { label: 'Auto (LRCLIB → local Whisper fallback)', hint: 'best for original tracks', value: 'auto' },
+      { label: 'Local Whisper (Auto-Transcribe Audio)', hint: 'best for DJ / Remix / Cover tracks', value: 'whisper' },
+      { label: 'Manual Lyrics File (.lrc / .txt)', hint: 'use your own lyrics file', value: 'manual' },
     ]);
 
     if (pickedSource === 'manual') {
       const rl2 = createInterface({ input, output });
       try {
         const rawLyrics = await rl2.question(
-          `${chalk.cyan.bold('?')} Path file lirik (.lrc/.txt): `,
+          `${chalk.cyan.bold('?')} Lyrics file path (.lrc/.txt): `,
         );
         const cleanedLyrics = cleanPathInput(rawLyrics);
         if (cleanedLyrics.length > 0) {
@@ -167,32 +161,32 @@ export async function runInteractiveWizard(
       }
     } else if (pickedSource === 'whisper') {
       lyricSource = 'whisper';
-      whisperLanguage = await selectMenu<string>('Bahasa Vokal (Whisper)', [
-        { label: 'Auto-detect', hint: 'campur / otomatis', value: 'auto' },
-        { label: 'Bahasa Indonesia (id)', value: 'id' },
+      whisperLanguage = await selectMenu<string>('Vocal Language (Whisper)', [
+        { label: 'Auto-detect', hint: 'mixed / automatic', value: 'auto' },
+        { label: 'Indonesian (id)', value: 'id' },
         { label: 'English (en)', value: 'en' },
       ]);
-      whisperModel = await selectMenu<WhisperModelChoice>('Model Whisper Lokal', [
-        { label: 'small (~460MB)', hint: 'rekomendasi — lebih akurat buat DJ & Indonesia', value: 'small' },
-        { label: 'base (~150MB)', hint: 'lebih cepat & ringan', value: 'base' },
+      whisperModel = await selectMenu<WhisperModelChoice>('Local Whisper Model', [
+        { label: 'small (~460MB)', hint: 'recommended — better accuracy for DJ & non-English', value: 'small' },
+        { label: 'base (~150MB)', hint: 'faster & lighter', value: 'base' },
       ]);
     } else {
       lyricSource = 'auto';
     }
   }
 
-  const mode = await selectMenu<AnimationMode>('Mode Animasi', [
-    { label: 'Hybrid', hint: 'Lirik asli (// comment) + kode di bawahnya', value: 'hybrid' },
-    { label: 'Pure Syntax', hint: 'Lirik asli dibungkus gaya kode/terminal (instan)', value: 'pure' },
-    { label: 'Code Metaphor', hint: 'Full logika kode (Ollama / Rule-Based)', value: 'metaphor' },
+  const mode = await selectMenu<AnimationMode>('Animation Mode', [
+    { label: 'Hybrid', hint: 'original lyric as // comment + code metaphor below', value: 'hybrid' },
+    { label: 'Pure Syntax', hint: 'original lyrics styled as real code/terminal (instant)', value: 'pure' },
+    { label: 'Code Metaphor', hint: 'full code logic (Ollama / Rule-Based fallback)', value: 'metaphor' },
   ]);
 
-  const visualStyle = await selectMenu<VisualStyle>('Tampilan Window', [
-    { label: 'VS Code IDE', hint: 'Tab file, line numbers, status bar', value: 'vscode' },
-    { label: 'Terminal / CLI', hint: 'Prompt hacker + efek CRT tipis', value: 'terminal' },
+  const visualStyle = await selectMenu<VisualStyle>('Window Style', [
+    { label: 'VS Code IDE', hint: 'editor tabs, line numbers, status bar', value: 'vscode' },
+    { label: 'Terminal / CLI', hint: 'hacker prompt + subtle CRT scanlines', value: 'terminal' },
   ]);
 
-  const theme = await selectMenu<ThemeName>('Tema Warna', [
+  const theme = await selectMenu<ThemeName>('Color Theme', [
     { label: 'Tokyo Night', value: 'tokyo-night' },
     { label: 'Dracula', value: 'dracula' },
     { label: 'Catppuccin Mocha', value: 'catppuccin-mocha' },
@@ -201,7 +195,7 @@ export async function runInteractiveWizard(
     { label: 'Monokai', value: 'monokai' },
   ]);
 
-  const language = await selectMenu<CodeLanguage>('Bahasa Syntax', [
+  const language = await selectMenu<CodeLanguage>('Code Language', [
     { label: 'TypeScript (.ts)', value: 'ts' },
     { label: 'Python (.py)', value: 'py' },
     { label: 'C++ (.cpp)', value: 'cpp' },
@@ -210,16 +204,17 @@ export async function runInteractiveWizard(
     { label: 'Bash (.sh)', value: 'bash' },
   ]);
 
-  const ratio = await selectMenu<AspectRatio>('Rasio Video', [
+  const ratio = await selectMenu<AspectRatio>('Aspect Ratio', [
     { label: '9:16 (TikTok / Reels / Shorts)', value: '9:16' },
     { label: '16:9 (YouTube / Landscape)', value: '16:9' },
     { label: '1:1 (Square)', value: '1:1' },
   ]);
 
   const action = audioPath
-    ? await selectMenu<'render' | 'preview'>('Mau ngapain?', [
-        { label: 'Langsung Render MP4 (60fps)', value: 'render' },
-        { label: 'Live Preview di Browser dulu', value: 'preview' },
+    ? await selectMenu<'render' | 'preview' | 'ui'>('Action', [
+        { label: 'Render MP4 directly (60fps)', value: 'render' },
+        { label: 'Open LYRVOX Web Studio (edit lyrics & sync)', value: 'ui' },
+        { label: 'Open Remotion Studio Preview', value: 'preview' },
       ])
     : 'render';
 

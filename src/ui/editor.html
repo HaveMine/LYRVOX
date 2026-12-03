@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LYRVOX Studio — 60FPS Code-Syntax Lyric Video Editor</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #121521;
+      --surface-2: #181c2c;
+      --border: #262c42;
+      --fg: #e4e8f7;
+      --muted: #7f89ab;
+      --accent: #7aa2f7;
+      --accent-hover: #8fb4ff;
+      --success: #9ece6a;
+      --warning: #e0af68;
+      --error: #f7768e;
+      --mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--fg);
+      outline: none;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #22273d;
+      border-color: #3a4364;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0d14;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: rgba(158, 206, 106, 0.16);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(430px, 1.15fr) minmax(380px, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .pane-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0e111b;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .meta-row input {
+      flex: 1;
+    }
+
+    .status-banner {
+      padding: 7px 14px;
+      font-size: 12px;
+      background: rgba(122, 162, 247, 0.08);
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 32px;
+    }
+
+    .status-banner.error {
+      background: rgba(247, 118, 142, 0.12);
+      color: var(--error);
+    }
+
+    .status-banner.success {
+      background: rgba(158, 206, 106, 0.12);
+      color: var(--success);
+    }
+
+    .cues-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cue-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .cue-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(122, 162, 247, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .cue-card.emphasis-error {
+      border-left: 3px solid var(--error);
+    }
+
+    .cue-card.emphasis-intense {
+      border-left: 3px solid var(--warning);
+    }
+
+    .cue-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cue-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 24px;
+      font-weight: 700;
+    }
+
+    .time-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 5px;
+    }
+
+    .time-group label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .time-group input {
+      width: 60px;
+      border: none;
+      background: transparent;
+      padding: 2px 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .cue-lyric-input {
+      width: 100%;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 5px 8px;
+    }
+
+    .cue-code-input {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 52px;
+      padding: 7px 10px;
+      color: #dce4ff;
+      background: #0d1019;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .empty-state h3 {
+      color: var(--fg);
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .empty-state p {
+      line-height: 1.6;
+      max-width: 380px;
+      margin: 0 auto 14px;
+    }
+
+    .preview-pane {
+      display: flex;
+      flex-direction: column;
+      background: #07090f;
+      min-height: 0;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+      border: 1px solid #22273c;
+      font-family: var(--mono);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.2s, height 0.2s;
+    }
+
+    .preview-frame.ratio-9-16 {
+      aspect-ratio: 9 / 16;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+    }
+
+    .preview-frame.ratio-16-9 {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .preview-frame.ratio-1-1 {
+      aspect-ratio: 1 / 1;
+      height: min(100%, 560px);
+      max-width: 100%;
+    }
+
+    .ide-window {
+      position: relative;
+      width: 90%;
+      height: 86%;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .ide-titlebar {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+
+    .ide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+    }
+
+    .ide-tabbar {
+      height: 28px;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 10px;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .ide-tab {
+      height: 24px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-top-left-radius: 5px;
+      border-top-right-radius: 5px;
+      font-weight: 600;
+    }
+
+    .ide-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      padding: 14px 0;
+    }
+
+    .ide-lines {
+      will-change: transform;
+      transition: transform 0.14s ease-out;
+    }
+
+    .ide-line {
+      display: flex;
+      align-items: flex-start;
+      padding: 0 12px;
+      font-size: 12px;
+      line-height: 1.62;
+      min-height: 20px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .ide-ln {
+      width: 26px;
+      text-align: right;
+      padding-right: 10px;
+      flex-shrink: 0;
+      font-size: 10px;
+      user-select: none;
+    }
+
+    .ide-cursor {
+      display: inline-block;
+      width: 6px;
+      height: 13px;
+      margin-left: 2px;
+      vertical-align: middle;
+      border-radius: 1px;
+    }
+
+    .ide-footer {
+      height: 44px;
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+
+    .ide-progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .ide-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      border-radius: 99px;
+      min-height: 2px;
+    }
+
+    .transport {
+      padding: 12px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seek-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .clock {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--fg);
+      min-width: 108px;
+      text-align: right;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 12, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(560px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal h3 {
+      font-size: 15px;
+    }
+
+    .modal textarea {
+      min-height: 220px;
+      font-family: var(--mono);
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .progress-bar-outer {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s;
+    }
+
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 13, 20, 0.88);
+      border: 3px dashed var(--accent);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .drop-overlay.visible {
+      display: flex;
+    }
+  </style></head>
+
+<body>
+  <div class="drop-overlay" id="dropOverlay">Drop audio file (.mp3 / .wav / .flac) to load</div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">♫ LYRVOX Studio</div>
+
+      <input type="file" id="audioFileInput" accept="audio/*" hidden />
+      <button class="btn" id="uploadBtn">Upload Audio</button>
+
+      <div class="divider"></div>
+
+      <select id="modeSelect" title="Animation Mode">
+        <option value="hybrid">Mode: Hybrid</option>
+        <option value="pure">Mode: Pure Syntax</option>
+        <option value="metaphor">Mode: Code Metaphor</option>
+      </select>
+
+      <select id="styleSelect" title="Window Style">
+        <option value="vscode">Style: VS Code</option>
+        <option value="terminal">Style: Terminal</option>
+      </select>
+
+      <select id="themeSelect" title="Color Theme">
+        <option value="tokyo-night">Theme: Tokyo Night</option>
+        <option value="dracula">Theme: Dracula</option>
+        <option value="catppuccin-mocha">Theme: Catppuccin Mocha</option>
+        <option value="one-dark-pro">Theme: One Dark Pro</option>
+        <option value="github-dark">Theme: GitHub Dark</option>
+        <option value="monokai">Theme: Monokai</option>
+      </select>
+
+      <select id="langSelect" title="Code Language">
+        <option value="ts">Lang: TypeScript</option>
+        <option value="py">Lang: Python</option>
+        <option value="cpp">Lang: C++</option>
+        <option value="rust">Lang: Rust</option>
+        <option value="go">Lang: Go</option>
+        <option value="bash">Lang: Bash</option>
+      </select>
+
+      <select id="ratioSelect" title="Aspect Ratio">
+        <option value="9:16">9:16 (Reels/TikTok)</option>
+        <option value="16:9">16:9 (YouTube)</option>
+        <option value="1:1">1:1 (Square)</option>
+      </select>
+
+      <div class="spacer"></div>
+
+      <button class="btn btn-primary" id="exportMp4Btn">Export MP4 (60fps)</button>
+    </header>
+
+    <main class="workspace">
+      <section class="editor-pane">
+        <div class="meta-row">
+          <input type="text" id="titleInput" placeholder="Song Title" value="Midnight Syntax" />
+          <input type="text" id="artistInput" placeholder="Artist Name" value="LYRVOX Studio" />
+        </div>
+
+        <div class="pane-toolbar">
+          <button class="btn btn-sm" id="fetchLrclibBtn">Auto (LRCLIB)</button>
+          <button class="btn btn-sm" id="whisperBtn">Whisper Local (DJ/Remix)</button>
+          <select id="whisperLangSelect" class="btn-sm" title="Whisper vocal language">
+            <option value="auto">Lang: Auto</option>
+            <option value="id">Lang: ID</option>
+            <option value="en">Lang: EN</option>
+          </select>
+          <select id="whisperModelSelect" class="btn-sm" title="Whisper model">
+            <option value="small">Model: small</option>
+            <option value="base">Model: base</option>
+          </select>
+          <button class="btn btn-sm" id="importLyricsBtn">Paste LRC/TXT</button>
+          <button class="btn btn-sm" id="regenCodeBtn">Regenerate Code</button>
+          <button class="btn btn-sm" id="saveLrcBtn">Save .lrc</button>
+        </div>
+
+        <div class="status-banner" id="statusBanner">
+          <span id="statusText">Upload or drag-and-drop an audio file to start editing.</span>
+          <span id="cueCountBadge" style="font-family: var(--mono); opacity: 0.8;">0 cues</span>
+        </div>
+
+        <div class="cues-list" id="cuesList"></div>
+      </section>
+
+      <section class="preview-pane">
+        <div class="stage-wrap">
+          <div class="preview-frame ratio-9-16" id="previewFrame">
+            <div class="ide-window" id="ideWindow">
+              <div class="ide-titlebar" id="ideTitlebar">
+                <div class="ide-dots">
+                  <span class="ide-dot" style="background:#ff5f56"></span>
+                  <span class="ide-dot" style="background:#ffbd2e"></span>
+                  <span class="ide-dot" style="background:#27c93f"></span>
+                  <span id="previewHeaderTitle" style="margin-left:6px; opacity:0.8;"></span>
+                </div>
+                <span id="previewBadge"
+                  style="font-weight:700; text-transform:uppercase; font-size:9px; padding:2px 7px; border-radius:99px;"></span>
+              </div>
+
+              <div class="ide-tabbar" id="ideTabbar">
+                <div class="ide-tab" id="ideTab">
+                  <span id="ideTabDot" style="width:6px; height:6px; border-radius:99px;"></span>
+                  <span id="previewFileName">song.ts</span>
+                </div>
+              </div>
+
+              <div class="ide-viewport" id="ideViewport">
+                <div class="ide-lines" id="ideLines"></div>
+              </div>
+
+              <div class="ide-footer" id="ideFooter">
+                <div class="ide-progress-track" id="ideProgressTrack">
+                  <div id="ideProgressFill" style="height:100%; width:0%;"></div>
+                </div>
+                <div class="ide-footer-row">
+                  <div style="display:flex; gap:10px; align-items:center;">
+                    <span id="ideBranch" style="font-weight:700;">⎇ main</span>
+                    <span id="ideClock" style="font-variant-numeric:tabular-nums;">00:00 / 00:00</span>
+                  </div>
+                  <div style="display:flex; gap:10px; align-items:center;">
+                    <div class="eq-bars" id="eqBars"></div>
+                    <span id="ideFps" style="font-weight:700;">60 FPS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport">
+          <audio id="audioEl" crossorigin="anonymous"></audio>
+          <div class="transport-row">
+            <button class="btn btn-primary" id="playPauseBtn" style="min-width:74px;">▶ Play</button>
+            <button class="btn btn-sm" id="back2Btn">-2s</button>
+            <button class="btn btn-sm" id="fwd2Btn">+2s</button>
+            <input type="range" class="seek-slider" id="seekSlider" min="0" max="100" step="0.01" value="0" />
+            <div class="clock" id="transportClock">00:00.0 / 00:00.0</div>
+          </div>
+          <div class="transport-row" style="justify-content: space-between; font-size: 11px; color: var(--muted);">
+            <span>Shortcuts: <b>Space</b> Play/Pause · Click <b>⏱ Start</b> while playing to snap cue timing</span>
+            <button class="btn btn-sm" id="addCueNowBtn">+ Add Cue at Current Time</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <h3>Paste Lyrics (.lrc or plain text)</h3>
+      <textarea id="importTextarea"
+        placeholder="[00:12.40] Paste LRC timestamps or plain lyric lines here..."></textarea>
+      <div class="modal-actions">
+        <button class="btn" id="cancelImportBtn">Cancel</button>
+        <button class="btn btn-primary" id="confirmImportBtn">Import & Generate Code</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="renderModal">
+    <div class="modal">
+      <h3 id="renderModalTitle">Rendering 60fps MP4...</h3>
+      <div id="renderStatusText" style="color: var(--muted); font-size: 12px;">Starting renderer...</div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="renderProgressBar"></div>
+      </div>
+      <div id="renderOutputPath"
+        style="font-family: var(--mono); font-size: 11px; color: var(--success); word-break: break-all;"></div>
+      <div class="modal-actions">
+        <a class="btn btn-success" id="downloadMp4Link" style="display:none; text-decoration:none;" download>Download
+          MP4</a>
+        <button class="btn" id="closeRenderModalBtn" disabled>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = {
+      'tokyo-night': { label: 'Tokyo Night', bg: '#0f1018', editorBg: '#1a1b26', chromeBg: '#16161e', sidebarBg: '#13141c', border: '#292e42', fg: '#c0caf5', muted: '#565f89', accent: '#7aa2f7', glow: 'rgba(122,162,247,0.35)', error: '#f7768e', success: '#9ece6a', warning: '#e0af68', lineNumber: '#3b4261', activeLineBg: 'rgba(122,162,247,0.1)' },
+      'dracula': { label: 'Dracula', bg: '#191a21', editorBg: '#282a36', chromeBg: '#21222c', sidebarBg: '#1e1f29', border: '#44475a', fg: '#f8f8f2', muted: '#6272a4', accent: '#bd93f9', glow: 'rgba(189,147,249,0.35)', error: '#ff5555', success: '#50fa7b', warning: '#f1fa8c', lineNumber: '#6272a4', activeLineBg: 'rgba(189,147,249,0.12)' },
+      'catppuccin-mocha': { label: 'Catppuccin Mocha', bg: '#11111b', editorBg: '#1e1e2e', chromeBg: '#181825', sidebarBg: '#151521', border: '#313244', fg: '#cdd6f4', muted: '#6c7086', accent: '#cba6f7', glow: 'rgba(203,166,247,0.34)', error: '#f38ba8', success: '#a6e3a1', warning: '#f9e2af', lineNumber: '#585b70', activeLineBg: 'rgba(203,166,247,0.1)' },
+      'one-dark-pro': { label: 'One Dark Pro', bg: '#181a1f', editorBg: '#282c34', chromeBg: '#21252b', sidebarBg: '#1d2026', border: '#353b45', fg: '#abb2bf', muted: '#5c6370', accent: '#61afef', glow: 'rgba(97,175,239,0.32)', error: '#e06c75', success: '#98c379', warning: '#e5c07b', lineNumber: '#4b5263', activeLineBg: 'rgba(97,175,239,0.1)' },
+      'github-dark': { label: 'GitHub Dark', bg: '#090c10', editorBg: '#0d1117', chromeBg: '#161b22', sidebarBg: '#0a0e14', border: '#30363d', fg: '#c9d1d9', muted: '#8b949e', accent: '#58a6ff', glow: 'rgba(88,166,255,0.32)', error: '#f85149', success: '#3fb950', warning: '#d29922', lineNumber: '#484f58', activeLineBg: 'rgba(88,166,255,0.1)' },
+      'monokai': { label: 'Monokai', bg: '#1b1c17', editorBg: '#272822', chromeBg: '#1e1f1c', sidebarBg: '#191a17', border: '#3e3d32', fg: '#f8f8f2', muted: '#75715e', accent: '#a6e22e', glow: 'rgba(166,226,46,0.3)', error: '#f92672', success: '#a6e22e', warning: '#e6db74', lineNumber: '#646254', activeLineBg: 'rgba(166,226,46,0.1)' },
+    };
+
+    const LANG_EXT = { ts: 'ts', py: 'py', cpp: 'cpp', rust: 'rs', go: 'go', bash: 'sh' };
+    const LANG_COMMENT = { ts: '//', py: '#', cpp: '//', rust: '//', go: '//', bash: '#' };
+    const KEYWORDS = new Set(['const', 'let', 'var', 'function', 'return', 'if', 'else', 'while', 'for', 'await', 'async', 'try', 'catch', 'throw', 'new', 'yield', 'export', 'import', 'from', 'class', 'true', 'false', 'null', 'undefined', 'break', 'continue', 'def', 'pass', 'except', 'raise', 'in', 'not', 'and', 'or', 'None', 'True', 'False', 'fn', 'pub', 'match', 'loop', 'mut', 'struct', 'Some', 'Ok', 'Err', 'go', 'func', 'range', 'echo', 'do', 'done']);
+
+    const state = {
+      hasAudio: false,
+      durationSec: 12,
+      title: 'Midnight Syntax',
+      artist: 'LYRVOX Studio',
+      mode: 'hybrid',
+      visualStyle: 'vscode',
+      themeName: 'tokyo-night',
+      language: 'ts',
+      ratio: '9:16',
+      cues: [],
+      activeCueIndex: -1,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const audioEl = $('audioEl');
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+
+    const eqContainer = $('eqBars');
+    const eqBarEls = [];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('div');
+      el.className = 'eq-bar';
+      el.style.height = '3px';
+      eqContainer.appendChild(el);
+      eqBarEls.push(el);
+    }
+
+    function setStatus(msg, type = 'info') {
+      const banner = $('statusBanner');
+      banner.className = 'status-banner' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+      $('statusText').textContent = msg;
+      $('cueCountBadge').textContent = `${state.cues.length} cues`;
+    }
+
+    function formatTime(sec, withTenths = false) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      if (withTenths) {
+        return `${String(m).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(Math.floor(rem)).padStart(2, '0')}`;
+    }
+
+    function slugifyFile(title, lang) {
+      const slug = (title || 'track').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 28) || 'track';
+      return `${slug}.${LANG_EXT[lang] || 'ts'}`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightLineHtml(raw, theme, isError) {
+      const trimmed = raw.trim();
+      const prefix = LANG_COMMENT[state.language] || '//';
+      if (trimmed.startsWith(prefix) || trimmed.startsWith('//') || trimmed.startsWith('#')) {
+        return `<span style="color:${theme.muted}; font-style:italic;">${escapeHtml(raw)}</span>`;
+      }
+      const regex = /(\/\/.*$|#.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+      let out = '';
+      let last = 0;
+      let m;
+      while ((m = regex.exec(raw)) !== null) {
+        if (m.index > last) out += escapeHtml(raw.slice(last, m.index));
+        const tok = m[0];
+        let color = theme.fg;
+        if (tok.startsWith('//') || tok.startsWith('#')) color = theme.muted;
+        else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith('`')) color = theme.success;
+        else if (/^(0x[0-9a-fA-F]+|\d+(\.\d+)?)$/.test(tok)) color = theme.warning;
+        else if (KEYWORDS.has(tok)) color = isError && (tok === 'throw' || tok === 'raise' || tok === 'Err') ? theme.error : theme.accent;
+        else if (raw[m.index + tok.length] === '(') color = theme.warning;
+        else if (/^[A-Z]/.test(tok)) color = theme.error;
+        out += `<span style="color:${color}">${escapeHtml(tok)}</span>`;
+        last = m.index + tok.length;
+      }
+      if (last < raw.length) out += escapeHtml(raw.slice(last));
+      return out || '&nbsp;';
+    }
+
+    function renderCuesList() {
+      const list = $('cuesList');
+      $('cueCountBadge').textContent = `${state.cues.length} cues`;
+
+      if (state.cues.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <h3>No lyric cues yet</h3>
+            <p>Upload an audio file, then click <b>Auto (LRCLIB)</b> for original songs, <b>Whisper Local</b> for DJ/Remix tracks, or <b>Paste LRC/TXT</b>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = '';
+      state.cues.forEach((cue, idx) => {
+        const card = document.createElement('div');
+        card.className = `cue-card emphasis-${cue.emphasis || 'normal'}${idx === state.activeCueIndex ? ' active' : ''}`;
+        card.dataset.index = String(idx);
+
+        card.innerHTML = `
+          <div class="cue-head">
+            <span class="cue-num">#${idx + 1}</span>
+            <button class="btn btn-sm play-cue-btn" title="Play audio from this cue">▶</button>
+            <div class="time-group">
+              <label>Start</label>
+              <input type="number" step="0.05" min="0" class="start-input" value="${Number(cue.startSec).toFixed(2)}" />
+            </div>
+            <button class="btn btn-sm snap-start-btn" title="Set startSec to current audio time">⏱ Start</button>
+            <div class="time-group">
+              <label>End</label>
+              <input type="number" step="0.05" min="0" class="end-input" value="${Number(cue.endSec).toFixed(2)}" />
+            </div>
+            <button class="btn btn-sm snap-end-btn" title="Set endSec to current audio time">⏱ End</button>
+            <select class="emphasis-select btn-sm">
+              <option value="normal" ${cue.emphasis === 'normal' ? 'selected' : ''}>Normal</option>
+              <option value="intense" ${cue.emphasis === 'intense' ? 'selected' : ''}>Intense</option>
+              <option value="error" ${cue.emphasis === 'error' ? 'selected' : ''}>Error</option>
+            </select>
+            <div class="spacer"></div>
+            <button class="btn btn-sm insert-btn" title="Insert cue below">+</button>
+            <button class="btn btn-sm btn-danger delete-btn" title="Delete cue">×</button>
+          </div>
+          <input type="text" class="cue-lyric-input" placeholder="Original lyric text..." value="${escapeHtml(cue.originalLyric || '')}" />
+          <textarea class="cue-code-input" spellcheck="false" placeholder="Code syntax shown in video...">${escapeHtml(cue.codeText || '')}</textarea>
+        `;
+
+        card.querySelector('.play-cue-btn').addEventListener('click', () => {
+          if (!state.hasAudio) return;
+          audioEl.currentTime = Math.max(0, Number(cue.startSec) || 0);
+          ensureAudioAnalyser();
+          audioEl.play();
+        });
+
+        card.querySelector('.snap-start-btn').addEventListener('click', () => {
+          const t = Number(audioEl.currentTime.toFixed(2));
+          cue.startSec = t;
+          if (cue.endSec <= t + 0.4) cue.endSec = Number((t + 2.5).toFixed(2));
+          card.querySelector('.start-input').value = cue.startSec.toFixed(2);
+          card.querySelector('.end-input').value = cue.endSec.toFixed(2);
+          setStatus(`Cue #${idx + 1} start snapped to ${formatTime(t, true)}`, 'success');
+        });
+
+        card.querySelector('.snap-end-btn').addEventListener('click', () => {
+          const t = Number(audioEl.currentTime.toFixed(2));
+          cue.endSec = Math.max(cue.startSec + 0.3, t);
+          card.querySelector('.end-input').value = cue.endSec.toFixed(2);
+          setStatus(`Cue #${idx + 1} end snapped to ${formatTime(cue.endSec, true)}`, 'success');
+        });
+
+        card.querySelector('.start-input').addEventListener('input', (e) => {
+          cue.startSec = Math.max(0, Number.parseFloat(e.target.value) || 0);
+        });
+        card.querySelector('.end-input').addEventListener('input', (e) => {
+          cue.endSec = Math.max(0, Number.parseFloat(e.target.value) || 0);
+        });
+        card.querySelector('.emphasis-select').addEventListener('change', (e) => {
+          cue.emphasis = e.target.value;
+          card.className = `cue-card emphasis-${cue.emphasis}${idx === state.activeCueIndex ? ' active' : ''}`;
+        });
+        card.querySelector('.cue-lyric-input').addEventListener('input', (e) => {
+          cue.originalLyric = e.target.value;
+        });
+        card.querySelector('.cue-code-input').addEventListener('input', (e) => {
+          cue.codeText = e.target.value;
+        });
+
+        card.querySelector('.insert-btn').addEventListener('click', () => {
+          const start = Number((cue.endSec + 0.1).toFixed(2));
+          state.cues.splice(idx + 1, 0, {
+            id: Date.now(),
+            startSec: start,
+            endSec: Number((start + 2.5).toFixed(2)),
+            originalLyric: 'New lyric line',
+            codeText: `console.log("New lyric line");`,
+            emphasis: 'normal',
+          });
+          renderCuesList();
+        });
+
+        card.querySelector('.delete-btn').addEventListener('click', () => {
+          state.cues.splice(idx, 1);
+          renderCuesList();
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    function ensureAudioAnalyser() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaElementSource(audioEl);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        src.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      } catch {
+      }
+    }
+
+    function applyThemeAndRatio() {
+      const theme = THEMES[state.themeName] || THEMES['tokyo-night'];
+      const frame = $('previewFrame');
+      frame.className = `preview-frame ratio-${state.ratio.replace(':', '-')}`;
+      frame.style.background = `radial-gradient(circle at 20% 20%, ${theme.glow}, transparent 55%), ${theme.bg}`;
+      frame.style.color = theme.fg;
+
+      const win = $('ideWindow');
+      win.style.background = theme.editorBg;
+      win.style.border = `1px solid ${theme.border}`;
+
+      $('ideTitlebar').style.background = theme.chromeBg;
+      $('ideTitlebar').style.borderBottom = `1px solid ${theme.border}`;
+
+      const tabbar = $('ideTabbar');
+      tabbar.style.display = state.visualStyle === 'vscode' ? 'flex' : 'none';
+      tabbar.style.background = theme.sidebarBg;
+      tabbar.style.borderBottom = `1px solid ${theme.border}`;
+
+      const tab = $('ideTab');
+      tab.style.background = theme.editorBg;
+      tab.style.borderTop = `2px solid ${theme.accent}`;
+      tab.style.color = theme.fg;
+      $('ideTabDot').style.background = theme.accent;
+
+      $('ideFooter').style.background = theme.chromeBg;
+      $('ideFooter').style.borderTop = `1px solid ${theme.border}`;
+      $('ideProgressTrack').style.background = theme.border;
+      $('ideBranch').style.color = theme.accent;
+      $('ideFps').style.color = theme.success;
+
+      $('previewFileName').textContent = slugifyFile(state.title, state.language);
+      $('previewHeaderTitle').textContent =
+        state.visualStyle === 'terminal'
+          ? `lyrvox@studio:~/tracks — ${slugifyFile(state.title, state.language)}`
+          : `${state.artist} — ${state.title}`;
+    }
+
+    function tickPreview() {
+      const t = state.hasAudio ? audioEl.currentTime : 0;
+      const dur = state.hasAudio && Number.isFinite(audioEl.duration) && audioEl.duration > 0
+        ? audioEl.duration
+        : state.durationSec || 12;
+
+      const theme = THEMES[state.themeName] || THEMES['tokyo-night'];
+      const prefix = LANG_COMMENT[state.language] || '//';
+
+      $('seekSlider').max = String(dur);
+      if (!audioEl.paused) {
+        $('seekSlider').value = String(t);
+      }
+      $('transportClock').textContent = `${formatTime(t, true)} / ${formatTime(dur, true)}`;
+      $('ideClock').textContent = `${formatTime(t)} / ${formatTime(dur)}`;
+      $('playPauseBtn').textContent = audioEl.paused ? '▶ Play' : '⏸ Pause';
+
+      const pct = Math.min(100, (t / Math.max(0.1, dur)) * 100);
+
+      let bass = 0.15;
+      if (analyser && !audioEl.paused) {
+        analyser.getByteFrequencyData(freqData);
+        bass = (freqData[0] + freqData[1] + freqData[2]) / (3 * 255);
+      } else {
+        bass = 0.15 + 0.08 * Math.sin(performance.now() / 400);
+      }
+
+      const lines = [
+        { raw: `${prefix} ♫ ${state.title} — ${state.artist}`, startSec: 0, endSec: 0.2, cueIdx: -1, emphasis: 'normal', header: true },
+        { raw: `${prefix} mode: ${state.mode} | theme: ${theme.label} | 60fps`, startSec: 0, endSec: 0.2, cueIdx: -1, emphasis: 'normal', header: true },
+        { raw: '', startSec: 0, endSec: 0.1, cueIdx: -1, emphasis: 'normal', header: true },
+      ];
+
+      state.cues.forEach((cue, cIdx) => {
+        const subLines = (cue.codeText || '').split('\n');
+        const cueDur = Math.max(0.4, (cue.endSec - cue.startSec) * 0.68);
+        const totalChars = subLines.reduce((s, l) => s + Math.max(4, l.length), 0);
+        let cursor = cue.startSec;
+        subLines.forEach((raw) => {
+          const lineDur = Math.max(0.12, cueDur * (Math.max(4, raw.length) / Math.max(1, totalChars)));
+          lines.push({
+            raw,
+            startSec: cursor,
+            endSec: cursor + lineDur,
+            cueEndSec: cue.endSec,
+            cueIdx: cIdx,
+            emphasis: cue.emphasis || 'normal',
+            header: false,
+          });
+          cursor += lineDur;
+        });
+        lines.push({ raw: '', startSec: cue.startSec, endSec: cue.startSec + 0.05, cueEndSec: cue.endSec, cueIdx: cIdx, emphasis: cue.emphasis || 'normal', header: false });
+      });
+
+      let activeCueIdx = -1;
+      let activeLineIdx = 0;
+      let activeEmphasis = 'normal';
+
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (l.header) continue;
+        if (t >= l.startSec) {
+          activeCueIdx = l.cueIdx;
+          activeEmphasis = l.emphasis;
+          if (l.raw.length > 0) activeLineIdx = i;
+        }
+      }
+
+      if (activeCueIdx !== state.activeCueIndex) {
+        const prev = document.querySelector(`.cue-card[data-index="${state.activeCueIndex}"]`);
+        if (prev) prev.classList.remove('active');
+        state.activeCueIndex = activeCueIdx;
+        const curr = document.querySelector(`.cue-card[data-index="${activeCueIdx}"]`);
+        if (curr) {
+          curr.classList.add('active');
+          if (!audioEl.paused) {
+            curr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      }
+
+      const isErr = activeEmphasis === 'error';
+      const accentColor = isErr ? theme.error : theme.accent;
+      $('ideProgressFill').style.width = `${pct.toFixed(2)}%`;
+      $('ideProgressFill').style.background = accentColor;
+      $('ideWindow').style.borderColor = isErr ? theme.error : theme.border;
+      $('ideWindow').style.boxShadow = `0 16px 50px rgba(0,0,0,0.6), 0 0 ${16 + Math.round(bass * 28)}px ${isErr ? 'rgba(247,118,142,0.4)' : theme.glow}`;
+
+      const badge = $('previewBadge');
+      badge.textContent = isErr ? 'ERR • PULSE' : `${state.mode} • ${state.language}`;
+      badge.style.color = accentColor;
+      badge.style.background = isErr ? 'rgba(247,118,142,0.16)' : 'rgba(122,162,247,0.14)';
+
+      eqBarEls.forEach((bar, i) => {
+        const level = analyser && !audioEl.paused
+          ? Math.max(0.1, freqData[i] / 255)
+          : 0.14 + 0.18 * Math.abs(Math.sin(performance.now() / 320 + i * 0.5));
+        bar.style.height = `${Math.max(2, Math.round(level * 16))}px`;
+        bar.style.background = isErr ? theme.error : i % 3 === 0 ? theme.accent : i % 3 === 1 ? theme.success : theme.warning;
+      });
+
+      const cursorOn = Math.floor(performance.now() / 420) % 2 === 0;
+      let html = '';
+      lines.forEach((l, i) => {
+        if (!l.header && t < l.startSec) return;
+        const isActiveCue = l.header || l.cueIdx === activeCueIdx;
+        const isActiveLine = !l.header && i === activeLineIdx;
+        const isPast = i < activeLineIdx || t >= (l.cueEndSec ?? l.endSec);
+        const progress = Math.max(0, Math.min(1, (t - l.startSec) / Math.max(0.05, l.endSec - l.startSec)));
+        const shown = l.header || isPast ? l.raw : l.raw.slice(0, Math.ceil(l.raw.length * progress));
+        const rowBg = isActiveLine ? (l.emphasis === 'error' ? 'rgba(247,118,142,0.14)' : theme.activeLineBg) : 'transparent';
+        const borderLeft = state.visualStyle === 'vscode'
+          ? `2px solid ${isActiveLine ? accentColor : 'transparent'}`
+          : 'none';
+        const gutter = state.visualStyle === 'vscode'
+          ? `<span class="ide-ln" style="color:${isActiveLine ? accentColor : theme.lineNumber}">${String(i + 1).padStart(2, '0')}</span>`
+          : `<span class="ide-ln" style="color:${l.emphasis === 'error' ? theme.error : theme.success}">${l.header ? '#' : '›'}</span>`;
+        const caret = isActiveLine
+          ? `<span class="ide-cursor" style="background:${accentColor}; opacity:${cursorOn ? 0.95 : 0.1}"></span>`
+          : '';
+
+        html += `<div class="ide-line" style="background:${rowBg}; border-left:${borderLeft}; opacity:${isActiveCue ? 1 : 0.45}">
+          ${gutter}
+          <span style="flex:1">${highlightLineHtml(shown, theme, l.emphasis === 'error')}${caret}</span>
+        </div>`;
+      });
+
+      const linesEl = $('ideLines');
+      linesEl.innerHTML = html;
+
+      const viewportH = $('ideViewport').clientHeight || 300;
+      const lineH = 20;
+      const scrollY = Math.max(0, activeLineIdx * lineH - viewportH * 0.52);
+      linesEl.style.transform = `translateY(${-scrollY}px)`;
+
+      requestAnimationFrame(tickPreview);
+    }
+
+    async function uploadAudioFile(file) {
+      if (!file) return;
+      setStatus(`Uploading "${file.name}"...`);
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'X-Filename': encodeURIComponent(file.name) },
+          body: file,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+        state.hasAudio = true;
+        state.title = data.title;
+        state.artist = data.artist;
+        state.durationSec = data.durationSec;
+        $('titleInput').value = data.title;
+        $('artistInput').value = data.artist;
+        audioEl.src = data.audioUrl;
+        audioEl.load();
+        applyThemeAndRatio();
+        setStatus(`Loaded "${data.artist} — ${data.title}" (${formatTime(data.durationSec)}). Click Auto (LRCLIB) or Whisper Local to generate lyrics.`, 'success');
+      } catch (err) {
+        setStatus(err.message, 'error');
+      }
+    }
+
+    $('uploadBtn').addEventListener('click', () => $('audioFileInput').click());
+    $('audioFileInput').addEventListener('change', (e) => uploadAudioFile(e.target.files[0]));
+
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      $('dropOverlay').classList.add('visible');
+    });
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) $('dropOverlay').classList.remove('visible');
+    });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      $('dropOverlay').classList.remove('visible');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) uploadAudioFile(file);
+    });
+
+    $('titleInput').addEventListener('input', (e) => { state.title = e.target.value; applyThemeAndRatio(); });
+    $('artistInput').addEventListener('input', (e) => { state.artist = e.target.value; applyThemeAndRatio(); });
+    $('modeSelect').addEventListener('change', (e) => { state.mode = e.target.value; applyThemeAndRatio(); });
+    $('styleSelect').addEventListener('change', (e) => { state.visualStyle = e.target.value; applyThemeAndRatio(); });
+    $('themeSelect').addEventListener('change', (e) => { state.themeName = e.target.value; applyThemeAndRatio(); });
+    $('langSelect').addEventListener('change', (e) => { state.language = e.target.value; applyThemeAndRatio(); });
+    $('ratioSelect').addEventListener('change', (e) => { state.ratio = e.target.value; applyThemeAndRatio(); });
+
+    $('fetchLrclibBtn').addEventListener('click', async () => {
+      setStatus(`Searching LRCLIB for "${state.artist} - ${state.title}"...`);
+      try {
+        const res = await fetch('/api/lyrics/lrclib', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: state.title,
+            artist: state.artist,
+            mode: state.mode,
+            language: state.language,
+            visualStyle: state.visualStyle,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        state.title = data.title || state.title;
+        state.artist = data.artist || state.artist;
+        $('titleInput').value = state.title;
+        $('artistInput').value = state.artist;
+        state.cues = data.cues;
+        applyThemeAndRatio();
+        renderCuesList();
+        setStatus(`Loaded ${data.cues.length} cues from ${data.source} (${data.engineLabel})`, 'success');
+      } catch (err) {
+        setStatus(err.message, 'error');
+      }
+    });
+
+    $('whisperBtn').addEventListener('click', async () => {
+      if (!state.hasAudio) {
+        setStatus('Upload an audio file first before running Whisper.', 'error');
+        return;
+      }
+      const model = $('whisperModelSelect').value;
+      const whisperLanguage = $('whisperLangSelect').value;
+      $('whisperBtn').disabled = true;
+      setStatus(`Running local Whisper (${model}, lang=${whisperLanguage}) with DJ vocal filter... please wait.`);
+      try {
+        const res = await fetch('/api/lyrics/whisper', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model,
+            whisperLanguage,
+            mode: state.mode,
+            language: state.language,
+            visualStyle: state.visualStyle,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        state.cues = data.cues;
+        renderCuesList();
+        setStatus(
+          `Whisper finished! ${data.cues.length} cues generated (${data.engineLabel})${data.savedLrcPath ? ' · saved .lrc' : ''}`,
+          'success',
+        );
+      } catch (err) {
+        setStatus(err.message, 'error');
+      } finally {
+        $('whisperBtn').disabled = false;
+      }
+    });
+
+    $('importLyricsBtn').addEventListener('click', () => {
+      $('importModal').classList.add('open');
+      $('importTextarea').focus();
+    });
+    $('cancelImportBtn').addEventListener('click', () => $('importModal').classList.remove('open'));
+    $('confirmImportBtn').addEventListener('click', async () => {
+      const text = $('importTextarea').value.trim();
+      if (!text) return;
+      $('importModal').classList.remove('open');
+      setStatus('Importing lyrics & generating code syntax...');
+      try {
+        const res = await fetch('/api/lyrics/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            mode: state.mode,
+            language: state.language,
+            visualStyle: state.visualStyle,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        state.cues = data.cues;
+        renderCuesList();
+        setStatus(`Imported ${data.cues.length} cues (${data.engineLabel})`, 'success');
+      } catch (err) {
+        setStatus(err.message, 'error');
+      }
+    });
+
+    $('regenCodeBtn').addEventListener('click', async () => {
+      if (state.cues.length === 0) return;
+      setStatus(`Regenerating ${state.mode} (${state.language}) code for ${state.cues.length} cues...`);
+      try {
+        const res = await fetch('/api/codeify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cues: state.cues,
+            mode: state.mode,
+            language: state.language,
+            visualStyle: state.visualStyle,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        state.cues = data.cues;
+        renderCuesList();
+        setStatus(`Code regenerated using ${data.engineLabel}`, 'success');
+      } catch (err) {
+        setStatus(err.message, 'error');
+      }
+    });
+
+    $('saveLrcBtn').addEventListener('click', async () => {
+      if (state.cues.length === 0) return;
+      const res = await fetch('/api/export-lrc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: state.title, cues: state.cues }),
+      });
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = slugifyFile(state.title, 'ts').replace(/\.ts$/, '.lrc');
+      a.click();
+    });
+
+    $('playPauseBtn').addEventListener('click', () => {
+      if (!state.hasAudio) return;
+      ensureAudioAnalyser();
+      if (audioEl.paused) audioEl.play();
+      else audioEl.pause();
+    });
+    $('back2Btn').addEventListener('click', () => {
+      if (state.hasAudio) audioEl.currentTime = Math.max(0, audioEl.currentTime - 2);
+    });
+    $('fwd2Btn').addEventListener('click', () => {
+      if (state.hasAudio) audioEl.currentTime = Math.min(audioEl.duration || state.durationSec, audioEl.currentTime + 2);
+    });
+    $('seekSlider').addEventListener('input', (e) => {
+      if (state.hasAudio) audioEl.currentTime = Number.parseFloat(e.target.value) || 0;
+    });
+
+    $('addCueNowBtn').addEventListener('click', () => {
+      const t = Number((state.hasAudio ? audioEl.currentTime : 0).toFixed(2));
+      state.cues.push({
+        id: Date.now(),
+        startSec: t,
+        endSec: Number((t + 2.5).toFixed(2)),
+        originalLyric: 'New lyric line',
+        codeText: `const vibe = "New lyric line";`,
+        emphasis: 'normal',
+      });
+      state.cues.sort((a, b) => a.startSec - b.startSec);
+      renderCuesList();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        $('playPauseBtn').click();
+      }
+    });
+
+    $('exportMp4Btn').addEventListener('click', async () => {
+      if (!state.hasAudio) {
+        setStatus('Please upload an audio file before exporting MP4.', 'error');
+        return;
+      }
+      if (state.cues.length === 0) {
+        setStatus('Add or generate at least 1 lyric cue before exporting.', 'error');
+        return;
+      }
+
+      const modal = $('renderModal');
+      modal.classList.add('open');
+      $('renderModalTitle').textContent = 'Rendering 60fps MP4...';
+      $('renderStatusText').textContent = 'Preparing composition...';
+      $('renderProgressBar').style.width = '2%';
+      $('renderOutputPath').textContent = '';
+      $('downloadMp4Link').style.display = 'none';
+      $('closeRenderModalBtn').disabled = true;
+
+      try {
+        const res = await fetch('/api/render', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: state.title,
+            artist: state.artist,
+            fileName: slugifyFile(state.title, state.language),
+            themeName: state.themeName,
+            visualStyle: state.visualStyle,
+            mode: state.mode,
+            language: state.language,
+            ratio: state.ratio,
+            fps: 60,
+            cues: state.cues,
+          }),
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const evt = JSON.parse(line);
+            if (evt.type === 'status') {
+              $('renderStatusText').textContent = evt.message;
+            } else if (evt.type === 'progress') {
+              $('renderProgressBar').style.width = `${evt.percent}%`;
+              $('renderStatusText').textContent = `Rendering 60fps video... ${evt.percent}%`;
+            } else if (evt.type === 'done') {
+              $('renderProgressBar').style.width = '100%';
+              $('renderModalTitle').textContent = 'Render Complete!';
+              $('renderStatusText').textContent = 'Your 60fps MP4 video is ready.';
+              $('renderOutputPath').textContent = `Saved to: ${evt.outputPath}`;
+              const dl = $('downloadMp4Link');
+              dl.href = evt.downloadUrl;
+              dl.style.display = 'inline-flex';
+            } else if (evt.type === 'error') {
+              throw new Error(evt.message);
+            }
+          }
+        }
+      } catch (err) {
+        $('renderModalTitle').textContent = 'Render Failed';
+        $('renderStatusText').textContent = err.message;
+      } finally {
+        $('closeRenderModalBtn').disabled = false;
+      }
+    });
+
+    $('closeRenderModalBtn').addEventListener('click', () => $('renderModal').classList.remove('open'));
+
+    (async () => {
+      try {
+        const res = await fetch('/api/config');
+        const cfg = await res.json();
+        if (cfg.hasAudio && cfg.initialMeta) {
+          state.hasAudio = true;
+          state.title = cfg.initialMeta.title;
+          state.artist = cfg.initialMeta.artist;
+          state.durationSec = cfg.initialMeta.durationSec;
+          $('titleInput').value = state.title;
+          $('artistInput').value = state.artist;
+          audioEl.src = `/api/audio?t=${Date.now()}`;
+          setStatus(`Preloaded "${state.artist} — ${state.title}". Click Auto (LRCLIB) or Whisper Local to generate cues.`, 'success');
+        }
+      } catch {
+      }
+      applyThemeAndRatio();
+      renderCuesList();
+      requestAnimationFrame(tickPreview);
+    })();
+  </script>
+</body>
+
+</html>

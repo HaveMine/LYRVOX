@@ -22,6 +22,7 @@ import type {
   VisualStyle,
 } from '../core/types.js';
 import type { WhisperModelChoice } from '../core/whisper.js';
+import { startWebStudioServer } from '../ui/server.js';
 import { runInteractiveWizard } from './interactive.js';
 
 const execFileAsync = promisify(execFile);
@@ -31,7 +32,18 @@ const VALID_STYLES: VisualStyle[] = ['vscode', 'terminal'];
 const VALID_LANGS = Object.keys(LANGUAGE_META) as CodeLanguage[];
 const VALID_THEMES = Object.keys(THEME_PALETTES) as ThemeName[];
 const VALID_RATIOS = Object.keys(ASPECT_DIMENSIONS) as AspectRatio[];
-const SUBCOMMANDS = new Set(['render', 'preview', 'demo', 'options', 'help', '-h', '--help', '-V', '--version']);
+const SUBCOMMANDS = new Set([
+  'ui',
+  'render',
+  'preview',
+  'demo',
+  'options',
+  'help',
+  '-h',
+  '--help',
+  '-V',
+  '--version',
+]);
 
 function validateChoice<T extends string>(
   value: string,
@@ -42,7 +54,7 @@ function validateChoice<T extends string>(
     return value as T;
   }
   console.error(
-    chalk.red(`Nilai ${flagName} tidak valid: "${value}". Pilihan: ${valid.join(', ')}`),
+    chalk.red(`Invalid ${flagName}: "${value}". Valid options: ${valid.join(', ')}`),
   );
   process.exit(1);
 }
@@ -68,22 +80,22 @@ interface CommonCliOptions {
 
 function addCommonOptions(cmd: Command): Command {
   return cmd
-    .option('-l, --lyrics <path>', 'File lirik opsional (.lrc atau .txt). Jika kosong, otomatis cari di LRCLIB lalu fallback Whisper')
-    .option('-m, --mode <mode>', `Mode animasi (${VALID_MODES.join(' | ')})`, 'hybrid')
-    .option('-s, --style <style>', `Gaya tampilan (${VALID_STYLES.join(' | ')})`, 'vscode')
-    .option('-t, --theme <theme>', `Tema warna Shiki/VS Code (${VALID_THEMES.join(' | ')})`, 'tokyo-night')
-    .option('--lang <lang>', `Bahasa syntax (${VALID_LANGS.join(' | ')})`, 'ts')
-    .option('-r, --ratio <ratio>', `Rasio video (${VALID_RATIOS.join(' | ')})`, '9:16')
-    .option('--fps <number>', 'Frame rate video', '60')
-    .option('--title <title>', 'Override judul lagu untuk pencarian lirik & header')
-    .option('--artist <artist>', 'Override nama artis untuk pencarian lirik & header')
-    .option('--duration <seconds>', 'Batasi durasi maksimal render (detik), cocok untuk tes cepat')
-    .option('--transcribe', 'Langsung transcribe lirik dari audio via Whisper lokal (cocok buat lagu DJ/Remix)')
-    .option('--whisper-model <model>', 'Model Whisper lokal (base | small | medium)', 'small')
-    .option('--whisper-lang <lang>', 'Bahasa vokal untuk Whisper (auto | id | en)', 'auto')
-    .option('--ollama-url <url>', 'URL Ollama lokal', 'http://127.0.0.1:11434')
-    .option('--ollama-model <model>', 'Model Ollama pilihan (misal qwen2.5:3b)')
-    .option('--no-ai', 'Lewati Ollama dan langsung gunakan Smart Rule-Based Engine');
+    .option('-l, --lyrics <path>', 'Optional lyrics file (.lrc or .txt). If omitted, auto-fetches from LRCLIB then falls back to local Whisper')
+    .option('-m, --mode <mode>', `Animation mode (${VALID_MODES.join(' | ')})`, 'hybrid')
+    .option('-s, --style <style>', `Window style (${VALID_STYLES.join(' | ')})`, 'vscode')
+    .option('-t, --theme <theme>', `VS Code / Shiki color theme (${VALID_THEMES.join(' | ')})`, 'tokyo-night')
+    .option('--lang <lang>', `Code language (${VALID_LANGS.join(' | ')})`, 'ts')
+    .option('-r, --ratio <ratio>', `Video aspect ratio (${VALID_RATIOS.join(' | ')})`, '9:16')
+    .option('--fps <number>', 'Video frame rate', '60')
+    .option('--title <title>', 'Override song title for lyrics search & window header')
+    .option('--artist <artist>', 'Override artist name for lyrics search & window header')
+    .option('--duration <seconds>', 'Limit max render duration in seconds (great for quick tests)')
+    .option('--transcribe', 'Transcribe lyrics directly from audio using local Whisper (ideal for DJ/Remix)')
+    .option('--whisper-model <model>', 'Local Whisper model (base | small | medium)', 'small')
+    .option('--whisper-lang <lang>', 'Vocal language for Whisper (auto | id | en)', 'auto')
+    .option('--ollama-url <url>', 'Local Ollama server URL', 'http://127.0.0.1:11434')
+    .option('--ollama-model <model>', 'Preferred Ollama model (e.g. qwen2.5:3b)')
+    .option('--no-ai', 'Skip Ollama and use the Smart Rule-Based Engine directly');
 }
 
 async function generateDemoAssets(demoDir: string): Promise<{ audioPath: string; lrcPath: string }> {
@@ -107,10 +119,10 @@ async function generateDemoAssets(demoDir: string): Promise<{ audioPath: string;
   const lrc = [
     '[ti:Midnight Syntax]',
     '[ar:LYRVOX Demo]',
-    '[00:00.50]Aku masih menunggumu di sini',
-    '[00:03.20]Tapi kamu sudah pergi terlalu jauh',
-    '[00:06.10]Kenangan kita masih tersimpan selamanya',
-    '[00:08.30]Malam ini ku bermimpi tentangmu lagi',
+    '[00:00.50]I am still waiting for you here',
+    '[00:03.20]But you have already gone too far',
+    '[00:06.10]Our memories stay cached forever',
+    '[00:08.30]Tonight I dream of you again',
   ].join('\n');
 
   await writeFile(lrcPath, lrc, 'utf-8');
@@ -141,7 +153,7 @@ async function executeRender(
 ): Promise<void> {
   const audioPath = resolve(audioArg);
   if (!existsSync(audioPath)) {
-    console.error(chalk.red(`File audio tidak ditemukan: ${audioPath}`));
+    console.error(chalk.red(`Audio file not found: ${audioPath}`));
     process.exit(1);
   }
 
@@ -153,7 +165,7 @@ async function executeRender(
   const outputPath = resolve(opts.output ?? defaultOut);
 
   console.log(chalk.cyan.bold('\n♫ LYRVOX 60FPS Code-Video Generator\n'));
-  const spinner = ora('Menyiapkan project...').start();
+  const spinner = ora('Preparing project...').start();
 
   let prepared: Awaited<ReturnType<typeof prepareVideoProject>> | null = null;
   try {
@@ -181,32 +193,32 @@ async function executeRender(
     });
 
     spinner.succeed(
-      `Siap! ${chalk.bold(`${prepared.props.artist} - ${prepared.props.title}`)} (${prepared.props.cues.length} baris lirik)`,
+      `Ready! ${chalk.bold(`${prepared.props.artist} - ${prepared.props.title}`)} (${prepared.props.cues.length} lyric cues)`,
     );
     console.log(
       chalk.dim(
-        `  Sumber lirik : ${prepared.lyricsSource}${prepared.matchedTrack ? ` (${prepared.matchedTrack})` : ''}`,
+        `  Lyrics source : ${prepared.lyricsSource}${prepared.matchedTrack ? ` (${prepared.matchedTrack})` : ''}`,
       ),
     );
     if (prepared.savedLrcPath) {
       console.log(
         chalk.yellow(
-          `  LRC disimpan : ${prepared.savedLrcPath} (bisa diedit kalau ada typo!)`,
+          `  Saved LRC     : ${prepared.savedLrcPath} (edit anytime if needed)`,
         ),
       );
     }
     console.log(
       chalk.dim(
-        `  Code Engine  : ${prepared.props.engineLabel}${prepared.fallbackReason ? ` — fallback: ${prepared.fallbackReason}` : ''}`,
+        `  Code engine   : ${prepared.props.engineLabel}${prepared.fallbackReason ? ` — fallback: ${prepared.fallbackReason}` : ''}`,
       ),
     );
     console.log(
       chalk.dim(
-        `  Format Video : ${prepared.props.width}x${prepared.props.height} @ ${opts.fps}fps | ${opts.visualStyle} | ${opts.theme} | ${opts.language}\n`,
+        `  Video format  : ${prepared.props.width}x${prepared.props.height} @ ${opts.fps}fps | ${opts.visualStyle} | ${opts.theme} | ${opts.language}\n`,
       ),
     );
 
-    const renderSpinner = ora('Memulai proses render...').start();
+    const renderSpinner = ora('Starting render...').start();
     const outFile = await renderLyricVideo({
       prepared,
       outputPath,
@@ -214,13 +226,13 @@ async function executeRender(
         renderSpinner.text = msg;
       },
       onProgress: (pct) => {
-        renderSpinner.text = `Merender video 60fps... ${pct}%`;
+        renderSpinner.text = `Rendering 60fps video... ${pct}%`;
       },
     });
 
-    renderSpinner.succeed(chalk.green.bold(`Video berhasil dirender: ${outFile}`));
+    renderSpinner.succeed(chalk.green.bold(`Video rendered successfully: ${outFile}`));
   } catch (err) {
-    spinner.fail(chalk.red('Gagal memproses video'));
+    spinner.fail(chalk.red('Failed to process video'));
     console.error(chalk.red(err instanceof Error ? err.message : String(err)));
     process.exitCode = 1;
   } finally {
@@ -253,11 +265,11 @@ async function executePreview(
 ): Promise<void> {
   const audioPath = resolve(audioArg);
   if (!existsSync(audioPath)) {
-    console.error(chalk.red(`File audio tidak ditemukan: ${audioPath}`));
+    console.error(chalk.red(`Audio file not found: ${audioPath}`));
     process.exit(1);
   }
 
-  const spinner = ora('Menyiapkan preview...').start();
+  const spinner = ora('Preparing preview...').start();
   let prepared: Awaited<ReturnType<typeof prepareVideoProject>> | null = null;
 
   try {
@@ -287,11 +299,11 @@ async function executePreview(
     const activePreviewFile = join(PROJECT_ROOT, 'src', 'remotion', 'activePreviewProps.json');
     await writeFile(activePreviewFile, JSON.stringify(prepared.props, null, 2), 'utf-8');
 
-    spinner.succeed('Preview siap! Membuka Remotion Studio...');
+    spinner.succeed('Preview ready! Launching Remotion Studio...');
     if (prepared.savedLrcPath) {
       console.log(
         chalk.yellow(
-          `  LRC disimpan : ${prepared.savedLrcPath} (bisa diedit kalau ada typo!)`,
+          `  Saved LRC     : ${prepared.savedLrcPath} (edit anytime if needed)`,
         ),
       );
     }
@@ -322,7 +334,7 @@ async function executePreview(
     });
     await cleanup();
   } catch (err) {
-    spinner.fail(chalk.red('Gagal membuka preview'));
+    spinner.fail(chalk.red('Failed to launch preview'));
     console.error(chalk.red(err instanceof Error ? err.message : String(err)));
     if (prepared) await prepared.cleanup();
     process.exitCode = 1;
@@ -346,7 +358,7 @@ async function executeDemo(opts: {
   disableAi?: boolean;
 }): Promise<void> {
   console.log(chalk.cyan.bold('\n♫ LYRVOX Demo Render\n'));
-  const spinner = ora('Membuat audio synth demo (10 detik)...').start();
+  const spinner = ora('Generating 10s synth demo audio...').start();
 
   const demoDir = join(PROJECT_ROOT, '.lyricmaker-tmp', 'demo-assets');
   let prepared: Awaited<ReturnType<typeof prepareVideoProject>> | null = null;
@@ -374,10 +386,10 @@ async function executeDemo(opts: {
     });
 
     spinner.succeed(
-      `Demo siap (${prepared.props.engineLabel}${prepared.fallbackReason ? ` — ${prepared.fallbackReason}` : ''})`,
+      `Demo ready (${prepared.props.engineLabel}${prepared.fallbackReason ? ` — ${prepared.fallbackReason}` : ''})`,
     );
 
-    const renderSpinner = ora('Merender video demo 60fps...').start();
+    const renderSpinner = ora('Rendering 60fps demo video...').start();
     const outFile = await renderLyricVideo({
       prepared,
       outputPath: resolve(opts.output),
@@ -385,13 +397,13 @@ async function executeDemo(opts: {
         renderSpinner.text = msg;
       },
       onProgress: (pct) => {
-        renderSpinner.text = `Merender demo 60fps... ${pct}%`;
+        renderSpinner.text = `Rendering demo... ${pct}%`;
       },
     });
 
-    renderSpinner.succeed(chalk.green.bold(`Video demo selesai: ${outFile}`));
+    renderSpinner.succeed(chalk.green.bold(`Demo video complete: ${outFile}`));
   } catch (err) {
-    spinner.fail(chalk.red('Gagal merender demo'));
+    spinner.fail(chalk.red('Failed to render demo'));
     console.error(chalk.red(err instanceof Error ? err.message : String(err)));
     process.exitCode = 1;
   } finally {
@@ -404,7 +416,6 @@ async function executeDemo(opts: {
 async function main(): Promise<void> {
   const userArgs = process.argv.slice(2);
 
-  // Interactive shortcut: `lyrvox` or `lyrvox lagu.mp3`
   if (userArgs.length === 0 || (userArgs.length === 1 && !SUBCOMMANDS.has(userArgs[0]))) {
     const selection = await runInteractiveWizard(userArgs[0]);
     if (!selection.audioPath) {
@@ -416,6 +427,14 @@ async function main(): Promise<void> {
         language: selection.language,
         ratio: selection.ratio,
         fps: 60,
+      });
+      return;
+    }
+
+    if (selection.action === 'ui') {
+      await startWebStudioServer({
+        initialAudioPath: selection.audioPath,
+        openBrowser: true,
       });
       return;
     }
@@ -454,14 +473,27 @@ async function main(): Promise<void> {
 
   program
     .name('lyrvox')
-    .description('Bikin video lirik gaya kode / syntax 60fps dari file lagu (ketik "lyrvox" untuk menu interaktif)')
+    .description('Create 60fps code-syntax music lyric videos from audio files (run "lyrvox" for interactive menu or "lyrvox ui" for Web Studio)')
     .version('0.1.0');
+
+  program
+    .command('ui [audio]')
+    .description('Launch the LYRVOX Web Studio editor in your browser (all-in-one cue editor, live sync & 60fps MP4 export)')
+    .option('-p, --port <number>', 'Local port for Web Studio', '4173')
+    .option('--no-open', 'Do not automatically open the browser')
+    .action(async (audioArg: string | undefined, opts: { port: string; open: boolean }) => {
+      await startWebStudioServer({
+        port: Number.parseInt(opts.port, 10) || 4173,
+        openBrowser: opts.open,
+        initialAudioPath: audioArg,
+      });
+    });
 
   addCommonOptions(
     program
       .command('render <audio>')
-      .description('Render video lirik 60fps MP4 dari file audio (.mp3 / .wav / .flac)')
-      .option('-o, --output <path>', 'Path file output .mp4'),
+      .description('Render a 60fps MP4 lyric video from an audio file (.mp3 / .wav / .flac)')
+      .option('-o, --output <path>', 'Output .mp4 file path'),
   ).action(async (audioArg: string, opts: CommonCliOptions & { output?: string }) => {
     await executeRender(audioArg, {
       output: opts.output,
@@ -487,7 +519,7 @@ async function main(): Promise<void> {
   addCommonOptions(
     program
       .command('preview <audio>')
-      .description('Buka live preview interaktif di browser sebelum render MP4'),
+      .description('Open interactive Remotion Studio preview in your browser'),
   ).action(async (audioArg: string, opts: CommonCliOptions) => {
     await executePreview(audioArg, {
       lyrics: opts.lyrics,
@@ -512,9 +544,9 @@ async function main(): Promise<void> {
   addCommonOptions(
     program
       .command('demo')
-      .description('Generate audio synth 10 detik + lirik demo dan langsung render MP4 60fps'),
+      .description('Generate a 10s synth track + sample lyrics and render a 60fps MP4 demo'),
   )
-    .option('-o, --output <path>', 'Path output demo .mp4', './output/demo_60fps.mp4')
+    .option('-o, --output <path>', 'Demo .mp4 output path', './output/demo_60fps.mp4')
     .action(async (opts: CommonCliOptions & { output: string }) => {
       await executeDemo({
         output: opts.output,
@@ -536,7 +568,7 @@ async function main(): Promise<void> {
 
   program
     .command('options')
-    .description('Lihat daftar mode, tema warna, bahasa kode, dan rasio yang tersedia')
+    .description('List available animation modes, themes, code languages, and aspect ratios')
     .action(() => {
       console.log(chalk.cyan.bold('\n♫ LYRVOX Options\n'));
       console.log(chalk.bold('Modes (--mode):'), VALID_MODES.join(', '));

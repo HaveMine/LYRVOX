@@ -120,7 +120,6 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
   const hasRealArtist =
     meta.artist && meta.artist.toLowerCase() !== 'unknown artist';
 
-  // 1. Try exact endpoint when artist + title are known
   if (hasRealArtist) {
     const params = new URLSearchParams({
       track_name: meta.title,
@@ -159,7 +158,6 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
     }
   }
 
-  // 2. Fallback to fuzzy search on LRCLIB
   const query = hasRealArtist ? `${meta.artist} ${meta.title}` : meta.title;
   const searchParams = new URLSearchParams({ q: query });
   const results = await fetchJsonWithTimeout<LrclibTrack[]>(
@@ -170,7 +168,6 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
     return null;
   }
 
-  // Prefer synced lyrics with closest duration
   const syncedCandidates = results.filter((r) => Boolean(r.syncedLyrics));
   if (syncedCandidates.length > 0) {
     syncedCandidates.sort((a, b) => {
@@ -239,7 +236,6 @@ export async function loadLyrics(options: {
     return { lines, source: 'file-txt' };
   }
 
-  // 1. Try LRCLIB first unless user explicitly requested Whisper (e.g. DJ / remix)
   if (strategy === 'auto' || strategy === 'lrclib') {
     const auto = await fetchLyricsFromLrclib(options.meta);
     if (auto) {
@@ -247,15 +243,14 @@ export async function loadLyrics(options: {
     }
     if (strategy === 'lrclib') {
       throw new Error(
-        `Lirik tidak ditemukan di LRCLIB untuk "${options.meta.artist} - ${options.meta.title}".`,
+        `No lyrics found on LRCLIB for "${options.meta.artist} - ${options.meta.title}".`,
       );
     }
     options.onStatus?.(
-      'Tidak ketemu di LRCLIB — otomatis beralih ke Whisper Lokal...',
+      'Not found on LRCLIB — automatically falling back to local Whisper...',
     );
   }
 
-  // 2. Local Whisper transcription (auto fallback or explicit DJ/remix mode)
   const whisperRes = await transcribeWithLocalWhisper({
     audioPath: options.audioPath,
     projectRoot: options.projectRoot,

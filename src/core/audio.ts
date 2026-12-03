@@ -16,15 +16,12 @@ function toTitleCase(str: string): string {
 
 function cleanDownloaderJunk(raw: string): string {
   return raw
-    // Remove bracketed/parenthesized tags like [Official Video], (Lyrics), (128kbps)
     .replace(/\[.*?\]|\(.*?(official|lyric|audio|video|hd|hq|kbps|mv|visualizer|remaster).*?\)/gi, ' ')
-    // Remove common YouTube/MP3 downloader domains & suffixes
     .replace(
       /\b(ytshorts|savetube|y2mate|ytmp3|mp3juices|ssyoutube|snapsave|cobalt|spotidown|spotifydown|vevioz|tubidy|flvto|onlinevideoconverter)(\.[a-z]{2,6})*\b/gi,
       ' ',
     )
     .replace(/\.(me|com|net|org|io|cc|to|app|xyz)\b/gi, ' ')
-    // Remove trailing bitrate numbers like -128, 128kbps, 320k
     .replace(/(?:^|[\s._-])(64|96|128|160|192|256|320)(?:kbps|k)?(?=$|[\s._-])/gi, ' ')
     .replace(/[_]+/g, ' ')
     .replace(/^[\s._-]+|[\s._-]+$/g, '')
@@ -36,7 +33,6 @@ function parseFilenameFallback(filePath: string): { artist: string; title: strin
   const rawStem = basename(filePath, extname(filePath));
   const cleaned = cleanDownloaderJunk(rawStem);
 
-  // Only split Artist - Title when separated by spaces around dash/en-dash/em-dash
   const spacedSeparator = cleaned.match(/^(.+?)\s+[-–—]\s+(.+)$/);
   if (spacedSeparator) {
     const artist = spacedSeparator[1].replace(/[-.]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -49,7 +45,6 @@ function parseFilenameFallback(filePath: string): { artist: string; title: strin
     }
   }
 
-  // Kebab-case or plain filename (e.g. "shawn-mendes-treat-you-better")
   const normalized = cleaned
     .replace(/[-.]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -104,7 +99,6 @@ export async function extractAudioMetadata(
       durationSec = parsed.format.duration;
     }
   } catch {
-    // Fallback gracefully to filename & ffprobe
   }
 
   if (!durationSec || durationSec <= 0) {

@@ -1,65 +1,40 @@
-# ♫ LyricMaker
+# ♫ LYRVOX
 
-Generator video lirik musik bergaya **kode / syntax 60fps** (ala VS Code & Terminal) dari file audio lokal.
+Create **60fps code-syntax music lyric videos** (VS Code IDE & Terminal styles) directly from local audio files — completely offline-first with zero API limits.
 
-## Fitur Utama
-- **Auto-detect lagu & lirik ber-timestamp** lewat metadata audio + **LRCLIB** (gratis, tanpa API key), atau pakai file lirik sendiri (`--lyrics file.lrc` / `.txt`).
-- **3 Mode Animasi:**
-  - `pure` — Lirik asli dibungkus gaya syntax / terminal (instan, tanpa AI).
-  - `metaphor` — Lirik diubah menjadi potongan logika kode (JS/TS, Python, C++, Rust, Go, Bash).
-  - `hybrid` — Lirik asli sebagai `// comment` + kode metafora di bawahnya.
-- **Offline-First & Zero Limit:** Otomatis pakai **Ollama lokal** jika aktif, dan otomatis **fallback ke Smart Rule-Based Engine** (support lirik Indonesia & Inggris) jika Ollama tidak aktif/belum terinstall.
-- **60fps Video Rendering (Remotion + Shiki):**
-  - *Syntax highlighting* asli VS Code (`tokyo-night`, `dracula`, `one-dark-pro`, `catppuccin-mocha`, `github-dark`, `monokai`).
-  - 2 gaya jendela: `vscode` dan `terminal`.
-  - Efek ketikan (*typewriter*), kursor kedip, *auto-scroll*, dan **beat-reactive visualizer**.
-  - Support rasio `9:16` (TikTok/Reels/Shorts), `16:9` (YouTube), dan `1:1`.
+## Features
+- **LYRVOX Web Studio (`lyrvox ui`):** All-in-one browser editor with drag-and-drop audio upload, full cue list editing, 1-click timing sync (`⏱ Start` / `⏱ End`), real-time 60fps live preview with audio visualizer, `.lrc` export, and direct 60fps MP4 rendering.
+- **Interactive CLI (`lyrvox`):** Arrow-key wizard with zero flags to memorize.
+- **Smart Lyrics Pipeline:**
+  - Auto-detects song metadata (with downloader filename cleanup) & fetches synced `.lrc` from **LRCLIB** (free, no API key).
+  - **Local Whisper (`whisper.cpp`)** auto-transcription with FFmpeg vocal isolation & phrase merging — ideal for DJ / Remix / Cover tracks.
+  - Manual `.lrc` or `.txt` import.
+- **3 Animation Modes:** `hybrid`, `pure`, and `metaphor` (uses local **Ollama** if running, with seamless **Smart Rule-Based Fallback**).
+- **60fps Remotion + Shiki Renderer:** Authentic VS Code themes (`tokyo-night`, `dracula`, `catppuccin-mocha`, `one-dark-pro`, `github-dark`, `monokai`), 6 code languages (`ts`, `py`, `cpp`, `rust`, `go`, `bash`), beat-reactive glow/equalizer, and `9:16`, `16:9`, `1:1` aspect ratios.
 
-## Cara Pakai
-
-### 1. Build Project
+## Setup
 ```bash
 pnpm install
 pnpm run build
+sudo npm link   # makes `lyrvox` available globally
 ```
 
-*(Opsional: agar perintah `lyricmaker` bisa dipanggil langsung dari mana saja di terminal Linux)*:
+## Usage
 ```bash
-npm link
-```
+# Launch the interactive Web Studio Editor (recommended!)
+lyrvox ui
+lyrvox ui song.mp3
 
-### 2. Tes Cepat dengan Demo Bawaan
-```bash
-node dist/cli/index.js demo --mode hybrid --theme tokyo-night --ratio 9:16
-```
+# Launch the interactive terminal wizard
+lyrvox
+lyrvox song.mp3
 
-### 3. Render dari Lagu MP3 / WAV
-Auto-detect judul & lirik otomatis dari LRCLIB:
-```bash
-lyricmaker render lagu.mp3 --mode hybrid --theme dracula --lang ts --ratio 9:16
-```
+# Direct CLI render (60fps MP4)
+lyrvox render song.mp3 --mode hybrid --theme tokyo-night --ratio 9:16
 
-Atau pakai file lirik manual (`.lrc` / `.txt`) & gaya terminal:
-```bash
-lyricmaker render lagu.mp3 --lyrics lirik.lrc --mode pure --style terminal --theme catppuccin-mocha
-```
+# Direct DJ / Remix auto-transcribe with local Whisper
+lyrvox render dj_remix.mp3 --transcribe --whisper-lang id --mode hybrid
 
-### 4. Live Preview di Browser (Remotion Studio)
-```bash
-lyricmaker preview lagu.mp3 --mode hybrid --theme tokyo-night
-```
-
-### 5. Pakai Ollama Lokal (Opsional)
-```bash
-sudo systemctl start ollama
-ollama pull qwen2.5:3b
-lyricmaker render lagu.mp3 --mode hybrid --ollama-model qwen2.5:3b
-```
-Jika Ollama tidak jalan, `lyricmaker` tetap bekerja normal menggunakan **Smart Rule-Based Fallback**.
-
-## Opsi Lengkap
-Jalankan:
-```bash
-lyricmaker options
-lyricmaker render --help
+# Render a quick 10s built-in demo
+lyrvox demo
 ```

@@ -21,7 +21,7 @@ export interface WhisperTranscribeOptions {
   audioPath: string;
   projectRoot: string;
   model?: WhisperModelChoice;
-  language?: string; // 'auto' | 'id' | 'en' | etc.
+  language?: string;
   vocalFilter?: boolean;
   maxDurationSec?: number;
   saveLrcDir?: string;
@@ -52,7 +52,6 @@ function isHallucinationOrNoise(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed || trimmed.length < 2) return true;
   if (/^[\[\(\*♪♫.\-_\s]+.*[\]\)\*♪♫.\-_\s]*$/.test(trimmed)) {
-    // Pure bracketed annotations like [Music], (Musik), [BLANK_AUDIO], ♪
     if (/^[\[\(\*]/.test(trimmed) || /^[♪♫.\s]+$/.test(trimmed)) return true;
   }
   const lower = trimmed.toLowerCase();
@@ -84,7 +83,6 @@ async function prepareAudioForWhisper(options: {
   }
 
   if (options.vocalFilter) {
-    // Vocal-focused bandpass + gentle compression to cut heavy DJ sub-bass & hi-hat noise
     args.push('-af', 'highpass=f=180,lowpass=f=3800,dynaudnorm=f=150:g=15');
   }
 
@@ -100,9 +98,6 @@ export async function transcribeWithLocalWhisper(
   const whisperDir = join(options.projectRoot, '.whisper-cpp');
   const vocalFilter = options.vocalFilter !== false;
 
-  // 1. Ensure whisper.cpp is compiled locally (runs once).
-  // Note: installWhisperCpp skips installation if `to` directory already exists,
-  // so we must NOT pre-create whisperDir before calling it.
   const mainBin = join(whisperDir, 'main');
   const mainExe = join(whisperDir, 'main.exe');
   if (!existsSync(mainBin) && !existsSync(mainExe)) {
@@ -122,7 +117,7 @@ export async function transcribeWithLocalWhisper(
       await rm(whisperDir, { recursive: true, force: true });
     }
 
-    notify('Menginstall & compile whisper.cpp lokal (sekali saja, ~20 detik)...');
+    notify('Installing & compiling local whisper.cpp (one-time setup)...');
     await installWhisperCpp({
       to: whisperDir,
       version: WHISPER_CPP_VERSION,
@@ -138,15 +133,14 @@ export async function transcribeWithLocalWhisper(
 
     if (!existsSync(mainBin) && !existsSync(mainExe)) {
       throw new Error(
-        `Gagal meng-compile binary whisper.cpp di ${whisperDir}. Pastikan make & g++ tersedia.`,
+        `Failed to compile whisper.cpp binary in ${whisperDir}. Make sure make & g++ are installed.`,
       );
     }
   }
 
-  // 2. Ensure Whisper model is downloaded locally (runs once per model)
   const modelFile = join(whisperDir, `ggml-${model}.bin`);
   if (!existsSync(modelFile)) {
-    notify(`Mengunduh model Whisper "${model}" lokal (sekali saja)...`);
+    notify(`Downloading local Whisper model "${model}" (one-time setup)...`);
     await downloadWhisperModel({
       model: model as WhisperModel,
       folder: whisperDir,
@@ -154,7 +148,6 @@ export async function transcribeWithLocalWhisper(
     });
   }
 
-  // 3. Preprocess audio (16kHz mono WAV + optional DJ vocal filter)
   const tmpDir = join(
     options.projectRoot,
     '.lyricmaker-tmp',
@@ -166,8 +159,8 @@ export async function transcribeWithLocalWhisper(
   try {
     notify(
       vocalFilter
-        ? 'Menyaring bass DJ & memfokuskan vokal (FFmpeg)...'
-        : 'Mengonversi audio ke WAV 16kHz...',
+        ? 'Filtering heavy bass & isolating vocals (FFmpeg)...'
+        : 'Converting audio to 16kHz WAV...',
     );
     await prepareAudioForWhisper({
       audioPath: options.audioPath,
@@ -176,7 +169,7 @@ export async function transcribeWithLocalWhisper(
       maxDurationSec: options.maxDurationSec,
     });
 
-    notify(`Mentranskrip lirik lokal dengan Whisper (${model})...`);
+    notify(`Transcribing lyrics locally with Whisper (${model})...`);
     const langParam =
       options.language && options.language !== 'auto'
         ? (options.language as Language)
@@ -193,8 +186,6 @@ export async function transcribeWithLocalWhisper(
       printOutput: false,
     });
 
-    // Merge Whisper tokens/words into natural lyric phrases so words never get
-    // chopped into syllables ("ber", "bed", "a") or single-word lines.
     const mergedLines: LyricLine[] = [];
     let currentText = '';
     let currentStartSec = 0;
@@ -239,7 +230,6 @@ export async function transcribeWithLocalWhisper(
       const startsNewWord = rawSeg.startsWith(' ') || /[^\p{L}\p{N}']/u.test(trimmedSeg[0]);
       const endsWithPunct = /[.!?,;:]$/.test(currentText);
 
-      // Flush into a new lyric line on natural pauses, punctuation, or comfortable line length
       const shouldBreak =
         (startsNewWord && gapSec > 0.45) ||
         (startsNewWord && endsWithPunct && currentText.length >= 16) ||
@@ -252,14 +242,12 @@ export async function transcribeWithLocalWhisper(
         currentStartSec = segStart;
         currentEndSec = segEnd;
       } else {
-        // Rejoin sub-word syllables without space, or join new words with a space
         currentText = startsNewWord ? `${currentText} ${trimmedSeg}` : `${currentText}${trimmedSeg}`;
         currentEndSec = segEnd;
       }
     }
     flushPhrase();
 
-    // Ensure no overlapping timestamps between consecutive cues
     const rawLines: LyricLine[] = mergedLines.map((line, idx) => {
       const next = mergedLines[idx + 1];
       const maxEnd = next ? Math.max(line.startSec + 0.6, next.startSec - 0.05) : line.endSec;
@@ -272,11 +260,10 @@ export async function transcribeWithLocalWhisper(
 
     if (rawLines.length === 0) {
       throw new Error(
-        'Whisper tidak mendeteksi vokal/lirik yang jelas di audio ini (mungkin full instrumental atau bass terlalu dominan).',
+        'Whisper could not detect clear vocals/lyrics in this audio (it may be instrumental or heavily bass-dominated).',
       );
     }
 
-    // Save generated .lrc so user can easily inspect or fix any typos later
     let savedLrcPath: string | undefined;
     if (options.saveLrcDir) {
       await mkdir(options.saveLrcDir, { recursive: true });

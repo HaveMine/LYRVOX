@@ -186,7 +186,6 @@ function buildRuleBasedMetaphor(
     escaped.length > 36 ? `${escaped.slice(0, 33)}...` : escaped;
   const kw = extractKeywordIdentifier(lyric.text);
 
-  // Pattern-based bilingual (ID + EN) code metaphors
   const isWaiting = /(wait|stay|here|still|tunggu|menunggu|bertahan|sini|masih)/.test(lower);
   const isGone = /(gone|leave|left|away|bye|goodbye|fade|pergi|jauh|tinggal|hilang|usai|selesai)/.test(lower);
   const isMemory = /(miss|remember|memory|forget|past|kangen|rindu|ingat|kenangan|lupa|dulu)/.test(lower);
@@ -255,7 +254,6 @@ function buildRuleBasedMetaphor(
     return [`echo "${shortText}" >> ~/journal.log`];
   }
 
-  // Default: TypeScript
   if (isHurt) {
     return [`try { moveOn(); }`, `catch (err) { throw new PainError("${kw}"); }`];
   }
@@ -311,7 +309,7 @@ async function detectOllamaModel(
     if (models.length === 0) {
       return {
         ok: false,
-        reason: 'Ollama aktif tapi belum ada model ter-pull (misal: ollama pull qwen2.5:3b)',
+        reason: 'Ollama is running but no models are pulled (e.g. ollama pull qwen2.5:3b)',
       };
     }
     if (preferredModel) {
@@ -327,7 +325,7 @@ async function detectOllamaModel(
     }
     return { ok: true, model: models[0] };
   } catch {
-    return { ok: false, reason: 'Ollama server tidak aktif' };
+    return { ok: false, reason: 'Ollama server is not running' };
   } finally {
     clearTimeout(timer);
   }
@@ -436,7 +434,6 @@ export async function codeifyLyrics(
     };
   }
 
-  // Mode is 'metaphor' or 'hybrid' -> try Ollama first, fallback cleanly to rule-based
   const baseUrl = (options.ollamaUrl ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
   let aiBatches: string[][] | null = null;
   let usedModel: string | undefined;
@@ -448,13 +445,13 @@ export async function codeifyLyrics(
       usedModel = check.model;
       aiBatches = await generateMetaphorsWithOllama(lyrics, language, baseUrl, check.model);
       if (!aiBatches) {
-        fallbackReason = `Ollama (${check.model}) gagal menghasilkan format JSON valid`;
+        fallbackReason = `Ollama (${check.model}) did not return valid JSON`;
       }
     } else {
       fallbackReason = check.reason;
     }
   } else {
-    fallbackReason = 'AI dinonaktifkan (--no-ai)';
+    fallbackReason = 'AI disabled (--no-ai)';
   }
 
   const cues: RawCodeCue[] = lyrics.map((lyric, idx) => {

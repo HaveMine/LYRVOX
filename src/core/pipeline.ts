@@ -81,7 +81,7 @@ export async function prepareVideoProject(
   const notify = options.onStatus ?? (() => {});
   const absAudio = resolve(options.audioPath);
 
-  notify('Membaca metadata & durasi audio...');
+  notify('Reading audio metadata & duration...');
   const meta = await extractAudioMetadata(absAudio, {
     title: options.title,
     artist: options.artist,
@@ -94,8 +94,8 @@ export async function prepareVideoProject(
 
   notify(
     options.lyricSource === 'whisper'
-      ? `Menyiapkan Whisper Lokal untuk "${meta.title}"...`
-      : `Mencari lirik untuk "${meta.artist} - ${meta.title}"...`,
+      ? `Preparing local Whisper for "${meta.title}"...`
+      : `Fetching lyrics for "${meta.artist} - ${meta.title}"...`,
   );
   const lyricsResult = await loadLyrics({
     meta: { ...meta, durationSec: effectiveDuration },
@@ -117,7 +117,7 @@ export async function prepareVideoProject(
       endSec: Math.min(l.endSec, effectiveDuration),
     }));
 
-  notify(`Menghasilkan kode (${options.mode} / ${options.language})...`);
+  notify(`Generating code syntax (${options.mode} / ${options.language})...`);
   const codeified = await codeifyLyrics(filteredLyrics, {
     mode: options.mode,
     language: options.language,
@@ -128,7 +128,7 @@ export async function prepareVideoProject(
   });
 
   const theme = getThemePalette(options.theme);
-  notify(`Mewarnai syntax dengan Shiki (${theme.label})...`);
+  notify(`Highlighting syntax with Shiki (${theme.label})...`);
   const highlightedCues = await highlightCues(
     codeified.cues,
     options.language,
@@ -141,7 +141,6 @@ export async function prepareVideoProject(
     Math.ceil(effectiveDuration * options.fps),
   );
 
-  // Copy audio into an isolated temp public dir for Remotion staticFile()
   const runId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   const tmpRoot = join(PROJECT_ROOT, '.lyricmaker-tmp', runId);
   const tmpPublicDir = join(tmpRoot, 'public');
@@ -204,7 +203,7 @@ export async function renderLyricVideo(options: {
 
   const entryPoint = join(PROJECT_ROOT, 'src', 'remotion', 'index.ts');
 
-  notify('Membundle Remotion composition...');
+  notify('Bundling Remotion composition...');
   const serveUrl = await bundle({
     entryPoint,
     publicDir: options.prepared.tmpPublicDir,
@@ -223,7 +222,7 @@ export async function renderLyricVideo(options: {
   const inputProps = options.prepared.props as unknown as Record<string, unknown>;
   const browserExecutable = findBundledBrowserExecutable();
 
-  notify('Menyiapkan komposisi video...');
+  notify('Selecting video composition...');
   const composition = await selectComposition({
     serveUrl,
     id: 'LyricCodeVideo',
@@ -232,7 +231,7 @@ export async function renderLyricVideo(options: {
   });
 
   notify(
-    `Merender ${composition.width}x${composition.height} @ ${composition.fps}fps (${composition.durationInFrames} frames)...`,
+    `Rendering ${composition.width}x${composition.height} @ ${composition.fps}fps (${composition.durationInFrames} frames)...`,
   );
 
   await renderMedia({
