@@ -49,6 +49,7 @@ export async function highlightCues(
         startSec: cue.startSec,
         endSec: cue.endSec,
         originalLyric: cue.originalLyric,
+        codeText: joined,
         lines,
         emphasis: cue.emphasis,
       };

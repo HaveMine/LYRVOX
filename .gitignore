@@ -3,6 +3,7 @@ dist/
 .pnpm-store/
 .remotion/
 .lyricmaker-tmp/
+.whisper-cpp/
 output/
 *.mp4
 *.mp3

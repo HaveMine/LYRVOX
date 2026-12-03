@@ -7,7 +7,8 @@ import { renderMedia, selectComposition } from '@remotion/renderer';
 import { extractAudioMetadata } from './audio.js';
 import { codeifyLyrics } from './codeify.js';
 import { highlightCues } from './highlight.js';
-import { loadLyrics } from './lyrics.js';
+import { loadLyrics, type LyricSourceStrategy } from './lyrics.js';
+import type { WhisperModelChoice } from './whisper.js';
 import { ASPECT_DIMENSIONS, getThemePalette, slugifyFileName } from './themes.js';
 import type {
   AnimationMode,
@@ -33,6 +34,9 @@ export interface BuildProjectOptions {
   ollamaUrl?: string;
   ollamaModel?: string;
   disableAi?: boolean;
+  lyricSource?: LyricSourceStrategy;
+  whisperModel?: WhisperModelChoice;
+  whisperLanguage?: string;
   onStatus?: (message: string) => void;
 }
 
@@ -40,6 +44,7 @@ export interface PreparedProject {
   props: LyricVideoProps;
   lyricsSource: string;
   matchedTrack?: string;
+  savedLrcPath?: string;
   engineUsed: string;
   fallbackReason?: string;
   tmpPublicDir: string;
@@ -87,10 +92,22 @@ export async function prepareVideoProject(
       ? Math.min(meta.durationSec, options.maxDurationSec)
       : meta.durationSec;
 
-  notify(`Mencari lirik untuk "${meta.artist} - ${meta.title}"...`);
+  notify(
+    options.lyricSource === 'whisper'
+      ? `Menyiapkan Whisper Lokal untuk "${meta.title}"...`
+      : `Mencari lirik untuk "${meta.artist} - ${meta.title}"...`,
+  );
   const lyricsResult = await loadLyrics({
     meta: { ...meta, durationSec: effectiveDuration },
+    audioPath: absAudio,
+    projectRoot: PROJECT_ROOT,
     lyricsPath: options.lyricsPath ? resolve(options.lyricsPath) : undefined,
+    strategy: options.lyricSource ?? 'auto',
+    whisperModel: options.whisperModel ?? 'small',
+    whisperLanguage: options.whisperLanguage ?? 'auto',
+    saveLrcDir: join(process.cwd(), 'output'),
+    maxDurationSec: options.maxDurationSec,
+    onStatus: notify,
   });
 
   const filteredLyrics = lyricsResult.lines
@@ -134,15 +151,19 @@ export async function prepareVideoProject(
   const audioFileName = `track${audioExt}`;
   await copyFile(absAudio, join(tmpPublicDir, audioFileName));
 
+  const resolvedTitle = options.title?.trim() || lyricsResult.matchedTitle || meta.title;
+  const resolvedArtist = options.artist?.trim() || lyricsResult.matchedArtist || meta.artist;
+
   const props: LyricVideoProps = {
-    title: meta.title,
-    artist: meta.artist,
-    fileName: slugifyFileName(meta.title, options.language),
+    title: resolvedTitle,
+    artist: resolvedArtist,
+    fileName: slugifyFileName(resolvedTitle, options.language),
     audioFileName,
     fps: options.fps,
     width: dims.width,
     height: dims.height,
     durationInFrames,
+    themeName: options.theme,
     theme,
     visualStyle: options.visualStyle,
     mode: options.mode,
@@ -161,6 +182,7 @@ export async function prepareVideoProject(
     props,
     lyricsSource: lyricsResult.source,
     matchedTrack: lyricsResult.matchedTrack,
+    savedLrcPath: lyricsResult.savedLrcPath,
     engineUsed: codeified.engineUsed,
     fallbackReason: codeified.fallbackReason,
     tmpPublicDir,

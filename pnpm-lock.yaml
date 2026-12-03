@@ -14,6 +14,9 @@ importers:
       '@remotion/cli':
         specifier: ^4.0.240
         version: 4.0.548(postcss@8.5.34)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3)
+      '@remotion/install-whisper-cpp':
+        specifier: ^4.0.548
+        version: 4.0.548
       '@remotion/media-utils':
         specifier: ^4.0.240
         version: 4.0.548(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -44,6 +47,9 @@ importers:
       shiki:
         specifier: ^3.2.0
         version: 3.23.0
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
     devDependencies:
       '@types/node':
         specifier: ^22.13.0
@@ -570,6 +576,9 @@ packages:
 
   '@remotion/elevenlabs@4.0.548':
     resolution: {integrity: sha512-V7NQE9Hl6hY8+o7YNMApoAmMpcgubaEKXg5Ek8aIg8x3SO6EV+AF8iJi+obrQ+ZCioyuntHe+VrMDOPHzdcbyg==}
+
+  '@remotion/install-whisper-cpp@4.0.548':
+    resolution: {integrity: sha512-jFrNspRRrGmspuliyEwEnLq08uBL2EuiUaWaPzXAFirBofYUqQsLf3waj+Nut5ZGL+uLJfcw+HNWatMUS4+vqQ==}
 
   '@remotion/licensing@4.0.548':
     resolution: {integrity: sha512-aVaEnz74SmCrNiUhvkpJfqNsJOCWrcq6owiBcwIvUFmBKkT0+fTFAnf8kxVViDOuO86ovKvrDX49UYCnMaTXLA==}
@@ -1800,6 +1809,9 @@ packages:
   yallist@4.0.0:
     resolution: {integrity: sha512-3wdGidZyq5PB084XLES5TpOSRA3wjXAlIWMhum2kRcv/41Sn2emQ0dycQW4uZXLejwKvg6EsvbdlVL+FYEct7A==}
 
+  zod@3.25.76:
+    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
+
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -2259,6 +2271,10 @@ snapshots:
     dependencies:
       '@remotion/captions': 4.0.548
       zod: 4.6.7
+
+  '@remotion/install-whisper-cpp@4.0.548':
+    dependencies:
+      '@remotion/captions': 4.0.548
 
   '@remotion/licensing@4.0.548': {}
 
@@ -3580,6 +3596,8 @@ snapshots:
   yallist@3.1.1: {}
 
   yallist@4.0.0: {}
+
+  zod@3.25.76: {}
 
   zod@4.6.7: {}
 

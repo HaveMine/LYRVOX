@@ -1,6 +1,7 @@
 import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import chalk from 'chalk';
+import type { LyricSourceStrategy } from '../core/lyrics.js';
 import type {
   AnimationMode,
   AspectRatio,
@@ -8,10 +9,14 @@ import type {
   ThemeName,
   VisualStyle,
 } from '../core/types.js';
+import type { WhisperModelChoice } from '../core/whisper.js';
 
 export interface InteractiveSelection {
   audioPath: string | null; // null = run demo
   lyricsPath?: string;
+  lyricSource: LyricSourceStrategy;
+  whisperModel: WhisperModelChoice;
+  whisperLanguage: string;
   mode: AnimationMode;
   visualStyle: VisualStyle;
   theme: ThemeName;
@@ -119,6 +124,9 @@ export async function runInteractiveWizard(
 
   let audioPath: string | null = initialAudio ? cleanPathInput(initialAudio) : null;
   let lyricsPath: string | undefined;
+  let lyricSource: LyricSourceStrategy = 'auto';
+  let whisperModel: WhisperModelChoice = 'small';
+  let whisperLanguage = 'auto';
 
   const rl = createInterface({ input, output });
   try {
@@ -131,21 +139,47 @@ export async function runInteractiveWizard(
     } else {
       console.log(`${chalk.green('✔')} ${chalk.bold('File lagu')}: ${chalk.cyan(audioPath)}`);
     }
-
-    if (audioPath) {
-      const rawLyrics = await rl.question(
-        `${chalk.cyan.bold('?')} File lirik (.lrc/.txt) ${chalk.dim('[opsional, Enter untuk auto-detect LRCLIB]')}: `,
-      );
-      const cleanedLyrics = cleanPathInput(rawLyrics);
-      if (cleanedLyrics.length > 0) {
-        lyricsPath = cleanedLyrics;
-      }
-    }
   } finally {
     rl.close();
   }
 
   console.log('');
+
+  if (audioPath) {
+    const pickedSource = await selectMenu<'auto' | 'whisper' | 'manual'>('Sumber Lirik', [
+      { label: 'Auto (LRCLIB → fallback Whisper Lokal)', hint: 'terbaik untuk lagu original', value: 'auto' },
+      { label: 'Whisper Lokal (Auto-Transcribe Audio)', hint: 'khusus lagu DJ / Remix / Cover', value: 'whisper' },
+      { label: 'File Lirik Manual (.lrc / .txt)', hint: 'pakai file lirik sendiri', value: 'manual' },
+    ]);
+
+    if (pickedSource === 'manual') {
+      const rl2 = createInterface({ input, output });
+      try {
+        const rawLyrics = await rl2.question(
+          `${chalk.cyan.bold('?')} Path file lirik (.lrc/.txt): `,
+        );
+        const cleanedLyrics = cleanPathInput(rawLyrics);
+        if (cleanedLyrics.length > 0) {
+          lyricsPath = cleanedLyrics;
+        }
+      } finally {
+        rl2.close();
+      }
+    } else if (pickedSource === 'whisper') {
+      lyricSource = 'whisper';
+      whisperLanguage = await selectMenu<string>('Bahasa Vokal (Whisper)', [
+        { label: 'Auto-detect', hint: 'campur / otomatis', value: 'auto' },
+        { label: 'Bahasa Indonesia (id)', value: 'id' },
+        { label: 'English (en)', value: 'en' },
+      ]);
+      whisperModel = await selectMenu<WhisperModelChoice>('Model Whisper Lokal', [
+        { label: 'small (~460MB)', hint: 'rekomendasi — lebih akurat buat DJ & Indonesia', value: 'small' },
+        { label: 'base (~150MB)', hint: 'lebih cepat & ringan', value: 'base' },
+      ]);
+    } else {
+      lyricSource = 'auto';
+    }
+  }
 
   const mode = await selectMenu<AnimationMode>('Mode Animasi', [
     { label: 'Hybrid', hint: 'Lirik asli (// comment) + kode di bawahnya', value: 'hybrid' },
@@ -192,6 +226,9 @@ export async function runInteractiveWizard(
   return {
     audioPath,
     lyricsPath,
+    lyricSource,
+    whisperModel,
+    whisperLanguage,
     mode,
     visualStyle,
     theme,

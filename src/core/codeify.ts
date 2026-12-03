@@ -85,35 +85,93 @@ function buildPureSyntaxLines(
   const escaped = escapeStr(lyric.text);
   const ts = formatTimeTag(lyric.startSec);
   const emphasis = detectEmphasis(lyric.text);
+  const kw = extractKeywordIdentifier(lyric.text);
 
   if (visualStyle === 'terminal' || language === 'bash') {
     if (emphasis === 'error') {
       return [`[${ts}] ERR! "${escaped}"`];
     }
-    if (index % 3 === 0) {
-      return [`$ echo "${escaped}"`];
-    }
-    return [`[${ts}] > "${escaped}"`];
+    const termPatterns: string[][] = [
+      [`$ echo "${escaped}"`],
+      [`[${ts}] > "${escaped}"`],
+      [`$ printf "%s\\n" "${escaped}"`],
+      [`[${ts}] INFO: "${escaped}"`],
+      [`$ git commit -m "${escaped}"`],
+      [`[${ts}] ~ ${kw}="${escaped}"`],
+    ];
+    return termPatterns[index % termPatterns.length];
   }
 
   switch (language) {
-    case 'ts':
-      if (emphasis === 'error') return [`console.error("${escaped}");`];
-      if (index % 3 === 0) return [`yield "${escaped}";`];
-      return [`console.log("${escaped}");`];
-    case 'py':
-      if (emphasis === 'error') return [`raise RuntimeError("${escaped}")`];
-      if (index % 3 === 0) return [`yield "${escaped}"`];
-      return [`print("${escaped}")`];
-    case 'cpp':
-      if (emphasis === 'error') return [`std::cerr << "${escaped}" << std::endl;`];
-      return [`std::cout << "${escaped}" << "\\n";`];
-    case 'rust':
-      if (emphasis === 'error') return [`eprintln!("${escaped}");`];
-      return [`println!("${escaped}");`];
-    case 'go':
-      if (emphasis === 'error') return [`log.Println("ERR:", "${escaped}")`];
-      return [`fmt.Println("${escaped}")`];
+    case 'ts': {
+      if (emphasis === 'error') {
+        const errPatterns: string[][] = [
+          [`throw new Error("${escaped}");`],
+          [`console.error("${escaped}");`],
+          [`try { moveOn(); } catch {`, `  log("${escaped}");`, `}`],
+        ];
+        return errPatterns[index % errPatterns.length];
+      }
+      const tsPatterns: string[][] = [
+        [`const ${kw} = "${escaped}";`],
+        [`await sing("${escaped}");`],
+        [`if (heart.active) {`, `  emit("${escaped}");`, `}`],
+        [`return "${escaped}";`],
+        [`memory.push("${escaped}");`],
+        [`while (playing) {`, `  yield "${escaped}";`, `}`],
+        [`export const line_${index + 1} = "${escaped}";`],
+        [`console.info("${escaped}");`],
+      ];
+      return tsPatterns[index % tsPatterns.length];
+    }
+    case 'py': {
+      if (emphasis === 'error') {
+        return [`raise HeartError("${escaped}")`];
+      }
+      const pyPatterns: string[][] = [
+        [`${kw} = "${escaped}"`],
+        [`await sing("${escaped}")`],
+        [`if heart.beats:`, `    echo("${escaped}")`],
+        [`yield "${escaped}"`],
+        [`memory.append("${escaped}")`],
+        [`return "${escaped}"`],
+        [`print(f"[${ts}] ${escaped}")`],
+      ];
+      return pyPatterns[index % pyPatterns.length];
+    }
+    case 'cpp': {
+      if (emphasis === 'error') return [`throw std::runtime_error("${escaped}");`];
+      const cppPatterns: string[][] = [
+        [`std::string ${kw} = "${escaped}";`],
+        [`std::cout << "${escaped}" << "\\n";`],
+        [`if (alive) { emit("${escaped}"); }`],
+        [`memory.push_back("${escaped}");`],
+        [`co_yield "${escaped}";`],
+      ];
+      return cppPatterns[index % cppPatterns.length];
+    }
+    case 'rust': {
+      if (emphasis === 'error') return [`Err("${escaped}")?;`];
+      const rustPatterns: string[][] = [
+        [`let ${kw} = "${escaped}";`],
+        [`println!("${escaped}");`],
+        [`heart.send("${escaped}").ok();`],
+        [`if playing { emit("${escaped}"); }`],
+        [`Some("${escaped}")`],
+      ];
+      return rustPatterns[index % rustPatterns.length];
+    }
+    case 'go': {
+      if (emphasis === 'error') return [`return errors.New("${escaped}")`];
+      const goPatterns: string[][] = [
+        [`${kw} := "${escaped}"`],
+        [`fmt.Println("${escaped}")`],
+        [`heart <- "${escaped}"`],
+        [`go emit("${escaped}")`],
+        [`log.Printf("${escaped}")`],
+      ];
+      return goPatterns[index % goPatterns.length];
+    }
   }
 }
 

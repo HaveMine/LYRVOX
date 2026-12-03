@@ -45,7 +45,8 @@ export interface CodeCue {
   startSec: number;
   endSec: number;
   originalLyric: string;
-  lines: TokenizedLine[];
+  codeText: string;
+  lines?: TokenizedLine[];
   emphasis: 'normal' | 'intense' | 'error';
 }
 
@@ -79,7 +80,8 @@ export interface LyricVideoProps {
   width: number;
   height: number;
   durationInFrames: number;
-  theme: ThemePalette;
+  themeName: ThemeName;
+  theme?: ThemePalette;
   visualStyle: VisualStyle;
   mode: AnimationMode;
   language: CodeLanguage;

@@ -1,5 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import type { LyricLine, SongMetadata } from './types.js';
+import {
+  transcribeWithLocalWhisper,
+  type WhisperModelChoice,
+} from './whisper.js';
 
 const LRC_TIMESTAMP_REGEX = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
 
@@ -82,10 +86,15 @@ interface LrclibTrack {
   plainLyrics?: string | null;
 }
 
+export type LyricSourceStrategy = 'auto' | 'lrclib' | 'whisper';
+
 export interface LyricsResult {
   lines: LyricLine[];
-  source: 'file-lrc' | 'file-txt' | 'lrclib-synced' | 'lrclib-plain';
+  source: 'file-lrc' | 'file-txt' | 'lrclib-synced' | 'lrclib-plain' | 'whisper-local';
   matchedTrack?: string;
+  matchedTitle?: string;
+  matchedArtist?: string;
+  savedLrcPath?: string;
 }
 
 async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 8000): Promise<T | null> {
@@ -131,6 +140,8 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
           lines,
           source: 'lrclib-synced',
           matchedTrack: `${exact.artistName} - ${exact.trackName}`,
+          matchedTitle: exact.trackName,
+          matchedArtist: exact.artistName,
         };
       }
     }
@@ -141,6 +152,8 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
           lines,
           source: 'lrclib-plain',
           matchedTrack: `${exact.artistName} - ${exact.trackName}`,
+          matchedTitle: exact.trackName,
+          matchedArtist: exact.artistName,
         };
       }
     }
@@ -172,6 +185,8 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
         lines,
         source: 'lrclib-synced',
         matchedTrack: `${best.artistName} - ${best.trackName}`,
+        matchedTitle: best.trackName,
+        matchedArtist: best.artistName,
       };
     }
   }
@@ -184,6 +199,8 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
         lines,
         source: 'lrclib-plain',
         matchedTrack: `${plainCandidate.artistName} - ${plainCandidate.trackName}`,
+        matchedTitle: plainCandidate.trackName,
+        matchedArtist: plainCandidate.artistName,
       };
     }
   }
@@ -193,8 +210,18 @@ export async function fetchLyricsFromLrclib(meta: SongMetadata): Promise<LyricsR
 
 export async function loadLyrics(options: {
   meta: SongMetadata;
+  audioPath: string;
+  projectRoot: string;
   lyricsPath?: string;
+  strategy?: LyricSourceStrategy;
+  whisperModel?: WhisperModelChoice;
+  whisperLanguage?: string;
+  saveLrcDir?: string;
+  maxDurationSec?: number;
+  onStatus?: (message: string) => void;
 }): Promise<LyricsResult> {
+  const strategy: LyricSourceStrategy = options.strategy ?? 'auto';
+
   if (options.lyricsPath) {
     const raw = await readFile(options.lyricsPath, 'utf-8');
     const hasTimestamps = /\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/.test(raw);
@@ -212,13 +239,38 @@ export async function loadLyrics(options: {
     return { lines, source: 'file-txt' };
   }
 
-  const auto = await fetchLyricsFromLrclib(options.meta);
-  if (auto) {
-    return auto;
+  // 1. Try LRCLIB first unless user explicitly requested Whisper (e.g. DJ / remix)
+  if (strategy === 'auto' || strategy === 'lrclib') {
+    const auto = await fetchLyricsFromLrclib(options.meta);
+    if (auto) {
+      return auto;
+    }
+    if (strategy === 'lrclib') {
+      throw new Error(
+        `Lirik tidak ditemukan di LRCLIB untuk "${options.meta.artist} - ${options.meta.title}".`,
+      );
+    }
+    options.onStatus?.(
+      'Tidak ketemu di LRCLIB — otomatis beralih ke Whisper Lokal...',
+    );
   }
 
-  throw new Error(
-    `Lirik tidak ditemukan otomatis di LRCLIB untuk "${options.meta.artist} - ${options.meta.title}".\n` +
-      `Tips: coba pakai --title "Judul" --artist "Artis" atau masukkan lirik manual lewat --lyrics file.lrc / file.txt`,
-  );
+  // 2. Local Whisper transcription (auto fallback or explicit DJ/remix mode)
+  const whisperRes = await transcribeWithLocalWhisper({
+    audioPath: options.audioPath,
+    projectRoot: options.projectRoot,
+    model: options.whisperModel ?? 'small',
+    language: options.whisperLanguage ?? 'auto',
+    vocalFilter: true,
+    maxDurationSec: options.maxDurationSec,
+    saveLrcDir: options.saveLrcDir,
+    onStatus: options.onStatus,
+  });
+
+  return {
+    lines: whisperRes.lines,
+    source: 'whisper-local',
+    matchedTrack: `Whisper (${whisperRes.model})`,
+    savedLrcPath: whisperRes.savedLrcPath,
+  };
 }

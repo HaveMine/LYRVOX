@@ -10,10 +10,11 @@ import {
 } from 'remotion';
 import type { AudioData } from '@remotion/media-utils';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
-import { LANGUAGE_META } from '../core/themes.js';
+import { getThemePalette, LANGUAGE_META } from '../core/themes.js';
 import type { LyricVideoProps, TokenizedLine } from '../core/types.js';
 import { AudioBars } from './components/AudioBars.js';
 import { CodeLine } from './components/CodeLine.js';
+import { liveTokenizeCode } from './liveHighlight.js';
 
 interface FlattenedLine {
   lineNumber: number;
@@ -38,7 +39,8 @@ const LyricCodeScene: React.FC<
 > = (props) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
-  const { theme, visualStyle, mode, language, cues, audioSrc, audioData } = props;
+  const { visualStyle, mode, language, cues, audioSrc, audioData } = props;
+  const theme = getThemePalette(props.themeName ?? props.theme?.name ?? 'tokyo-night');
 
   const currentSec = frame / fps;
   const totalSec = durationInFrames / fps;
@@ -127,9 +129,19 @@ const LyricCodeScene: React.FC<
     });
 
     for (const cue of cues) {
+      const preTokenizedMatches =
+        Array.isArray(cue.lines) &&
+        cue.lines.length > 0 &&
+        props.theme?.name === theme.name &&
+        cue.lines.map((l) => l.raw).join('\n') === cue.codeText;
+
+      const resolvedLines: TokenizedLine[] = preTokenizedMatches
+        ? cue.lines!
+        : liveTokenizeCode(cue.codeText ?? cue.originalLyric ?? '', language, theme, cue.emphasis);
+
       const cueStartFrame = Math.max(1, Math.round(cue.startSec * fps));
       const cueEndFrame = Math.max(cueStartFrame + 18, Math.round(cue.endSec * fps));
-      const totalChars = cue.lines.reduce((sum, l) => sum + Math.max(4, l.raw.length), 0);
+      const totalChars = resolvedLines.reduce((sum, l) => sum + Math.max(4, l.raw.length), 0);
       // Finish typing within 68% of the cue duration so the full line lingers clearly
       const typingWindowFrames = Math.max(
         14,
@@ -137,7 +149,7 @@ const LyricCodeScene: React.FC<
       );
 
       let cursorFrame = cueStartFrame;
-      for (const line of cue.lines) {
+      for (const line of resolvedLines) {
         const weight = Math.max(4, line.raw.length) / Math.max(1, totalChars);
         const lineDur = Math.max(6, Math.round(typingWindowFrames * weight));
         items.push({
@@ -167,7 +179,7 @@ const LyricCodeScene: React.FC<
     }
 
     return items;
-  }, [cues, durationInFrames, fps, language, mode, props.artist, props.title, theme.fg, theme.label, theme.muted, visualStyle]);
+  }, [cues, durationInFrames, fps, language, mode, props.artist, props.theme?.name, props.title, theme, visualStyle]);
 
   // Determine current active cue & active line index
   let activeCueId = -1;
@@ -463,9 +475,11 @@ const LyricCodeScene: React.FC<
                 [0, 1],
                 { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
               );
-              const visibleChars = item.isHeader
-                ? totalLen
-                : Math.ceil(totalLen * typedProgress);
+              const isCompletedPastLine = idx < activeLineIdx || frame >= item.cueEndFrame;
+              const visibleChars =
+                item.isHeader || isCompletedPastLine
+                  ? totalLen
+                  : Math.ceil(totalLen * typedProgress);
 
               return (
                 <CodeLine

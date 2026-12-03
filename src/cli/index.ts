@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import chalk from 'chalk';
 import { Command } from 'commander';
 import ora from 'ora';
+import type { LyricSourceStrategy } from '../core/lyrics.js';
 import {
   PROJECT_ROOT,
   prepareVideoProject,
@@ -20,6 +21,7 @@ import type {
   ThemeName,
   VisualStyle,
 } from '../core/types.js';
+import type { WhisperModelChoice } from '../core/whisper.js';
 import { runInteractiveWizard } from './interactive.js';
 
 const execFileAsync = promisify(execFile);
@@ -59,11 +61,14 @@ interface CommonCliOptions {
   ollamaUrl?: string;
   ollamaModel?: string;
   ai: boolean;
+  transcribe?: boolean;
+  whisperModel?: string;
+  whisperLang?: string;
 }
 
 function addCommonOptions(cmd: Command): Command {
   return cmd
-    .option('-l, --lyrics <path>', 'File lirik opsional (.lrc atau .txt). Jika kosong, otomatis cari di LRCLIB')
+    .option('-l, --lyrics <path>', 'File lirik opsional (.lrc atau .txt). Jika kosong, otomatis cari di LRCLIB lalu fallback Whisper')
     .option('-m, --mode <mode>', `Mode animasi (${VALID_MODES.join(' | ')})`, 'hybrid')
     .option('-s, --style <style>', `Gaya tampilan (${VALID_STYLES.join(' | ')})`, 'vscode')
     .option('-t, --theme <theme>', `Tema warna Shiki/VS Code (${VALID_THEMES.join(' | ')})`, 'tokyo-night')
@@ -73,6 +78,9 @@ function addCommonOptions(cmd: Command): Command {
     .option('--title <title>', 'Override judul lagu untuk pencarian lirik & header')
     .option('--artist <artist>', 'Override nama artis untuk pencarian lirik & header')
     .option('--duration <seconds>', 'Batasi durasi maksimal render (detik), cocok untuk tes cepat')
+    .option('--transcribe', 'Langsung transcribe lirik dari audio via Whisper lokal (cocok buat lagu DJ/Remix)')
+    .option('--whisper-model <model>', 'Model Whisper lokal (base | small | medium)', 'small')
+    .option('--whisper-lang <lang>', 'Bahasa vokal untuk Whisper (auto | id | en)', 'auto')
     .option('--ollama-url <url>', 'URL Ollama lokal', 'http://127.0.0.1:11434')
     .option('--ollama-model <model>', 'Model Ollama pilihan (misal qwen2.5:3b)')
     .option('--no-ai', 'Lewati Ollama dan langsung gunakan Smart Rule-Based Engine');
@@ -126,6 +134,9 @@ async function executeRender(
     ollamaUrl?: string;
     ollamaModel?: string;
     disableAi?: boolean;
+    lyricSource?: LyricSourceStrategy;
+    whisperModel?: WhisperModelChoice;
+    whisperLanguage?: string;
   },
 ): Promise<void> {
   const audioPath = resolve(audioArg);
@@ -161,6 +172,9 @@ async function executeRender(
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
       disableAi: opts.disableAi,
+      lyricSource: opts.lyricSource,
+      whisperModel: opts.whisperModel,
+      whisperLanguage: opts.whisperLanguage,
       onStatus: (msg) => {
         spinner.text = msg;
       },
@@ -174,6 +188,13 @@ async function executeRender(
         `  Sumber lirik : ${prepared.lyricsSource}${prepared.matchedTrack ? ` (${prepared.matchedTrack})` : ''}`,
       ),
     );
+    if (prepared.savedLrcPath) {
+      console.log(
+        chalk.yellow(
+          `  LRC disimpan : ${prepared.savedLrcPath} (bisa diedit kalau ada typo!)`,
+        ),
+      );
+    }
     console.log(
       chalk.dim(
         `  Code Engine  : ${prepared.props.engineLabel}${prepared.fallbackReason ? ` — fallback: ${prepared.fallbackReason}` : ''}`,
@@ -225,6 +246,9 @@ async function executePreview(
     ollamaUrl?: string;
     ollamaModel?: string;
     disableAi?: boolean;
+    lyricSource?: LyricSourceStrategy;
+    whisperModel?: WhisperModelChoice;
+    whisperLanguage?: string;
   },
 ): Promise<void> {
   const audioPath = resolve(audioArg);
@@ -252,24 +276,37 @@ async function executePreview(
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
       disableAi: opts.disableAi,
+      lyricSource: opts.lyricSource,
+      whisperModel: opts.whisperModel,
+      whisperLanguage: opts.whisperLanguage,
       onStatus: (msg) => {
         spinner.text = msg;
       },
     });
 
-    const propsFile = join(prepared.tmpPublicDir, 'props.json');
+    const activePreviewFile = join(PROJECT_ROOT, 'src', 'remotion', 'activePreviewProps.json');
+    await writeFile(activePreviewFile, JSON.stringify(prepared.props, null, 2), 'utf-8');
+
     spinner.succeed('Preview siap! Membuka Remotion Studio...');
+    if (prepared.savedLrcPath) {
+      console.log(
+        chalk.yellow(
+          `  LRC disimpan : ${prepared.savedLrcPath} (bisa diedit kalau ada typo!)`,
+        ),
+      );
+    }
 
     const remotionBin = join(PROJECT_ROOT, 'node_modules', '.bin', 'remotion');
     const entryPoint = join(PROJECT_ROOT, 'src', 'remotion', 'index.ts');
 
     const child = spawn(
       remotionBin,
-      ['studio', entryPoint, '--props', propsFile, '--public-dir', prepared.tmpPublicDir],
+      ['studio', entryPoint, '--public-dir', prepared.tmpPublicDir],
       { stdio: 'inherit', cwd: PROJECT_ROOT },
     );
 
     const cleanup = async () => {
+      await writeFile(activePreviewFile, '{}\n', 'utf-8').catch(() => {});
       if (prepared) {
         await prepared.cleanup();
         prepared = null;
@@ -386,6 +423,9 @@ async function main(): Promise<void> {
     if (selection.action === 'preview') {
       await executePreview(selection.audioPath, {
         lyrics: selection.lyricsPath,
+        lyricSource: selection.lyricSource,
+        whisperModel: selection.whisperModel,
+        whisperLanguage: selection.whisperLanguage,
         mode: selection.mode,
         visualStyle: selection.visualStyle,
         theme: selection.theme,
@@ -396,6 +436,9 @@ async function main(): Promise<void> {
     } else {
       await executeRender(selection.audioPath, {
         lyrics: selection.lyricsPath,
+        lyricSource: selection.lyricSource,
+        whisperModel: selection.whisperModel,
+        whisperLanguage: selection.whisperLanguage,
         mode: selection.mode,
         visualStyle: selection.visualStyle,
         theme: selection.theme,
@@ -435,6 +478,9 @@ async function main(): Promise<void> {
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
       disableAi: !opts.ai,
+      lyricSource: opts.transcribe ? 'whisper' : 'auto',
+      whisperModel: (opts.whisperModel as WhisperModelChoice) ?? 'small',
+      whisperLanguage: opts.whisperLang ?? 'auto',
     });
   });
 
@@ -457,6 +503,9 @@ async function main(): Promise<void> {
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
       disableAi: !opts.ai,
+      lyricSource: opts.transcribe ? 'whisper' : 'auto',
+      whisperModel: (opts.whisperModel as WhisperModelChoice) ?? 'small',
+      whisperLanguage: opts.whisperLang ?? 'auto',
     });
   });
 

@@ -10,6 +10,7 @@ export const DEFAULT_VIDEO_PROPS: LyricVideoProps = {
   width: 1080,
   height: 1920,
   durationInFrames: 60 * 12,
+  themeName: 'tokyo-night',
   theme: THEME_PALETTES['tokyo-night'],
   visualStyle: 'vscode',
   mode: 'hybrid',
@@ -21,6 +22,7 @@ export const DEFAULT_VIDEO_PROPS: LyricVideoProps = {
       startSec: 0.8,
       endSec: 3.6,
       originalLyric: 'Aku masih menunggumu di sini',
+      codeText: '// Aku masih menunggumu di sini\nwhile (stillHere) {\n  await waitFor(you);\n}',
       emphasis: 'intense',
       lines: [
         {
@@ -64,6 +66,7 @@ export const DEFAULT_VIDEO_PROPS: LyricVideoProps = {
       startSec: 3.9,
       endSec: 7.4,
       originalLyric: 'Tapi kamu sudah pergi terlalu jauh',
+      codeText: '// Tapi kamu sudah pergi terlalu jauh\nif (you.status === "gone") {\n  throw new PainError("too_far");\n}',
       emphasis: 'error',
       lines: [
         {
@@ -109,6 +112,7 @@ export const DEFAULT_VIDEO_PROPS: LyricVideoProps = {
       startSec: 7.8,
       endSec: 11.4,
       originalLyric: 'Kenangan kita masih tersimpan selamanya',
+      codeText: '// Kenangan kita masih tersimpan selamanya\nwhile (true) { memory.recall(us); }',
       emphasis: 'intense',
       lines: [
         {

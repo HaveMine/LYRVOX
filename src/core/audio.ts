@@ -6,23 +6,58 @@ import type { SongMetadata } from './types.js';
 
 const execFileAsync = promisify(execFile);
 
-function parseFilenameFallback(filePath: string): { artist: string; title: string } {
-  const stem = basename(filePath, extname(filePath))
-    .replace(/\[.*?\]|\(.*?official.*?\)|\(.*?lyric.*?\)/gi, '')
-    .replace(/_/g, ' ')
-    .trim();
+function toTitleCase(str: string): string {
+  return str
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
 
-  const separatorMatch = stem.match(/^(.+?)\s*[-–—]\s*(.+)$/);
-  if (separatorMatch) {
-    return {
-      artist: separatorMatch[1].trim(),
-      title: separatorMatch[2].trim(),
-    };
+function cleanDownloaderJunk(raw: string): string {
+  return raw
+    // Remove bracketed/parenthesized tags like [Official Video], (Lyrics), (128kbps)
+    .replace(/\[.*?\]|\(.*?(official|lyric|audio|video|hd|hq|kbps|mv|visualizer|remaster).*?\)/gi, ' ')
+    // Remove common YouTube/MP3 downloader domains & suffixes
+    .replace(
+      /\b(ytshorts|savetube|y2mate|ytmp3|mp3juices|ssyoutube|snapsave|cobalt|spotidown|spotifydown|vevioz|tubidy|flvto|onlinevideoconverter)(\.[a-z]{2,6})*\b/gi,
+      ' ',
+    )
+    .replace(/\.(me|com|net|org|io|cc|to|app|xyz)\b/gi, ' ')
+    // Remove trailing bitrate numbers like -128, 128kbps, 320k
+    .replace(/(?:^|[\s._-])(64|96|128|160|192|256|320)(?:kbps|k)?(?=$|[\s._-])/gi, ' ')
+    .replace(/[_]+/g, ' ')
+    .replace(/^[\s._-]+|[\s._-]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseFilenameFallback(filePath: string): { artist: string; title: string } {
+  const rawStem = basename(filePath, extname(filePath));
+  const cleaned = cleanDownloaderJunk(rawStem);
+
+  // Only split Artist - Title when separated by spaces around dash/en-dash/em-dash
+  const spacedSeparator = cleaned.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if (spacedSeparator) {
+    const artist = spacedSeparator[1].replace(/[-.]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const title = spacedSeparator[2].replace(/[-.]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (artist && title) {
+      return {
+        artist: toTitleCase(artist),
+        title: toTitleCase(title),
+      };
+    }
   }
+
+  // Kebab-case or plain filename (e.g. "shawn-mendes-treat-you-better")
+  const normalized = cleaned
+    .replace(/[-.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   return {
     artist: 'Unknown Artist',
-    title: stem || 'Untitled Track',
+    title: normalized ? toTitleCase(normalized) : 'Untitled Track',
   };
 }
 

@@ -15,6 +15,7 @@
   "dependencies": {
     "@remotion/bundler": "^4.0.240",
     "@remotion/cli": "^4.0.240",
+    "@remotion/install-whisper-cpp": "^4.0.548",
     "@remotion/media-utils": "^4.0.240",
     "@remotion/renderer": "^4.0.240",
     "chalk": "^5.4.1",
@@ -24,7 +25,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "^4.0.240",
-    "shiki": "^3.2.0"
+    "shiki": "^3.2.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
