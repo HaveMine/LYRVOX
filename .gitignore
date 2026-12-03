@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.pnpm-store/
+.remotion/
+.lyricmaker-tmp/
+output/
+*.mp4
+*.mp3
+*.wav

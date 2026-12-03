@@ -1,0 +1,36 @@
+{
+  "name": "lyrvox",
+  "version": "0.1.0",
+  "description": "Generate 60fps code-syntax music lyric videos from audio files (CLI + reusable core)",
+  "type": "module",
+  "bin": {
+    "lyrvox": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli/index.js",
+    "dev": "tsx src/cli/index.ts",
+    "studio": "remotion studio src/remotion/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.240",
+    "@remotion/cli": "^4.0.240",
+    "@remotion/media-utils": "^4.0.240",
+    "@remotion/renderer": "^4.0.240",
+    "chalk": "^5.4.1",
+    "commander": "^13.1.0",
+    "music-metadata": "^11.1.0",
+    "ora": "^8.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.240",
+    "shiki": "^3.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
