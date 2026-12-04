@@ -22,6 +22,7 @@ export const LyricVideoSchema = z.object({
     'monokai',
   ]),
   visualStyle: z.enum(['vscode', 'terminal']),
+  cameraMode: z.enum(['cinematic-3d', 'static']).optional(),
   mode: z.enum(['hybrid', 'pure', 'metaphor']),
   language: z.enum(['ts', 'py', 'cpp', 'rust', 'go', 'bash']),
   cues: z.array(EditableCueSchema),

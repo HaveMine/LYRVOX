@@ -14,6 +14,9 @@ interface CodeLineProps {
   lineHeight: number;
   theme: ThemePalette;
   visualStyle: VisualStyle;
+  cinematic3d?: boolean;
+  blurPx?: number;
+  dimOpacity?: number;
 }
 
 export const CodeLine: React.FC<CodeLineProps> = ({
@@ -29,6 +32,9 @@ export const CodeLine: React.FC<CodeLineProps> = ({
   lineHeight,
   theme,
   visualStyle,
+  cinematic3d = false,
+  blurPx = 0,
+  dimOpacity,
 }) => {
   if (isFuture) {
     return null;
@@ -88,10 +94,11 @@ export const CodeLine: React.FC<CodeLineProps> = ({
                   : 'transparent'
               }`
             : 'none',
-        opacity: isActiveCue ? 1 : 0.46,
+        opacity: dimOpacity ?? (isActiveCue ? 1 : 0.46),
+        filter: blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none',
         transition: 'opacity 120ms linear',
-        whiteSpace: 'pre-wrap',
-        wordBreak: 'break-word',
+        whiteSpace: cinematic3d ? 'pre' : 'pre-wrap',
+        wordBreak: cinematic3d ? 'normal' : 'break-word',
       }}
     >
       {visualStyle === 'vscode' ? (
@@ -139,13 +146,25 @@ export const CodeLine: React.FC<CodeLineProps> = ({
           <span
             style={{
               display: 'inline-block',
-              width: Math.max(3, Math.round(fontSize * 0.48)),
-              height: Math.round(fontSize * 1.05),
-              marginLeft: 2,
+              width: cinematic3d
+                ? Math.max(4, Math.round(fontSize * 0.16))
+                : Math.max(3, Math.round(fontSize * 0.48)),
+              height: cinematic3d
+                ? Math.round(fontSize * 1.18)
+                : Math.round(fontSize * 1.05),
+              marginLeft: cinematic3d ? 3 : 2,
               verticalAlign: 'middle',
-              backgroundColor: isErrorLine ? theme.error : theme.accent,
-              opacity: cursorVisible ? 0.95 : 0.12,
-              boxShadow: `0 0 12px ${isErrorLine ? theme.error : theme.accent}`,
+              backgroundColor: cinematic3d
+                ? isErrorLine
+                  ? theme.error
+                  : '#ffffff'
+                : isErrorLine
+                  ? theme.error
+                  : theme.accent,
+              opacity: cursorVisible ? 0.98 : 0.16,
+              boxShadow: cinematic3d
+                ? `0 0 10px #ffffff, 0 0 22px ${isErrorLine ? theme.error : theme.accent}`
+                : `0 0 12px ${isErrorLine ? theme.error : theme.accent}`,
               borderRadius: 2,
             }}
           />

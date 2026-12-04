@@ -13,6 +13,7 @@ import { ASPECT_DIMENSIONS, getThemePalette, slugifyFileName } from './themes.js
 import type {
   AnimationMode,
   AspectRatio,
+  CameraMode,
   CodeLanguage,
   LyricVideoProps,
   ThemeName,
@@ -26,6 +27,7 @@ export interface BuildProjectOptions {
   artist?: string;
   mode: AnimationMode;
   visualStyle: VisualStyle;
+  cameraMode?: CameraMode;
   theme: ThemeName;
   language: CodeLanguage;
   ratio: AspectRatio;
@@ -165,6 +167,7 @@ export async function prepareVideoProject(
     themeName: options.theme,
     theme,
     visualStyle: options.visualStyle,
+    cameraMode: options.cameraMode ?? 'cinematic-3d',
     mode: options.mode,
     language: options.language,
     engineLabel: codeified.engineLabel,

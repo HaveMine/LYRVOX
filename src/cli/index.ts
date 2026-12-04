@@ -17,6 +17,7 @@ import { ASPECT_DIMENSIONS, LANGUAGE_META, THEME_PALETTES } from '../core/themes
 import type {
   AnimationMode,
   AspectRatio,
+  CameraMode,
   CodeLanguage,
   ThemeName,
   VisualStyle,
@@ -29,6 +30,7 @@ const execFileAsync = promisify(execFile);
 
 const VALID_MODES: AnimationMode[] = ['pure', 'metaphor', 'hybrid'];
 const VALID_STYLES: VisualStyle[] = ['vscode', 'terminal'];
+const VALID_CAMERAS: CameraMode[] = ['cinematic-3d', 'static'];
 const VALID_LANGS = Object.keys(LANGUAGE_META) as CodeLanguage[];
 const VALID_THEMES = Object.keys(THEME_PALETTES) as ThemeName[];
 const VALID_RATIOS = Object.keys(ASPECT_DIMENSIONS) as AspectRatio[];
@@ -63,6 +65,7 @@ interface CommonCliOptions {
   lyrics?: string;
   mode: string;
   style: string;
+  camera: string;
   theme: string;
   lang: string;
   ratio: string;
@@ -83,6 +86,7 @@ function addCommonOptions(cmd: Command): Command {
     .option('-l, --lyrics <path>', 'Optional lyrics file (.lrc or .txt). If omitted, auto-fetches from LRCLIB then falls back to local Whisper')
     .option('-m, --mode <mode>', `Animation mode (${VALID_MODES.join(' | ')})`, 'hybrid')
     .option('-s, --style <style>', `Window style (${VALID_STYLES.join(' | ')})`, 'vscode')
+    .option('-c, --camera <camera>', `Camera movement (${VALID_CAMERAS.join(' | ')})`, 'cinematic-3d')
     .option('-t, --theme <theme>', `VS Code / Shiki color theme (${VALID_THEMES.join(' | ')})`, 'tokyo-night')
     .option('--lang <lang>', `Code language (${VALID_LANGS.join(' | ')})`, 'ts')
     .option('-r, --ratio <ratio>', `Video aspect ratio (${VALID_RATIOS.join(' | ')})`, '9:16')
@@ -136,6 +140,7 @@ async function executeRender(
     lyrics?: string;
     mode: AnimationMode;
     visualStyle: VisualStyle;
+    cameraMode: CameraMode;
     theme: ThemeName;
     language: CodeLanguage;
     ratio: AspectRatio;
@@ -176,6 +181,7 @@ async function executeRender(
       artist: opts.artist,
       mode: opts.mode,
       visualStyle: opts.visualStyle,
+      cameraMode: opts.cameraMode,
       theme: opts.theme,
       language: opts.language,
       ratio: opts.ratio,
@@ -214,7 +220,7 @@ async function executeRender(
     );
     console.log(
       chalk.dim(
-        `  Video format  : ${prepared.props.width}x${prepared.props.height} @ ${opts.fps}fps | ${opts.visualStyle} | ${opts.theme} | ${opts.language}\n`,
+        `  Video format  : ${prepared.props.width}x${prepared.props.height} @ ${opts.fps}fps | ${opts.visualStyle} | ${opts.cameraMode} | ${opts.theme} | ${opts.language}\n`,
       ),
     );
 
@@ -248,6 +254,7 @@ async function executePreview(
     lyrics?: string;
     mode: AnimationMode;
     visualStyle: VisualStyle;
+    cameraMode: CameraMode;
     theme: ThemeName;
     language: CodeLanguage;
     ratio: AspectRatio;
@@ -280,6 +287,7 @@ async function executePreview(
       artist: opts.artist,
       mode: opts.mode,
       visualStyle: opts.visualStyle,
+      cameraMode: opts.cameraMode,
       theme: opts.theme,
       language: opts.language,
       ratio: opts.ratio,
@@ -346,6 +354,7 @@ async function executeDemo(opts: {
   lyrics?: string;
   mode: AnimationMode;
   visualStyle: VisualStyle;
+  cameraMode: CameraMode;
   theme: ThemeName;
   language: CodeLanguage;
   ratio: AspectRatio;
@@ -372,6 +381,7 @@ async function executeDemo(opts: {
       artist: opts.artist ?? 'LYRVOX Demo',
       mode: opts.mode,
       visualStyle: opts.visualStyle,
+      cameraMode: opts.cameraMode,
       theme: opts.theme,
       language: opts.language,
       ratio: opts.ratio,
@@ -423,6 +433,7 @@ async function main(): Promise<void> {
         output: './output/demo_60fps.mp4',
         mode: selection.mode,
         visualStyle: selection.visualStyle,
+        cameraMode: selection.cameraMode,
         theme: selection.theme,
         language: selection.language,
         ratio: selection.ratio,
@@ -447,6 +458,7 @@ async function main(): Promise<void> {
         whisperLanguage: selection.whisperLanguage,
         mode: selection.mode,
         visualStyle: selection.visualStyle,
+        cameraMode: selection.cameraMode,
         theme: selection.theme,
         language: selection.language,
         ratio: selection.ratio,
@@ -460,6 +472,7 @@ async function main(): Promise<void> {
         whisperLanguage: selection.whisperLanguage,
         mode: selection.mode,
         visualStyle: selection.visualStyle,
+        cameraMode: selection.cameraMode,
         theme: selection.theme,
         language: selection.language,
         ratio: selection.ratio,
@@ -500,6 +513,7 @@ async function main(): Promise<void> {
       lyrics: opts.lyrics,
       mode: validateChoice(opts.mode, VALID_MODES, '--mode'),
       visualStyle: validateChoice(opts.style, VALID_STYLES, '--style'),
+      cameraMode: validateChoice(opts.camera, VALID_CAMERAS, '--camera'),
       theme: validateChoice(opts.theme, VALID_THEMES, '--theme'),
       language: validateChoice(opts.lang, VALID_LANGS, '--lang'),
       ratio: validateChoice(opts.ratio, VALID_RATIOS, '--ratio'),
@@ -525,6 +539,7 @@ async function main(): Promise<void> {
       lyrics: opts.lyrics,
       mode: validateChoice(opts.mode, VALID_MODES, '--mode'),
       visualStyle: validateChoice(opts.style, VALID_STYLES, '--style'),
+      cameraMode: validateChoice(opts.camera, VALID_CAMERAS, '--camera'),
       theme: validateChoice(opts.theme, VALID_THEMES, '--theme'),
       language: validateChoice(opts.lang, VALID_LANGS, '--lang'),
       ratio: validateChoice(opts.ratio, VALID_RATIOS, '--ratio'),
@@ -553,6 +568,7 @@ async function main(): Promise<void> {
         lyrics: opts.lyrics,
         mode: validateChoice(opts.mode, VALID_MODES, '--mode'),
         visualStyle: validateChoice(opts.style, VALID_STYLES, '--style'),
+        cameraMode: validateChoice(opts.camera, VALID_CAMERAS, '--camera'),
         theme: validateChoice(opts.theme, VALID_THEMES, '--theme'),
         language: validateChoice(opts.lang, VALID_LANGS, '--lang'),
         ratio: validateChoice(opts.ratio, VALID_RATIOS, '--ratio'),
@@ -573,6 +589,7 @@ async function main(): Promise<void> {
       console.log(chalk.cyan.bold('\n♫ LYRVOX Options\n'));
       console.log(chalk.bold('Modes (--mode):'), VALID_MODES.join(', '));
       console.log(chalk.bold('Styles (--style):'), VALID_STYLES.join(', '));
+      console.log(chalk.bold('Cameras (--camera):'), VALID_CAMERAS.join(', '));
       console.log(chalk.bold('Themes (--theme):'), VALID_THEMES.join(', '));
       console.log(chalk.bold('Languages (--lang):'), VALID_LANGS.join(', '));
       console.log(chalk.bold('Ratios (--ratio):'), VALID_RATIOS.join(', '));

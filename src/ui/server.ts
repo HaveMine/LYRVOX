@@ -23,6 +23,7 @@ import {
 import type {
   AnimationMode,
   AspectRatio,
+  CameraMode,
   CodeLanguage,
   LyricLine,
   LyricVideoProps,
@@ -434,6 +435,7 @@ export async function startWebStudioServer(options?: {
           fileName: string;
           themeName: ThemeName;
           visualStyle: VisualStyle;
+          cameraMode?: CameraMode;
           mode: AnimationMode;
           language: CodeLanguage;
           ratio: AspectRatio;
@@ -501,6 +503,7 @@ export async function startWebStudioServer(options?: {
             themeName: body.themeName,
             theme,
             visualStyle: body.visualStyle,
+            cameraMode: body.cameraMode ?? 'cinematic-3d',
             mode: body.mode,
             language: body.language,
             engineLabel: 'LYRVOX Web Studio',

@@ -2,6 +2,8 @@ export type AnimationMode = 'pure' | 'metaphor' | 'hybrid';
 
 export type VisualStyle = 'vscode' | 'terminal';
 
+export type CameraMode = 'cinematic-3d' | 'static';
+
 export type CodeLanguage = 'ts' | 'py' | 'cpp' | 'rust' | 'go' | 'bash';
 
 export type ThemeName =
@@ -83,6 +85,7 @@ export interface LyricVideoProps {
   themeName: ThemeName;
   theme?: ThemePalette;
   visualStyle: VisualStyle;
+  cameraMode?: CameraMode;
   mode: AnimationMode;
   language: CodeLanguage;
   engineLabel: string;

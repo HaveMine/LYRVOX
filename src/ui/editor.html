@@ -365,6 +365,29 @@
       align-items: center;
       justify-content: center;
       transition: width 0.2s, height 0.2s;
+      perspective: 720px;
+      perspective-origin: 50% 50%;
+    }
+
+    .preview-camera-rig {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .preview-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      background: radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(0, 0, 0, 0.7) 100%);
+      opacity: 0;
     }
 
     .preview-frame.ratio-9-16 {
@@ -624,7 +647,8 @@
     .drop-overlay.visible {
       display: flex;
     }
-  </style></head>
+  </style>
+</head>
 
 <body>
   <div class="drop-overlay" id="dropOverlay">Drop audio file (.mp3 / .wav / .flac) to load</div>
@@ -647,6 +671,11 @@
       <select id="styleSelect" title="Window Style">
         <option value="vscode">Style: VS Code</option>
         <option value="terminal">Style: Terminal</option>
+      </select>
+
+      <select id="cameraSelect" title="Camera Movement">
+        <option value="cinematic-3d">Camera: 3D Follow</option>
+        <option value="static">Camera: Static</option>
       </select>
 
       <select id="themeSelect" title="Color Theme">
@@ -713,62 +742,65 @@
       <section class="preview-pane">
         <div class="stage-wrap">
           <div class="preview-frame ratio-9-16" id="previewFrame">
-            <div class="ide-window" id="ideWindow">
-              <div class="ide-titlebar" id="ideTitlebar">
-                <div class="ide-dots">
-                  <span class="ide-dot" style="background:#ff5f56"></span>
-                  <span class="ide-dot" style="background:#ffbd2e"></span>
-                  <span class="ide-dot" style="background:#27c93f"></span>
-                  <span id="previewHeaderTitle" style="margin-left:6px; opacity:0.8;"></span>
-                </div>
-                <span id="previewBadge"
-                  style="font-weight:700; text-transform:uppercase; font-size:9px; padding:2px 7px; border-radius:99px;"></span>
-              </div>
-
-              <div class="ide-tabbar" id="ideTabbar">
-                <div class="ide-tab" id="ideTab">
-                  <span id="ideTabDot" style="width:6px; height:6px; border-radius:99px;"></span>
-                  <span id="previewFileName">song.ts</span>
-                </div>
-              </div>
-
-              <div class="ide-viewport" id="ideViewport">
-                <div class="ide-lines" id="ideLines"></div>
-              </div>
-
-              <div class="ide-footer" id="ideFooter">
-                <div class="ide-progress-track" id="ideProgressTrack">
-                  <div id="ideProgressFill" style="height:100%; width:0%;"></div>
-                </div>
-                <div class="ide-footer-row">
-                  <div style="display:flex; gap:10px; align-items:center;">
-                    <span id="ideBranch" style="font-weight:700;">⎇ main</span>
-                    <span id="ideClock" style="font-variant-numeric:tabular-nums;">00:00 / 00:00</span>
+            <div class="preview-camera-rig" id="previewCameraRig">
+              <div class="ide-window" id="ideWindow">
+                <div class="ide-titlebar" id="ideTitlebar">
+                  <div class="ide-dots">
+                    <span class="ide-dot" style="background:#ff5f56"></span>
+                    <span class="ide-dot" style="background:#ffbd2e"></span>
+                    <span class="ide-dot" style="background:#27c93f"></span>
+                    <span id="previewHeaderTitle" style="margin-left:6px; opacity:0.8;"></span>
                   </div>
-                  <div style="display:flex; gap:10px; align-items:center;">
-                    <div class="eq-bars" id="eqBars"></div>
-                    <span id="ideFps" style="font-weight:700;">60 FPS</span>
+                  <span id="previewBadge"
+                    style="font-weight:700; text-transform:uppercase; font-size:9px; padding:2px 7px; border-radius:99px;"></span>
+                </div>
+
+                <div class="ide-tabbar" id="ideTabbar">
+                  <div class="ide-tab" id="ideTab">
+                    <span id="ideTabDot" style="width:6px; height:6px; border-radius:99px;"></span>
+                    <span id="previewFileName">song.ts</span>
+                  </div>
+                </div>
+
+                <div class="ide-viewport" id="ideViewport">
+                  <div class="ide-lines" id="ideLines"></div>
+                </div>
+
+                <div class="ide-footer" id="ideFooter">
+                  <div class="ide-progress-track" id="ideProgressTrack">
+                    <div id="ideProgressFill" style="height:100%; width:0%;"></div>
+                  </div>
+                  <div class="ide-footer-row">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                      <span id="ideBranch" style="font-weight:700;">⎇ main</span>
+                      <span id="ideClock" style="font-variant-numeric:tabular-nums;">00:00 / 00:00</span>
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                      <div class="eq-bars" id="eqBars"></div>
+                      <span id="ideFps" style="font-weight:700;">60 FPS</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+            <div class="preview-vignette" id="previewVignette"></div>
           </div>
         </div>
 
-        <div class="transport">
-          <audio id="audioEl" crossorigin="anonymous"></audio>
-          <div class="transport-row">
-            <button class="btn btn-primary" id="playPauseBtn" style="min-width:74px;">▶ Play</button>
-            <button class="btn btn-sm" id="back2Btn">-2s</button>
-            <button class="btn btn-sm" id="fwd2Btn">+2s</button>
-            <input type="range" class="seek-slider" id="seekSlider" min="0" max="100" step="0.01" value="0" />
-            <div class="clock" id="transportClock">00:00.0 / 00:00.0</div>
+          <div class="transport">
+            <audio id="audioEl" crossorigin="anonymous"></audio>
+            <div class="transport-row">
+              <button class="btn btn-primary" id="playPauseBtn" style="min-width:74px;">▶ Play</button>
+              <button class="btn btn-sm" id="back2Btn">-2s</button>
+              <button class="btn btn-sm" id="fwd2Btn">+2s</button>
+              <input type="range" class="seek-slider" id="seekSlider" min="0" max="100" step="0.01" value="0" />
+              <div class="clock" id="transportClock">00:00.0 / 00:00.0</div>
+            </div>
+            <div class="transport-row" style="justify-content: space-between; font-size: 11px; color: var(--muted);">
+              <span>Shortcuts: <b>Space</b> Play/Pause · Click <b>⏱ Start</b> while playing to snap cue timing</span>
+              <button class="btn btn-sm" id="addCueNowBtn">+ Add Cue at Current Time</button>
+            </div>
           </div>
-          <div class="transport-row" style="justify-content: space-between; font-size: 11px; color: var(--muted);">
-            <span>Shortcuts: <b>Space</b> Play/Pause · Click <b>⏱ Start</b> while playing to snap cue timing</span>
-            <button class="btn btn-sm" id="addCueNowBtn">+ Add Cue at Current Time</button>
-          </div>
-        </div>
       </section>
     </main>
   </div>
@@ -823,6 +855,7 @@
       artist: 'LYRVOX Studio',
       mode: 'hybrid',
       visualStyle: 'vscode',
+      cameraMode: 'cinematic-3d',
       themeName: 'tokyo-night',
       language: 'ts',
       ratio: '9:16',
@@ -832,6 +865,7 @@
 
     const $ = (id) => document.getElementById(id);
     const audioEl = $('audioEl');
+    const camState = { shiftX: 0, shiftY: 0, charRatio: 0, engagement: 0 };
     let audioCtx = null;
     let analyser = null;
     let freqData = null;
@@ -1164,7 +1198,9 @@
         bar.style.background = isErr ? theme.error : i % 3 === 0 ? theme.accent : i % 3 === 1 ? theme.success : theme.warning;
       });
 
+      const is3d = state.cameraMode === 'cinematic-3d';
       const cursorOn = Math.floor(performance.now() / 420) % 2 === 0;
+      let activeVisibleChars = 0;
       let html = '';
       lines.forEach((l, i) => {
         if (!l.header && t < l.startSec) return;
@@ -1172,7 +1208,10 @@
         const isActiveLine = !l.header && i === activeLineIdx;
         const isPast = i < activeLineIdx || t >= (l.cueEndSec ?? l.endSec);
         const progress = Math.max(0, Math.min(1, (t - l.startSec) / Math.max(0.05, l.endSec - l.startSec)));
-        const shown = l.header || isPast ? l.raw : l.raw.slice(0, Math.ceil(l.raw.length * progress));
+        const shownLen = l.header || isPast ? l.raw.length : Math.ceil(l.raw.length * progress);
+        const shown = l.raw.slice(0, shownLen);
+        if (isActiveLine) activeVisibleChars = shownLen;
+
         const rowBg = isActiveLine ? (l.emphasis === 'error' ? 'rgba(247,118,142,0.14)' : theme.activeLineBg) : 'transparent';
         const borderLeft = state.visualStyle === 'vscode'
           ? `2px solid ${isActiveLine ? accentColor : 'transparent'}`
@@ -1180,11 +1219,24 @@
         const gutter = state.visualStyle === 'vscode'
           ? `<span class="ide-ln" style="color:${isActiveLine ? accentColor : theme.lineNumber}">${String(i + 1).padStart(2, '0')}</span>`
           : `<span class="ide-ln" style="color:${l.emphasis === 'error' ? theme.error : theme.success}">${l.header ? '#' : '›'}</span>`;
+        const caretStyle = is3d
+          ? `width:3px; height:15px; background:${l.emphasis === 'error' ? theme.error : '#ffffff'}; box-shadow:0 0 8px #ffffff, 0 0 14px ${accentColor}; opacity:${cursorOn ? 0.98 : 0.14}`
+          : `background:${accentColor}; opacity:${cursorOn ? 0.95 : 0.1}`;
         const caret = isActiveLine
-          ? `<span class="ide-cursor" style="background:${accentColor}; opacity:${cursorOn ? 0.95 : 0.1}"></span>`
+          ? `<span class="ide-cursor" style="${caretStyle}"></span>`
           : '';
 
-        html += `<div class="ide-line" style="background:${rowBg}; border-left:${borderLeft}; opacity:${isActiveCue ? 1 : 0.45}">
+        const dist = Math.abs(i - activeLineIdx);
+        const eng = is3d ? camState.engagement : 0;
+        const blurPx = is3d
+          ? (dist === 0 ? 0 : dist === 1 ? 0.85 * eng : dist === 2 ? 1.8 * eng : 3.0 * eng)
+          : 0;
+        const lineOpacity = is3d
+          ? (dist === 0 ? 1 : dist === 1 ? 1 - 0.28 * eng : dist === 2 ? 1 - 0.54 * eng : Math.max(0.24, (isActiveCue ? 1 : 0.45) - 0.28 * eng))
+          : (isActiveCue ? 1 : 0.45);
+        const wrapStyle = is3d ? 'white-space:pre; word-break:normal;' : '';
+
+        html += `<div class="ide-line" style="background:${rowBg}; border-left:${borderLeft}; opacity:${lineOpacity.toFixed(2)}; filter:${blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none'}; ${wrapStyle}">
           ${gutter}
           <span style="flex:1">${highlightLineHtml(shown, theme, l.emphasis === 'error')}${caret}</span>
         </div>`;
@@ -1197,6 +1249,59 @@
       const lineH = 20;
       const scrollY = Math.max(0, activeLineIdx * lineH - viewportH * 0.52);
       linesEl.style.transform = `translateY(${-scrollY}px)`;
+
+      const rig = $('previewCameraRig');
+      const vignette = $('previewVignette');
+      if (is3d) {
+        const frameW = $('previewFrame').clientWidth || 320;
+        const frameH = $('previewFrame').clientHeight || 560;
+        const winLeft = frameW * 0.05;
+        const winTop = frameH * 0.07;
+        const chromeH = state.visualStyle === 'vscode' ? 62 : 34;
+        const charW = 7.22;
+        const minTrackedX = winLeft + frameW * (state.ratio === '9:16' ? 0.29 : 0.25);
+        const cursorX = Math.max(minTrackedX, winLeft + 12 + 26 + activeVisibleChars * charW);
+        const cursorY = winTop + chromeH + 14 + activeLineIdx * lineH + lineH * 0.5 - scrollY;
+
+        const nonHeader = lines.filter((l) => !l.header && l.raw.length > 0);
+        const firstStart = nonHeader.length ? nonHeader[0].startSec : 0.5;
+        const lastEnd = nonHeader.length ? nonHeader[nonHeader.length - 1].endSec : dur;
+        const outroAt = Math.max(firstStart + 1.0, Math.min(dur - 1.9, lastEnd + 0.4));
+
+        let targetEng = nonHeader.length > 0 ? 1 : 0.65;
+        if (state.hasAudio && nonHeader.length > 0) {
+          if (t < firstStart) {
+            targetEng = Math.max(0, Math.min(1, 1 - (firstStart - t) / 0.65));
+          } else if (t >= outroAt && dur - outroAt >= 0.8) {
+            targetEng = Math.max(0, Math.min(1, 1 - (t - outroAt) / 0.85));
+          }
+        }
+
+        const targetShiftX = frameW * 0.52 - cursorX;
+        const targetShiftY = frameH * 0.5 - cursorY;
+        const targetCharRatio = Math.min(1, activeVisibleChars / 32);
+        const lerp = 0.12;
+        camState.shiftX += (targetShiftX - camState.shiftX) * lerp;
+        camState.shiftY += (targetShiftY - camState.shiftY) * lerp;
+        camState.charRatio += (targetCharRatio - camState.charRatio) * lerp;
+        camState.engagement += (targetEng - camState.engagement) * 0.1;
+
+        const nowSec = performance.now() / 1000;
+        const eng = camState.engagement;
+        const zoomTarget = state.ratio === '16:9' ? 2.05 : state.ratio === '1:1' ? 1.9 : 1.82;
+        const scale = 1 + (zoomTarget - 1) * eng + bass * 0.05 * eng;
+        const rotX = (11.5 + Math.sin(nowSec * 1.15) * 1.5) * eng;
+        const rotY = (-10.5 + (camState.charRatio - 0.5) * -7.5 + Math.cos(nowSec * 0.85) * 2.0) * eng;
+        const rotZ = (-5.5 + Math.sin(nowSec * 0.7 + 0.8) * 1.0) * eng;
+        const sx = camState.shiftX * eng;
+        const sy = camState.shiftY * eng;
+
+        rig.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(4)}) translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0px)`;
+        vignette.style.opacity = (0.3 + 0.7 * eng).toFixed(2);
+      } else {
+        rig.style.transform = 'none';
+        vignette.style.opacity = '0';
+      }
 
       requestAnimationFrame(tickPreview);
     }
@@ -1222,7 +1327,8 @@
         audioEl.src = data.audioUrl;
         audioEl.load();
         applyThemeAndRatio();
-        setStatus(`Loaded "${data.artist} — ${data.title}" (${formatTime(data.durationSec)}). Click Auto (LRCLIB) or Whisper Local to generate lyrics.`, 'success');
+        setStatus(`Loaded "${data.artist} — ${data.title}"(${ formatTime(data.durationSec)
+    }). Click Auto(LRCLIB) or Whisper Local to generate lyrics.`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1249,6 +1355,7 @@
     $('artistInput').addEventListener('input', (e) => { state.artist = e.target.value; applyThemeAndRatio(); });
     $('modeSelect').addEventListener('change', (e) => { state.mode = e.target.value; applyThemeAndRatio(); });
     $('styleSelect').addEventListener('change', (e) => { state.visualStyle = e.target.value; applyThemeAndRatio(); });
+    $('cameraSelect').addEventListener('change', (e) => { state.cameraMode = e.target.value; });
     $('themeSelect').addEventListener('change', (e) => { state.themeName = e.target.value; applyThemeAndRatio(); });
     $('langSelect').addEventListener('change', (e) => { state.language = e.target.value; applyThemeAndRatio(); });
     $('ratioSelect').addEventListener('change', (e) => { state.ratio = e.target.value; applyThemeAndRatio(); });
@@ -1276,7 +1383,7 @@
         state.cues = data.cues;
         applyThemeAndRatio();
         renderCuesList();
-        setStatus(`Loaded ${data.cues.length} cues from ${data.source} (${data.engineLabel})`, 'success');
+        setStatus(`Loaded ${ data.cues.length } cues from ${ data.source } (${ data.engineLabel })`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1290,7 +1397,7 @@
       const model = $('whisperModelSelect').value;
       const whisperLanguage = $('whisperLangSelect').value;
       $('whisperBtn').disabled = true;
-      setStatus(`Running Whisper Local (${model}, lang=${whisperLanguage}) with vocal filter... please wait.`);
+      setStatus(`Running Whisper Local(${ model }, lang = ${ whisperLanguage }) with vocal filter... please wait.`);
       try {
         const res = await fetch('/api/lyrics/whisper', {
           method: 'POST',
@@ -1308,7 +1415,7 @@
         state.cues = data.cues;
         renderCuesList();
         setStatus(
-          `Whisper finished! ${data.cues.length} cues generated (${data.engineLabel})${data.savedLrcPath ? ' · saved .lrc' : ''}`,
+          `Whisper finished! ${ data.cues.length } cues generated(${ data.engineLabel })${ data.savedLrcPath ? ' · saved .lrc' : '' } `,
           'success',
         );
       } catch (err) {
@@ -1343,7 +1450,7 @@
         if (!res.ok) throw new Error(data.error);
         state.cues = data.cues;
         renderCuesList();
-        setStatus(`Imported ${data.cues.length} cues (${data.engineLabel})`, 'success');
+        setStatus(`Imported ${ data.cues.length } cues(${ data.engineLabel })`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1351,7 +1458,7 @@
 
     $('regenCodeBtn').addEventListener('click', async () => {
       if (state.cues.length === 0) return;
-      setStatus(`Regenerating ${state.mode} (${state.language}) code for ${state.cues.length} cues...`);
+      setStatus(`Regenerating ${ state.mode } (${ state.language }) code for ${ state.cues.length } cues...`);
       try {
         const res = await fetch('/api/codeify', {
           method: 'POST',
@@ -1367,7 +1474,7 @@
         if (!res.ok) throw new Error(data.error);
         state.cues = data.cues;
         renderCuesList();
-        setStatus(`Code regenerated using ${data.engineLabel}`, 'success');
+        setStatus(`Code regenerated using ${ data.engineLabel }`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1410,7 +1517,7 @@
         startSec: t,
         endSec: Number((t + 2.5).toFixed(2)),
         originalLyric: 'New lyric line',
-        codeText: `const vibe = "New lyric line";`,
+        codeText: `const vibe = "New lyric line"; `,
         emphasis: 'normal',
       });
       state.cues.sort((a, b) => a.startSec - b.startSec);
@@ -1455,6 +1562,7 @@
             fileName: slugifyFile(state.title, state.language),
             themeName: state.themeName,
             visualStyle: state.visualStyle,
+            cameraMode: state.cameraMode,
             mode: state.mode,
             language: state.language,
             ratio: state.ratio,
@@ -1479,13 +1587,13 @@
             if (evt.type === 'status') {
               $('renderStatusText').textContent = evt.message;
             } else if (evt.type === 'progress') {
-              $('renderProgressBar').style.width = `${evt.percent}%`;
-              $('renderStatusText').textContent = `Rendering 60fps video... ${evt.percent}%`;
+              $('renderProgressBar').style.width = `${ evt.percent }% `;
+              $('renderStatusText').textContent = `Rendering 60fps video... ${ evt.percent }% `;
             } else if (evt.type === 'done') {
               $('renderProgressBar').style.width = '100%';
               $('renderModalTitle').textContent = 'Render Complete!';
               $('renderStatusText').textContent = 'Your 60fps MP4 video is ready.';
-              $('renderOutputPath').textContent = `Saved to: ${evt.outputPath}`;
+              $('renderOutputPath').textContent = `Saved to: ${ evt.outputPath } `;
               const dl = $('downloadMp4Link');
               dl.href = evt.downloadUrl;
               dl.style.display = 'inline-flex';
@@ -1515,8 +1623,8 @@
           state.durationSec = cfg.initialMeta.durationSec;
           $('titleInput').value = state.title;
           $('artistInput').value = state.artist;
-          audioEl.src = `/api/audio?t=${Date.now()}`;
-          setStatus(`Preloaded "${state.artist} — ${state.title}". Click Auto (LRCLIB) or Whisper Local to generate cues.`, 'success');
+          audioEl.src = `/ api / audio ? t = ${ Date.now() } `;
+          setStatus(`Preloaded "${state.artist} — ${state.title}".Click Auto(LRCLIB) or Whisper Local to generate cues.`, 'success');
         }
       } catch {
       }

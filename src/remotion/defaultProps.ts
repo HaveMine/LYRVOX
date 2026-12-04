@@ -13,6 +13,7 @@ export const DEFAULT_VIDEO_PROPS: LyricVideoProps = {
   themeName: 'tokyo-night',
   theme: THEME_PALETTES['tokyo-night'],
   visualStyle: 'vscode',
+  cameraMode: 'cinematic-3d',
   mode: 'hybrid',
   language: 'ts',
   engineLabel: 'Rule-Based Fallback',

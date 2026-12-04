@@ -5,6 +5,7 @@ import type { LyricSourceStrategy } from '../core/lyrics.js';
 import type {
   AnimationMode,
   AspectRatio,
+  CameraMode,
   CodeLanguage,
   ThemeName,
   VisualStyle,
@@ -19,6 +20,7 @@ export interface InteractiveSelection {
   whisperLanguage: string;
   mode: AnimationMode;
   visualStyle: VisualStyle;
+  cameraMode: CameraMode;
   theme: ThemeName;
   language: CodeLanguage;
   ratio: AspectRatio;
@@ -186,6 +188,11 @@ export async function runInteractiveWizard(
     { label: 'Terminal / CLI', hint: 'hacker prompt + subtle CRT scanlines', value: 'terminal' },
   ]);
 
+  const cameraMode = await selectMenu<CameraMode>('Camera Movement', [
+    { label: '3D Follow (Cinematic)', hint: 'tilted 3D perspective tracking cursor + zoom-out reveal', value: 'cinematic-3d' },
+    { label: 'Static (Classic)', hint: 'flat full-window view', value: 'static' },
+  ]);
+
   const theme = await selectMenu<ThemeName>('Color Theme', [
     { label: 'Tokyo Night', value: 'tokyo-night' },
     { label: 'Dracula', value: 'dracula' },
@@ -226,6 +233,7 @@ export async function runInteractiveWizard(
     whisperLanguage,
     mode,
     visualStyle,
+    cameraMode,
     theme,
     language,
     ratio,
