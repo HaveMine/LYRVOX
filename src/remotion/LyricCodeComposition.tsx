@@ -237,6 +237,7 @@ const LyricCodeScene: React.FC<
         scale: 1,
         shiftX: 0,
         shiftY: 0,
+        scrollX: 0,
         rotateX: 0,
         rotateY: 0,
         rotateZ: 0,
@@ -263,7 +264,11 @@ const LyricCodeScene: React.FC<
     );
 
     const targetZoom = isPortrait ? 1.85 : isSquare ? 1.95 : 2.15;
-    const minTrackedX = outerPadX + width * (isPortrait ? 0.29 : 0.25);
+    const windowWidth = width - outerPadX * 2;
+    const safeHalfW = width / (2 * targetZoom) + width * 0.04;
+    const minTrackedX = outerPadX + safeHalfW;
+    const maxTrackedX = Math.max(minTrackedX, width - outerPadX - safeHalfW);
+    const scrollXThreshold = Math.min(windowWidth - 140, Math.max(180, maxTrackedX - outerPadX));
 
     const rawCameraSample = (f: number) => {
       const clampedF = Math.max(0, Math.min(durationInFrames - 1, f));
@@ -293,8 +298,10 @@ const LyricCodeScene: React.FC<
       const charsAtF = item && !item.isHeader ? totalLen * typedProg : 0;
       const scr = computeScrollAt(clampedF);
 
-      const rawCursorX = outerPadX + linePadLeft + gutterWidth + charsAtF * charWidth;
-      const cursorX = Math.max(minTrackedX, rawCursorX);
+      const rawXInWindow = linePadLeft + gutterWidth + charsAtF * charWidth;
+      const rawScrollX = Math.max(0, rawXInWindow - scrollXThreshold);
+      const visibleCursorX = outerPadX + rawXInWindow - rawScrollX;
+      const cursorX = Math.max(minTrackedX, Math.min(maxTrackedX, visibleCursorX));
       const cursorY = outerPadY + chromeHeight + 28 + idxAtF * lineHeight + lineHeight * 0.5 - scr;
 
       let eng = 1;
@@ -337,6 +344,7 @@ const LyricCodeScene: React.FC<
       return {
         shiftX: focusX - cursorX,
         shiftY: focusY - cursorY,
+        scrollX: rawScrollX,
         charRatio: Math.min(1, charsAtF / 34),
         engagement: eng,
       };
@@ -347,6 +355,7 @@ const LyricCodeScene: React.FC<
     let wSum = 0;
     let accShiftX = 0;
     let accShiftY = 0;
+    let accScrollX = 0;
     let accCharRatio = 0;
     let accEng = 0;
 
@@ -355,6 +364,7 @@ const LyricCodeScene: React.FC<
       const sample = rawCameraSample(frame - k);
       accShiftX += sample.shiftX * w;
       accShiftY += sample.shiftY * w;
+      accScrollX += sample.scrollX * w;
       accCharRatio += sample.charRatio * w;
       accEng += sample.engagement * w;
       wSum += w;
@@ -362,6 +372,7 @@ const LyricCodeScene: React.FC<
 
     const smoothShiftX = accShiftX / wSum;
     const smoothShiftY = accShiftY / wSum;
+    const smoothScrollX = accScrollX / wSum;
     const smoothCharRatio = accCharRatio / wSum;
     const smoothEng = accEng / wSum;
 
@@ -377,6 +388,7 @@ const LyricCodeScene: React.FC<
       scale,
       shiftX: smoothShiftX * smoothEng,
       shiftY: smoothShiftY * smoothEng,
+      scrollX: smoothScrollX * smoothEng,
       rotateX: (11.5 + floatX) * smoothEng,
       rotateY: (-10.5 + yawFollow + floatY) * smoothEng,
       rotateZ: (-5.5 + floatZ) * smoothEng,
@@ -641,7 +653,8 @@ const LyricCodeScene: React.FC<
 
               <div
                 style={{
-                  transform: `translateY(${-scrollOffset}px)`,
+                  transform: `translate3d(${(-cameraRig.scrollX).toFixed(2)}px, ${(-scrollOffset).toFixed(2)}px, 0px)`,
+                  minWidth: isCinematic3d ? 'max-content' : undefined,
                   willChange: 'transform',
                 }}
               >

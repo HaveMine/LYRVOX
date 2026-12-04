@@ -472,7 +472,6 @@
 
     .ide-lines {
       will-change: transform;
-      transition: transform 0.14s ease-out;
     }
 
     .ide-line {
@@ -865,7 +864,7 @@
 
     const $ = (id) => document.getElementById(id);
     const audioEl = $('audioEl');
-    const camState = { shiftX: 0, shiftY: 0, charRatio: 0, engagement: 0 };
+    const camState = { shiftX: 0, shiftY: 0, scrollX: 0, scrollY: 0, charRatio: 0, engagement: 0 };
     let audioCtx = null;
     let analyser = null;
     let freqData = null;
@@ -1247,8 +1246,8 @@
 
       const viewportH = $('ideViewport').clientHeight || 300;
       const lineH = 20;
-      const scrollY = Math.max(0, activeLineIdx * lineH - viewportH * 0.52);
-      linesEl.style.transform = `translateY(${-scrollY}px)`;
+      const targetScrollY = Math.max(0, activeLineIdx * lineH - viewportH * 0.52);
+      camState.scrollY += (targetScrollY - camState.scrollY) * 0.16;
 
       const rig = $('previewCameraRig');
       const vignette = $('previewVignette');
@@ -1257,11 +1256,20 @@
         const frameH = $('previewFrame').clientHeight || 560;
         const winLeft = frameW * 0.05;
         const winTop = frameH * 0.07;
+        const winW = frameW * 0.9;
         const chromeH = state.visualStyle === 'vscode' ? 62 : 34;
         const charW = 7.22;
-        const minTrackedX = winLeft + frameW * (state.ratio === '9:16' ? 0.29 : 0.25);
-        const cursorX = Math.max(minTrackedX, winLeft + 12 + 26 + activeVisibleChars * charW);
-        const cursorY = winTop + chromeH + 14 + activeLineIdx * lineH + lineH * 0.5 - scrollY;
+        const zoomTarget = state.ratio === '16:9' ? 2.05 : state.ratio === '1:1' ? 1.9 : 1.82;
+        const safeHalfW = frameW / (2 * zoomTarget) + frameW * 0.04;
+        const minTrackedX = winLeft + safeHalfW;
+        const maxTrackedX = Math.max(minTrackedX, frameW - winLeft - safeHalfW);
+        const scrollXThreshold = Math.min(winW - 44, Math.max(60, maxTrackedX - winLeft));
+
+        const rawXInWindow = 12 + 26 + activeVisibleChars * charW;
+        const targetScrollX = Math.max(0, rawXInWindow - scrollXThreshold);
+        const visibleCursorX = winLeft + rawXInWindow - targetScrollX;
+        const cursorX = Math.max(minTrackedX, Math.min(maxTrackedX, visibleCursorX));
+        const cursorY = winTop + chromeH + 14 + activeLineIdx * lineH + lineH * 0.5 - camState.scrollY;
 
         const nonHeader = lines.filter((l) => !l.header && l.raw.length > 0);
         const firstStart = nonHeader.length ? nonHeader[0].startSec : 0.5;
@@ -1283,22 +1291,28 @@
         const lerp = 0.12;
         camState.shiftX += (targetShiftX - camState.shiftX) * lerp;
         camState.shiftY += (targetShiftY - camState.shiftY) * lerp;
+        camState.scrollX += (targetScrollX - camState.scrollX) * lerp;
         camState.charRatio += (targetCharRatio - camState.charRatio) * lerp;
         camState.engagement += (targetEng - camState.engagement) * 0.1;
 
         const nowSec = performance.now() / 1000;
         const eng = camState.engagement;
-        const zoomTarget = state.ratio === '16:9' ? 2.05 : state.ratio === '1:1' ? 1.9 : 1.82;
         const scale = 1 + (zoomTarget - 1) * eng + bass * 0.05 * eng;
         const rotX = (11.5 + Math.sin(nowSec * 1.15) * 1.5) * eng;
         const rotY = (-10.5 + (camState.charRatio - 0.5) * -7.5 + Math.cos(nowSec * 0.85) * 2.0) * eng;
         const rotZ = (-5.5 + Math.sin(nowSec * 0.7 + 0.8) * 1.0) * eng;
         const sx = camState.shiftX * eng;
         const sy = camState.shiftY * eng;
+        const editorScrollX = camState.scrollX * eng;
 
+        linesEl.style.minWidth = 'max-content';
+        linesEl.style.transform = `translate3d(${(-editorScrollX).toFixed(1)}px, ${(-camState.scrollY).toFixed(1)}px, 0px)`;
         rig.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(4)}) translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0px)`;
         vignette.style.opacity = (0.3 + 0.7 * eng).toFixed(2);
       } else {
+        camState.scrollX = 0;
+        linesEl.style.minWidth = '';
+        linesEl.style.transform = `translateY(${(-camState.scrollY).toFixed(1)}px)`;
         rig.style.transform = 'none';
         vignette.style.opacity = '0';
       }
