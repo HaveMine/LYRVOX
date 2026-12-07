@@ -35,12 +35,6 @@ function escapeStr(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
-function formatTimeTag(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
 function detectEmphasis(text: string): 'normal' | 'intense' | 'error' {
   const lower = text.toLowerCase();
   if (
@@ -83,21 +77,20 @@ function buildPureSyntaxLines(
   visualStyle: VisualStyle,
 ): string[] {
   const escaped = escapeStr(lyric.text);
-  const ts = formatTimeTag(lyric.startSec);
   const emphasis = detectEmphasis(lyric.text);
   const kw = extractKeywordIdentifier(lyric.text);
 
   if (visualStyle === 'terminal' || language === 'bash') {
     if (emphasis === 'error') {
-      return [`[${ts}] ERR! "${escaped}"`];
+      return [`ERR! "${escaped}"`];
     }
     const termPatterns: string[][] = [
       [`$ echo "${escaped}"`],
-      [`[${ts}] > "${escaped}"`],
+      [`> "${escaped}"`],
       [`$ printf "%s\\n" "${escaped}"`],
-      [`[${ts}] INFO: "${escaped}"`],
+      [`$ log "${escaped}"`],
       [`$ git commit -m "${escaped}"`],
-      [`[${ts}] ~ ${kw}="${escaped}"`],
+      [`$ ${kw}="${escaped}"`],
     ];
     return termPatterns[index % termPatterns.length];
   }
@@ -135,7 +128,7 @@ function buildPureSyntaxLines(
         [`yield "${escaped}"`],
         [`memory.append("${escaped}")`],
         [`return "${escaped}"`],
-        [`print(f"[${ts}] ${escaped}")`],
+        [`print("${escaped}")`],
       ];
       return pyPatterns[index % pyPatterns.length];
     }
@@ -411,6 +404,56 @@ async function generateMetaphorsWithOllama(
   return allCodeLines;
 }
 
+function selectHybridCommentIndices(lyrics: LyricLine[]): Set<number> {
+  const selected = new Set<number>();
+  if (lyrics.length < 2) {
+    return selected;
+  }
+
+  let lastCommentIdx = -99;
+
+  for (let i = 1; i < lyrics.length; i++) {
+    const lyric = lyrics[i];
+    const prev = lyrics[i - 1];
+    const gapBefore = lyric.startSec - prev.endSec;
+    const emphasis = detectEmphasis(lyric.text);
+    const sinceLast = i - lastCommentIdx;
+
+    if (sinceLast < 3) {
+      continue;
+    }
+
+    const isSectionBreak = gapBefore >= 2.8;
+    const canStartEarly = lyrics.length <= 3 || isSectionBreak;
+    if (i < 2 && !canStartEarly) {
+      continue;
+    }
+
+    if (isSectionBreak) {
+      selected.add(i);
+      lastCommentIdx = i;
+      continue;
+    }
+
+    if ((emphasis === 'error' || emphasis === 'intense') && sinceLast >= 4) {
+      selected.add(i);
+      lastCommentIdx = i;
+      continue;
+    }
+
+    if ((lastCommentIdx < 0 && i >= 4) || (lastCommentIdx >= 0 && sinceLast >= 5)) {
+      selected.add(i);
+      lastCommentIdx = i;
+    }
+  }
+
+  if (selected.size === 0 && lyrics.length >= 3) {
+    selected.add(Math.floor(lyrics.length / 2));
+  }
+
+  return selected;
+}
+
 export async function codeifyLyrics(
   lyrics: LyricLine[],
   options: CodeifyOptions,
@@ -434,33 +477,57 @@ export async function codeifyLyrics(
     };
   }
 
+  const commentIndices =
+    mode === 'hybrid' ? selectHybridCommentIndices(lyrics) : null;
+  const metaphorIndices =
+    mode === 'hybrid'
+      ? Array.from(commentIndices!).sort((a, b) => a - b)
+      : lyrics.map((_, idx) => idx);
+  const metaphorLyrics = metaphorIndices.map((idx) => lyrics[idx]);
+
   const baseUrl = (options.ollamaUrl ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
-  let aiBatches: string[][] | null = null;
+  const aiByIndex = new Map<number, string[]>();
   let usedModel: string | undefined;
   let fallbackReason: string | undefined;
 
-  if (!options.disableAi) {
-    const check = await detectOllamaModel(baseUrl, options.ollamaModel);
-    if (check.ok) {
-      usedModel = check.model;
-      aiBatches = await generateMetaphorsWithOllama(lyrics, language, baseUrl, check.model);
-      if (!aiBatches) {
-        fallbackReason = `Ollama (${check.model}) did not return valid JSON`;
+  if (metaphorLyrics.length > 0) {
+    if (!options.disableAi) {
+      const check = await detectOllamaModel(baseUrl, options.ollamaModel);
+      if (check.ok) {
+        usedModel = check.model;
+        const aiBatches = await generateMetaphorsWithOllama(
+          metaphorLyrics,
+          language,
+          baseUrl,
+          check.model,
+        );
+        if (aiBatches) {
+          metaphorIndices.forEach((origIdx, batchPos) => {
+            aiByIndex.set(origIdx, aiBatches[batchPos]);
+          });
+        } else {
+          fallbackReason = `Ollama (${check.model}) did not return valid JSON`;
+        }
+      } else {
+        fallbackReason = check.reason;
       }
     } else {
-      fallbackReason = check.reason;
+      fallbackReason = 'AI disabled (--no-ai)';
     }
-  } else {
-    fallbackReason = 'AI disabled (--no-ai)';
   }
 
   const cues: RawCodeCue[] = lyrics.map((lyric, idx) => {
-    const codeBody =
-      aiBatches?.[idx] ?? buildRuleBasedMetaphor(lyric, idx, language);
-    const codeLines =
-      mode === 'hybrid'
-        ? [`${commentPrefix} ${lyric.text}`, ...codeBody]
-        : codeBody;
+    let codeLines: string[];
+    if (mode === 'hybrid' && !commentIndices!.has(idx)) {
+      codeLines = buildPureSyntaxLines(lyric, idx, language, visualStyle);
+    } else {
+      const codeBody =
+        aiByIndex.get(idx) ?? buildRuleBasedMetaphor(lyric, idx, language);
+      codeLines =
+        mode === 'hybrid'
+          ? [`${commentPrefix} ${lyric.text}`, ...codeBody]
+          : codeBody;
+    }
 
     return {
       id: idx,
@@ -472,7 +539,15 @@ export async function codeifyLyrics(
     };
   });
 
-  if (aiBatches && usedModel) {
+  if (metaphorLyrics.length === 0) {
+    return {
+      cues,
+      engineUsed: 'pure-syntax',
+      engineLabel: 'Pure Syntax',
+    };
+  }
+
+  if (aiByIndex.size > 0 && usedModel) {
     return {
       cues,
       engineUsed: 'ollama',

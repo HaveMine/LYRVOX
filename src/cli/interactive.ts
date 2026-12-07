@@ -178,7 +178,7 @@ export async function runInteractiveWizard(
   }
 
   const mode = await selectMenu<AnimationMode>('Animation Mode', [
-    { label: 'Hybrid', hint: 'original lyric as // comment + code metaphor below', value: 'hybrid' },
+    { label: 'Hybrid', hint: 'mostly direct lyric syntax + occasional // comment metaphors', value: 'hybrid' },
     { label: 'Pure Syntax', hint: 'original lyrics styled as real code/terminal (instant)', value: 'pure' },
     { label: 'Code Metaphor', hint: 'full code logic (Ollama / Rule-Based fallback)', value: 'metaphor' },
   ]);
