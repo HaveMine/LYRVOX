@@ -728,6 +728,12 @@
           <button class="btn btn-sm" id="importLyricsBtn">Paste LRC/TXT</button>
           <button class="btn btn-sm" id="regenCodeBtn">Regenerate Code</button>
           <button class="btn btn-sm" id="saveLrcBtn">Save .lrc</button>
+          <div class="divider"></div>
+          <span style="font-size:11px; color:var(--muted);">Sync:</span>
+          <button class="btn btn-sm sync-shift-btn" data-shift="-0.25" title="Shift all cues 0.25s earlier">-0.25s</button>
+          <button class="btn btn-sm sync-shift-btn" data-shift="-0.1" title="Shift all cues 0.1s earlier">-0.1s</button>
+          <button class="btn btn-sm sync-shift-btn" data-shift="0.1" title="Shift all cues 0.1s later">+0.1s</button>
+          <button class="btn btn-sm sync-shift-btn" data-shift="0.25" title="Shift all cues 0.25s later">+0.25s</button>
         </div>
 
         <div class="status-banner" id="statusBanner">
@@ -864,7 +870,7 @@
 
     const $ = (id) => document.getElementById(id);
     const audioEl = $('audioEl');
-    const camState = { shiftX: 0, shiftY: 0, scrollX: 0, scrollY: 0, charRatio: 0, engagement: 0 };
+    const camState = { shiftX: 0, shiftY: 0, scrollX: 0, scrollY: 0, charRatio: 0, engagement: 0, lastMs: performance.now() };
     let audioCtx = null;
     let analyser = null;
     let freqData = null;
@@ -1096,7 +1102,112 @@
           : `${state.artist} — ${state.title}`;
     }
 
+    function findLyricOffsetInLine(raw, originalLyric) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return -1;
+      const lyricTrimmed = (originalLyric || '').trim();
+      const commentMatch = raw.match(/^(\s*(?:\/\/|#)\s*)/);
+      if (commentMatch && lyricTrimmed.length > 0) {
+        return commentMatch[1].length;
+      }
+      if (lyricTrimmed.length >= 2) {
+        const escapedSnippet = lyricTrimmed.slice(0, 12).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        const escapedIdx = raw.indexOf(escapedSnippet);
+        if (escapedIdx >= 0) return escapedIdx;
+        const rawSnippet = lyricTrimmed.slice(0, 12);
+        const rawIdx = raw.indexOf(rawSnippet);
+        if (rawIdx >= 0) return rawIdx;
+      }
+      return -1;
+    }
+
+    function scheduleCueLinesJs(rawLines, startSec, endSec, originalLyric, prevTypingEndSec) {
+      if (!rawLines.length) return { effectiveStartSec: startSec, typingEndSec: startSec, lines: [] };
+
+      let lyricLineIdx = -1;
+      let lyricOffset = 0;
+      for (let i = 0; i < rawLines.length; i++) {
+        const off = findLyricOffsetInLine(rawLines[i], originalLyric);
+        if (off >= 0) {
+          lyricLineIdx = i;
+          lyricOffset = off;
+          break;
+        }
+      }
+
+      let totalPreChars = 0;
+      if (lyricLineIdx >= 0) {
+        for (let i = 0; i < lyricLineIdx; i++) totalPreChars += Math.max(2, rawLines[i].length);
+        totalPreChars += lyricOffset;
+      }
+
+      const idealPreRoll = totalPreChars > 0 ? Math.min(0.45, Math.max(0.08, totalPreChars * 0.015)) : 0.05;
+      const earliestStart = prevTypingEndSec > 0 ? prevTypingEndSec + 0.04 : 0.02;
+      const maxAllowedPreRoll = Math.max(0, startSec - earliestStart);
+      const actualPreRoll = Math.min(idealPreRoll, maxAllowedPreRoll);
+      const totalPreDuration = totalPreChars > 0
+        ? Math.min(0.14 + actualPreRoll, Math.max(actualPreRoll, Math.min(0.14, totalPreChars * 0.008)))
+        : actualPreRoll;
+      const effectiveStartSec = Math.max(0.02, startSec - actualPreRoll);
+
+      let totalBodyChars = 0;
+      for (let i = 0; i < rawLines.length; i++) {
+        if (lyricLineIdx >= 0 && i < lyricLineIdx) continue;
+        const len = rawLines[i].length;
+        totalBodyChars += i === lyricLineIdx ? Math.max(2, len - lyricOffset) : Math.max(2, len);
+      }
+
+      const availableSec = Math.max(0.35, endSec - startSec);
+      const naturalBodySec = totalBodyChars / 26;
+      const maxWindow = rawLines.length > 1 ? 2.3 : 2.0;
+      const bodyDurSec = Math.max(0.32, Math.min(availableSec * 0.72, Math.max(0.68, naturalBodySec), maxWindow));
+
+      const out = [];
+      let cursor = effectiveStartSec;
+
+      if (lyricLineIdx > 0) {
+        for (let i = 0; i < lyricLineIdx; i++) {
+          const weight = Math.max(2, rawLines[i].length) / Math.max(1, totalPreChars);
+          const dur = Math.max(0.04, totalPreDuration * weight);
+          out.push({ startSec: cursor, lyricStartSec: cursor, endSec: cursor + dur, prefixLen: 0 });
+          cursor += dur;
+        }
+      }
+
+      const startIdx = lyricLineIdx >= 0 ? lyricLineIdx : 0;
+      for (let i = startIdx; i < rawLines.length; i++) {
+        const isLyricLine = i === lyricLineIdx && lyricOffset > 0;
+        const prefixDur = isLyricLine ? Math.max(0.03, totalPreDuration * (lyricOffset / Math.max(1, totalPreChars))) : 0;
+        const lineStart = cursor;
+        const lyricStart = lineStart + prefixDur;
+        const bodyLen = isLyricLine ? Math.max(2, rawLines[i].length - lyricOffset) : Math.max(2, rawLines[i].length);
+        const bodyDur = Math.max(0.08, bodyDurSec * (bodyLen / Math.max(1, totalBodyChars)));
+        const lineEnd = lyricStart + bodyDur;
+        out.push({ startSec: lineStart, lyricStartSec: lyricStart, endSec: lineEnd, prefixLen: isLyricLine ? lyricOffset : 0 });
+        cursor = lineEnd;
+      }
+
+      return { effectiveStartSec, typingEndSec: cursor, lines: out };
+    }
+
+    function computeVisibleCharsJs(nowSec, totalLen, timing) {
+      if (totalLen <= 0 || nowSec < timing.startSec) return 0;
+      const { startSec, lyricStartSec, endSec, prefixLen } = timing;
+      if (prefixLen > 0 && nowSec < lyricStartSec) {
+        const p = Math.max(0, Math.min(1, (nowSec - startSec) / Math.max(0.01, lyricStartSec - startSec)));
+        return Math.max(1, Math.min(prefixLen, Math.ceil(prefixLen * p)));
+      }
+      const bodyLen = Math.max(0, totalLen - prefixLen);
+      if (bodyLen === 0) return totalLen;
+      const p = Math.max(0, Math.min(1, (nowSec - lyricStartSec) / Math.max(0.01, endSec - lyricStartSec)));
+      return Math.min(totalLen, prefixLen + Math.max(1, Math.ceil(bodyLen * p)));
+    }
+
     function tickPreview() {
+      const nowMs = performance.now();
+      const dt = Math.max(0.004, Math.min(0.05, (nowMs - (camState.lastMs || nowMs)) / 1000));
+      camState.lastMs = nowMs;
+
       const t = state.hasAudio ? audioEl.currentTime : 0;
       const dur = state.hasAudio && Number.isFinite(audioEl.duration) && audioEl.duration > 0
         ? audioEl.duration
@@ -1120,34 +1231,51 @@
         analyser.getByteFrequencyData(freqData);
         bass = (freqData[0] + freqData[1] + freqData[2]) / (3 * 255);
       } else {
-        bass = 0.15 + 0.08 * Math.sin(performance.now() / 400);
+        bass = 0.15 + 0.08 * Math.sin(nowMs / 400);
       }
 
       const lines = [
-        { raw: `${prefix} ♫ ${state.title} — ${state.artist}`, startSec: 0, endSec: 0.2, cueIdx: -1, emphasis: 'normal', header: true },
-        { raw: `${prefix} mode: ${state.mode} | theme: ${theme.label} | 60fps`, startSec: 0, endSec: 0.2, cueIdx: -1, emphasis: 'normal', header: true },
-        { raw: '', startSec: 0, endSec: 0.1, cueIdx: -1, emphasis: 'normal', header: true },
+        { raw: `${prefix} ♫ ${state.title} — ${state.artist}`, startSec: 0, lyricStartSec: 0, endSec: 0.2, prefixLen: 0, cueIdx: -1, emphasis: 'normal', header: true },
+        { raw: `${prefix} mode: ${state.mode} | theme: ${theme.label} | 60fps`, startSec: 0, lyricStartSec: 0, endSec: 0.2, prefixLen: 0, cueIdx: -1, emphasis: 'normal', header: true },
+        { raw: '', startSec: 0, lyricStartSec: 0, endSec: 0.1, prefixLen: 0, cueIdx: -1, emphasis: 'normal', header: true },
       ];
 
+      let prevTypingEndSec = 0;
       state.cues.forEach((cue, cIdx) => {
         const subLines = (cue.codeText || '').split('\n');
-        const cueDur = Math.max(0.4, (cue.endSec - cue.startSec) * 0.68);
-        const totalChars = subLines.reduce((s, l) => s + Math.max(4, l.length), 0);
-        let cursor = cue.startSec;
-        subLines.forEach((raw) => {
-          const lineDur = Math.max(0.12, cueDur * (Math.max(4, raw.length) / Math.max(1, totalChars)));
+        const scheduled = scheduleCueLinesJs(
+          subLines,
+          Number(cue.startSec) || 0,
+          Number(cue.endSec) || ((Number(cue.startSec) || 0) + 2),
+          cue.originalLyric || '',
+          prevTypingEndSec,
+        );
+        prevTypingEndSec = scheduled.typingEndSec;
+        subLines.forEach((raw, lIdx) => {
+          const st = scheduled.lines[lIdx];
           lines.push({
             raw,
-            startSec: cursor,
-            endSec: cursor + lineDur,
+            startSec: st.startSec,
+            lyricStartSec: st.lyricStartSec,
+            endSec: st.endSec,
+            prefixLen: st.prefixLen,
             cueEndSec: cue.endSec,
             cueIdx: cIdx,
             emphasis: cue.emphasis || 'normal',
             header: false,
           });
-          cursor += lineDur;
         });
-        lines.push({ raw: '', startSec: cue.startSec, endSec: cue.startSec + 0.05, cueEndSec: cue.endSec, cueIdx: cIdx, emphasis: cue.emphasis || 'normal', header: false });
+        lines.push({
+          raw: '',
+          startSec: scheduled.effectiveStartSec,
+          lyricStartSec: scheduled.effectiveStartSec,
+          endSec: scheduled.effectiveStartSec + 0.05,
+          prefixLen: 0,
+          cueEndSec: cue.endSec,
+          cueIdx: cIdx,
+          emphasis: cue.emphasis || 'normal',
+          header: false,
+        });
       });
 
       let activeCueIdx = -1;
@@ -1206,8 +1334,7 @@
         const isActiveCue = l.header || l.cueIdx === activeCueIdx;
         const isActiveLine = !l.header && i === activeLineIdx;
         const isPast = i < activeLineIdx || t >= (l.cueEndSec ?? l.endSec);
-        const progress = Math.max(0, Math.min(1, (t - l.startSec) / Math.max(0.05, l.endSec - l.startSec)));
-        const shownLen = l.header || isPast ? l.raw.length : Math.ceil(l.raw.length * progress);
+        const shownLen = l.header || isPast ? l.raw.length : computeVisibleCharsJs(t, l.raw.length, l);
         const shown = l.raw.slice(0, shownLen);
         if (isActiveLine) activeVisibleChars = shownLen;
 
@@ -1244,10 +1371,27 @@
       const linesEl = $('ideLines');
       linesEl.innerHTML = html;
 
+      const camLookT = !audioEl.paused ? t + 0.08 : t;
+      let camLineIdx = activeLineIdx;
+      let camVisibleChars = activeVisibleChars;
+      if (!audioEl.paused) {
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (!l.header && l.raw.length > 0 && camLookT >= l.startSec) {
+            camLineIdx = i;
+          }
+        }
+        const camLine = lines[camLineIdx];
+        if (camLine && !camLine.header) {
+          camVisibleChars = computeVisibleCharsJs(camLookT, camLine.raw.length, camLine);
+        }
+      }
+
       const viewportH = $('ideViewport').clientHeight || 300;
       const lineH = 20;
-      const targetScrollY = Math.max(0, activeLineIdx * lineH - viewportH * 0.52);
-      camState.scrollY += (targetScrollY - camState.scrollY) * 0.16;
+      const targetScrollY = Math.max(0, camLineIdx * lineH - viewportH * 0.52);
+      const scrollAlpha = 1 - Math.exp(-dt * 14);
+      camState.scrollY += (targetScrollY - camState.scrollY) * scrollAlpha;
 
       const rig = $('previewCameraRig');
       const vignette = $('previewVignette');
@@ -1265,11 +1409,11 @@
         const maxTrackedX = Math.max(minTrackedX, frameW - winLeft - safeHalfW);
         const scrollXThreshold = Math.min(winW - 44, Math.max(60, maxTrackedX - winLeft));
 
-        const rawXInWindow = 12 + 26 + activeVisibleChars * charW;
+        const rawXInWindow = 12 + 26 + camVisibleChars * charW;
         const targetScrollX = Math.max(0, rawXInWindow - scrollXThreshold);
         const visibleCursorX = winLeft + rawXInWindow - targetScrollX;
         const cursorX = Math.max(minTrackedX, Math.min(maxTrackedX, visibleCursorX));
-        const cursorY = winTop + chromeH + 14 + activeLineIdx * lineH + lineH * 0.5 - camState.scrollY;
+        const cursorY = winTop + chromeH + 14 + camLineIdx * lineH + lineH * 0.5 - camState.scrollY;
 
         const nonHeader = lines.filter((l) => !l.header && l.raw.length > 0);
         const firstStart = nonHeader.length ? nonHeader[0].startSec : 0.5;
@@ -1287,13 +1431,14 @@
 
         const targetShiftX = frameW * 0.52 - cursorX;
         const targetShiftY = frameH * 0.5 - cursorY;
-        const targetCharRatio = Math.min(1, activeVisibleChars / 32);
-        const lerp = 0.12;
-        camState.shiftX += (targetShiftX - camState.shiftX) * lerp;
-        camState.shiftY += (targetShiftY - camState.shiftY) * lerp;
-        camState.scrollX += (targetScrollX - camState.scrollX) * lerp;
-        camState.charRatio += (targetCharRatio - camState.charRatio) * lerp;
-        camState.engagement += (targetEng - camState.engagement) * 0.1;
+        const targetCharRatio = Math.min(1, camVisibleChars / 32);
+        const camAlpha = 1 - Math.exp(-dt * 11);
+        const engAlpha = 1 - Math.exp(-dt * 8);
+        camState.shiftX += (targetShiftX - camState.shiftX) * camAlpha;
+        camState.shiftY += (targetShiftY - camState.shiftY) * camAlpha;
+        camState.scrollX += (targetScrollX - camState.scrollX) * camAlpha;
+        camState.charRatio += (targetCharRatio - camState.charRatio) * camAlpha;
+        camState.engagement += (targetEng - camState.engagement) * engAlpha;
 
         const nowSec = performance.now() / 1000;
         const eng = camState.engagement;
@@ -1506,6 +1651,22 @@
       a.href = URL.createObjectURL(blob);
       a.download = slugifyFile(state.title, 'ts').replace(/\.ts$/, '.lrc');
       a.click();
+    });
+
+    document.querySelectorAll('.sync-shift-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (state.cues.length === 0) return;
+        const delta = Number.parseFloat(btn.dataset.shift) || 0;
+        state.cues.forEach((cue) => {
+          const nextStart = Math.max(0, Number(((Number(cue.startSec) || 0) + delta).toFixed(2)));
+          const prevDur = Math.max(0.4, (Number(cue.endSec) || 0) - (Number(cue.startSec) || 0));
+          cue.startSec = nextStart;
+          cue.endSec = Number((nextStart + prevDur).toFixed(2));
+        });
+        renderCuesList();
+        const sign = delta > 0 ? '+' : '';
+        setStatus(`Shifted all ${state.cues.length} cues by ${sign}${delta}s`, 'success');
+      });
     });
 
     $('playPauseBtn').addEventListener('click', () => {
