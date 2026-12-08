@@ -874,6 +874,7 @@
     let audioCtx = null;
     let analyser = null;
     let freqData = null;
+    let lastRenderedLinesHtml = '';
 
     const eqContainer = $('eqBars');
     const eqBarEls = [];
@@ -908,7 +909,12 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function highlightLineHtml(raw, theme, isError) {
@@ -1369,7 +1375,10 @@
       });
 
       const linesEl = $('ideLines');
-      linesEl.innerHTML = html;
+      if (html !== lastRenderedLinesHtml) {
+        linesEl.innerHTML = html;
+        lastRenderedLinesHtml = html;
+      }
 
       const camLookT = !audioEl.paused ? t + 0.08 : t;
       let camLineIdx = activeLineIdx;
@@ -1486,8 +1495,7 @@
         audioEl.src = data.audioUrl;
         audioEl.load();
         applyThemeAndRatio();
-        setStatus(`Loaded "${data.artist} — ${data.title}"(${ formatTime(data.durationSec)
-    }). Click Auto(LRCLIB) or Whisper Local to generate lyrics.`, 'success');
+        setStatus(`Loaded "${data.artist} — ${data.title}" (${formatTime(data.durationSec)}). Click Auto (LRCLIB) or Whisper Local to generate lyrics.`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1542,7 +1550,7 @@
         state.cues = data.cues;
         applyThemeAndRatio();
         renderCuesList();
-        setStatus(`Loaded ${ data.cues.length } cues from ${ data.source } (${ data.engineLabel })`, 'success');
+        setStatus(`Loaded ${data.cues.length} cues from ${data.source} (${data.engineLabel})`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1556,7 +1564,7 @@
       const model = $('whisperModelSelect').value;
       const whisperLanguage = $('whisperLangSelect').value;
       $('whisperBtn').disabled = true;
-      setStatus(`Running Whisper Local(${ model }, lang = ${ whisperLanguage }) with vocal filter... please wait.`);
+      setStatus(`Running Whisper Local (${model}, lang=${whisperLanguage}) with vocal filter... please wait.`);
       try {
         const res = await fetch('/api/lyrics/whisper', {
           method: 'POST',
@@ -1574,7 +1582,7 @@
         state.cues = data.cues;
         renderCuesList();
         setStatus(
-          `Whisper finished! ${ data.cues.length } cues generated(${ data.engineLabel })${ data.savedLrcPath ? ' · saved .lrc' : '' } `,
+          `Whisper finished! ${data.cues.length} cues generated (${data.engineLabel})${data.savedLrcPath ? ' · saved .lrc' : ''}`,
           'success',
         );
       } catch (err) {
@@ -1609,7 +1617,7 @@
         if (!res.ok) throw new Error(data.error);
         state.cues = data.cues;
         renderCuesList();
-        setStatus(`Imported ${ data.cues.length } cues(${ data.engineLabel })`, 'success');
+        setStatus(`Imported ${data.cues.length} cues (${data.engineLabel})`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1617,7 +1625,7 @@
 
     $('regenCodeBtn').addEventListener('click', async () => {
       if (state.cues.length === 0) return;
-      setStatus(`Regenerating ${ state.mode } (${ state.language }) code for ${ state.cues.length } cues...`);
+      setStatus(`Regenerating ${state.mode} (${state.language}) code for ${state.cues.length} cues...`);
       try {
         const res = await fetch('/api/codeify', {
           method: 'POST',
@@ -1633,7 +1641,7 @@
         if (!res.ok) throw new Error(data.error);
         state.cues = data.cues;
         renderCuesList();
-        setStatus(`Code regenerated using ${ data.engineLabel }`, 'success');
+        setStatus(`Code regenerated using ${data.engineLabel}`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1692,7 +1700,7 @@
         startSec: t,
         endSec: Number((t + 2.5).toFixed(2)),
         originalLyric: 'New lyric line',
-        codeText: `const vibe = "New lyric line"; `,
+        codeText: `const vibe = "New lyric line";`,
         emphasis: 'normal',
       });
       state.cues.sort((a, b) => a.startSec - b.startSec);
@@ -1762,13 +1770,13 @@
             if (evt.type === 'status') {
               $('renderStatusText').textContent = evt.message;
             } else if (evt.type === 'progress') {
-              $('renderProgressBar').style.width = `${ evt.percent }% `;
-              $('renderStatusText').textContent = `Rendering 60fps video... ${ evt.percent }% `;
+              $('renderProgressBar').style.width = `${evt.percent}%`;
+              $('renderStatusText').textContent = `Rendering 60fps video... ${evt.percent}%`;
             } else if (evt.type === 'done') {
               $('renderProgressBar').style.width = '100%';
               $('renderModalTitle').textContent = 'Render Complete!';
               $('renderStatusText').textContent = 'Your 60fps MP4 video is ready.';
-              $('renderOutputPath').textContent = `Saved to: ${ evt.outputPath } `;
+              $('renderOutputPath').textContent = `Saved to: ${evt.outputPath}`;
               const dl = $('downloadMp4Link');
               dl.href = evt.downloadUrl;
               dl.style.display = 'inline-flex';
@@ -1791,6 +1799,22 @@
       try {
         const res = await fetch('/api/config');
         const cfg = await res.json();
+        if (cfg.initialSettings) {
+          const s = cfg.initialSettings;
+          if (s.mode) { state.mode = s.mode; $('modeSelect').value = s.mode; }
+          if (s.visualStyle) { state.visualStyle = s.visualStyle; $('styleSelect').value = s.visualStyle; }
+          if (s.cameraMode) { state.cameraMode = s.cameraMode; $('cameraSelect').value = s.cameraMode; }
+          if (s.themeName && THEMES[s.themeName]) { state.themeName = s.themeName; $('themeSelect').value = s.themeName; }
+          if (s.language && LANG_EXT[s.language]) { state.language = s.language; $('langSelect').value = s.language; }
+          if (s.ratio) { state.ratio = s.ratio; $('ratioSelect').value = s.ratio; }
+          if (s.whisperLanguage) { $('whisperLangSelect').value = s.whisperLanguage; }
+          if (s.whisperModel && $('whisperModelSelect').querySelector(`option[value="${s.whisperModel}"]`)) {
+            $('whisperModelSelect').value = s.whisperModel;
+          }
+        }
+        if (Array.isArray(cfg.initialCues) && cfg.initialCues.length > 0) {
+          state.cues = cfg.initialCues;
+        }
         if (cfg.hasAudio && cfg.initialMeta) {
           state.hasAudio = true;
           state.title = cfg.initialMeta.title;
@@ -1798,8 +1822,14 @@
           state.durationSec = cfg.initialMeta.durationSec;
           $('titleInput').value = state.title;
           $('artistInput').value = state.artist;
-          audioEl.src = `/ api / audio ? t = ${ Date.now() } `;
-          setStatus(`Preloaded "${state.artist} — ${state.title}".Click Auto(LRCLIB) or Whisper Local to generate cues.`, 'success');
+          audioEl.src = `/api/audio?t=${Date.now()}`;
+          audioEl.load();
+          setStatus(
+            state.cues.length > 0
+              ? `Preloaded "${state.artist} — ${state.title}" with ${state.cues.length} lyric cues.`
+              : `Preloaded "${state.artist} — ${state.title}". Click Auto (LRCLIB) or Whisper Local to generate cues.`,
+            'success',
+          );
         }
       } catch {
       }

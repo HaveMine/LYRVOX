@@ -446,6 +446,17 @@ async function main(): Promise<void> {
       await startWebStudioServer({
         initialAudioPath: selection.audioPath,
         openBrowser: true,
+        initialSettings: {
+          mode: selection.mode,
+          visualStyle: selection.visualStyle,
+          cameraMode: selection.cameraMode,
+          themeName: selection.theme,
+          language: selection.language,
+          ratio: selection.ratio,
+          lyricsPath: selection.lyricsPath,
+          whisperModel: selection.whisperModel,
+          whisperLanguage: selection.whisperLanguage,
+        },
       });
       return;
     }

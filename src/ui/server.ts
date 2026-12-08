@@ -36,11 +36,35 @@ import {
   type WhisperModelChoice,
 } from '../core/whisper.js';
 
+export interface WebStudioInitialSettings {
+  mode?: AnimationMode;
+  visualStyle?: VisualStyle;
+  cameraMode?: CameraMode;
+  themeName?: ThemeName;
+  language?: CodeLanguage;
+  ratio?: AspectRatio;
+  lyricsPath?: string;
+  whisperModel?: WhisperModelChoice;
+  whisperLanguage?: string;
+}
+
+interface InitialStudioCue {
+  id: number;
+  startSec: number;
+  endSec: number;
+  originalLyric: string;
+  codeText: string;
+  emphasis: 'normal' | 'intense' | 'error';
+}
+
 interface UiSessionState {
   audioPath: string | null;
   audioExt: string;
   originalAudioName: string;
   durationSec: number;
+  initialMeta: { title: string; artist: string; durationSec: number } | null;
+  initialSettings: WebStudioInitialSettings | null;
+  initialCues: InitialStudioCue[] | null;
   lastRenderedPath: string | null;
 }
 
@@ -103,6 +127,7 @@ export async function startWebStudioServer(options?: {
   port?: number;
   openBrowser?: boolean;
   initialAudioPath?: string;
+  initialSettings?: WebStudioInitialSettings;
 }): Promise<void> {
   const port = options?.port ?? 4173;
   const sessionDir = join(PROJECT_ROOT, '.lyricmaker-tmp', 'ui-session');
@@ -113,6 +138,9 @@ export async function startWebStudioServer(options?: {
     audioExt: '.mp3',
     originalAudioName: '',
     durationSec: 0,
+    initialMeta: null,
+    initialSettings: options?.initialSettings ?? null,
+    initialCues: null,
     lastRenderedPath: null,
   };
 
@@ -126,6 +154,38 @@ export async function startWebStudioServer(options?: {
     state.audioExt = ext;
     state.originalAudioName = basename(abs);
     state.durationSec = meta.durationSec;
+    state.initialMeta = {
+      title: meta.title,
+      artist: meta.artist,
+      durationSec: meta.durationSec,
+    };
+  }
+
+  if (options?.initialSettings?.lyricsPath && existsSync(resolve(options.initialSettings.lyricsPath))) {
+    try {
+      const rawLyrics = await readFile(resolve(options.initialSettings.lyricsPath), 'utf-8');
+      const dur = state.durationSec || 120;
+      const hasTimestamps = /\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/.test(rawLyrics);
+      const parsedLines = hasTimestamps
+        ? parseLrc(rawLyrics, dur)
+        : parsePlainTextLyrics(rawLyrics, dur);
+      if (parsedLines.length > 0) {
+        const codeified = await codeifyLyrics(parsedLines, {
+          mode: options.initialSettings.mode ?? 'hybrid',
+          language: options.initialSettings.language ?? 'ts',
+          visualStyle: options.initialSettings.visualStyle ?? 'vscode',
+        });
+        state.initialCues = codeified.cues.map((c) => ({
+          id: c.id,
+          startSec: Number(c.startSec.toFixed(2)),
+          endSec: Number(c.endSec.toFixed(2)),
+          originalLyric: c.originalLyric,
+          codeText: c.codeLines.join('\n'),
+          emphasis: c.emphasis,
+        }));
+      }
+    } catch {
+    }
   }
 
   const htmlPath = join(PROJECT_ROOT, 'src', 'ui', 'editor.html');
@@ -146,9 +206,14 @@ export async function startWebStudioServer(options?: {
       }
 
       if (req.method === 'GET' && pathname === '/api/config') {
-        let initialMeta: { title: string; artist: string; durationSec: number } | null = null;
-        if (state.audioPath && existsSync(state.audioPath)) {
-          initialMeta = await extractAudioMetadata(state.audioPath);
+        let initialMeta = state.initialMeta;
+        if (!initialMeta && state.audioPath && existsSync(state.audioPath)) {
+          const parsed = await extractAudioMetadata(state.audioPath);
+          initialMeta = {
+            title: parsed.title,
+            artist: parsed.artist,
+            durationSec: parsed.durationSec,
+          };
         }
         sendJson(res, 200, {
           themes: THEME_PALETTES,
@@ -157,6 +222,8 @@ export async function startWebStudioServer(options?: {
           hasAudio: Boolean(state.audioPath && existsSync(state.audioPath)),
           audioFileName: state.originalAudioName,
           initialMeta,
+          initialSettings: state.initialSettings,
+          initialCues: state.initialCues,
         });
         return;
       }
@@ -218,6 +285,12 @@ export async function startWebStudioServer(options?: {
         state.audioExt = ext;
         state.originalAudioName = rawName;
         state.durationSec = meta.durationSec;
+        state.initialMeta = {
+          title: meta.title,
+          artist: meta.artist,
+          durationSec: meta.durationSec,
+        };
+        state.initialCues = null;
 
         sendJson(res, 200, {
           ok: true,
