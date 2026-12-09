@@ -7,7 +7,7 @@
     "lyrvox": "./dist/cli/index.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && chmod +x dist/cli/index.js",
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs=>{try{fs.chmodSync('dist/cli/index.js',0o755)}catch{}})\"",
     "dev": "tsx src/cli/index.ts",
     "studio": "remotion studio src/remotion/index.ts",
     "typecheck": "tsc --noEmit"

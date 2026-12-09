@@ -16,16 +16,20 @@ Create **60fps code-syntax music lyric videos** (VS Code IDE & Terminal styles) 
 
 ### Required
 - **Git** (to clone the repository)
+  - Windows: `winget install Git.Git` (or download from [git-scm.com](https://git-scm.com))
 - **Node.js** `>= 20`
+  - Windows: `winget install OpenJS.NodeJS.LTS` (or download from [nodejs.org](https://nodejs.org))
 - **pnpm** (`npm install -g pnpm` or `corepack enable`)
-- **FFmpeg & FFprobe** installed and available in your `PATH` (used for audio analysis, demo generation, Whisper preprocessing, and video rendering)
+- **FFmpeg & FFprobe** installed and available in your `PATH` (used for audio analysis, clipping, demo generation, Whisper preprocessing, and video rendering)
+  - Windows (PowerShell): `winget install Gyan.FFmpeg` *(or `choco install ffmpeg` / `scoop install ffmpeg` — reopen terminal afterward)*
   - Ubuntu / Debian: `sudo apt install ffmpeg`
   - Arch Linux: `sudo pacman -S ffmpeg`
   - macOS: `brew install ffmpeg`
 
 ### Optional
-- **C++ build tools (`make` & `g++`)** — only needed if you want **Whisper Local (`whisper.cpp`)** auto-transcription directly from audio (compiled & model downloaded automatically on first use):
-  - Ubuntu / Debian: `sudo apt install build-essential`
+- **Whisper Local (`whisper.cpp`)** — auto-transcription directly from audio (binary & model downloaded automatically on first use):
+  - Windows: Prebuilt `main.exe` is downloaded automatically (no compiler needed).
+  - Ubuntu / Debian: `sudo apt install build-essential` (`make` & `g++` required to compile `whisper.cpp`)
   - Arch Linux: `sudo pacman -S base-devel`
   - macOS: `xcode-select --install`
 - **[Ollama](https://ollama.com)** — optional local LLM for richer AI code metaphors (e.g., `ollama pull qwen2.5:3b`). If Ollama isn't running, LYRVOX automatically falls back to its built-in Smart Rule-Based Engine.
@@ -48,10 +52,18 @@ pnpm run build
 
 ### 3. (Optional) Link `lyrvox` globally
 ```bash
-# Linux (if global npm prefix requires root, use sudo)
+# Windows (PowerShell / CMD — no sudo needed)
+npm link
+
+# Linux / macOS (if global npm prefix requires root, use sudo)
 npm link
 # or: sudo npm link
 ```
+
+> **Windows PowerShell note:** If running `lyrvox` gives a script execution policy error (`running scripts is disabled on this system`), run once in PowerShell:
+> ```powershell
+> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+> ```
 
 If you prefer not to link globally, replace `lyrvox` in the commands below with `node dist/cli/index.js` (or `pnpm dev --`).
 
@@ -61,16 +73,19 @@ AI is used in **`hybrid`** (for commented metaphor lines) and **`metaphor`** (al
 
 ### Option A: Local Free AI with Ollama
 1. **Install Ollama:**
+   - Windows (PowerShell): `winget install Ollama.Ollama` (or download installer from [ollama.com](https://ollama.com))
    - Linux (general): `curl -fsSL https://ollama.com/install.sh | sh`
    - Arch Linux (CPU / NVIDIA): `sudo pacman -S ollama` (or `ollama-cuda`)
    - Arch Linux (AMD ROCm): `sudo pacman -S ollama-rocm`
-   - macOS / Windows: Download from [ollama.com](https://ollama.com)
+   - macOS: Download from [ollama.com](https://ollama.com) or `brew install ollama`
 2. **Start the Ollama server:**
-   ```bash
-   ollama serve
-   # Or enable as a background service on Linux:
-   sudo systemctl enable --now ollama
-   ```
+   - **Windows / macOS:** Ollama runs automatically in the system tray / menu bar after installation (or run `ollama serve` in a terminal).
+   - **Linux:**
+     ```bash
+     ollama serve
+     # Or enable as a background service:
+     sudo systemctl enable --now ollama
+     ```
 3. **Pull a model** (one-time download):
    ```bash
    # Fast & lightweight (~1.9GB, recommended):

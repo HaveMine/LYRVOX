@@ -366,13 +366,18 @@ async function executePreview(
       );
     }
 
-    const remotionBin = join(PROJECT_ROOT, 'node_modules', '.bin', 'remotion');
+    const remotionBin = join(
+      PROJECT_ROOT,
+      'node_modules',
+      '.bin',
+      process.platform === 'win32' ? 'remotion.cmd' : 'remotion',
+    );
     const entryPoint = join(PROJECT_ROOT, 'src', 'remotion', 'index.ts');
 
     const child = spawn(
       remotionBin,
       ['studio', entryPoint, '--public-dir', prepared.tmpPublicDir],
-      { stdio: 'inherit', cwd: PROJECT_ROOT },
+      { stdio: 'inherit', cwd: PROJECT_ROOT, shell: process.platform === 'win32' },
     );
 
     const cleanup = async () => {
