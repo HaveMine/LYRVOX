@@ -2,9 +2,93 @@ import { execFile } from 'node:child_process';
 import { basename, extname } from 'node:path';
 import { promisify } from 'node:util';
 import { parseFile } from 'music-metadata';
-import type { SongMetadata } from './types.js';
+import type { AlbumArtData, LyricLine, SongMetadata } from './types.js';
 
 const execFileAsync = promisify(execFile);
+
+export function parseTimeToSec(raw?: string | number): number | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw >= 0 ? raw : undefined;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const val = Number.parseFloat(trimmed);
+    return Number.isFinite(val) && val >= 0 ? val : undefined;
+  }
+  const parts = trimmed.split(':').map((p) => Number.parseFloat(p));
+  if (parts.some((p) => !Number.isFinite(p) || p < 0)) return undefined;
+  if (parts.length === 2) {
+    return parts[0] * 60 + parts[1];
+  }
+  if (parts.length === 3) {
+    return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  }
+  return undefined;
+}
+
+export function filterAndShiftLyrics(
+  lines: LyricLine[],
+  clipStartSec: number,
+  clipEndSec: number,
+): LyricLine[] {
+  const start = Math.max(0, clipStartSec);
+  const end = Math.max(start + 0.5, clipEndSec);
+  return lines
+    .filter((l) => l.endSec > start + 0.05 && l.startSec < end - 0.05)
+    .map((l) => {
+      const shiftedStart = Math.max(0, l.startSec - start);
+      const shiftedEnd = Math.min(end - start, Math.max(shiftedStart + 0.35, l.endSec - start));
+      return {
+        startSec: Number(shiftedStart.toFixed(3)),
+        endSec: Number(shiftedEnd.toFixed(3)),
+        text: l.text,
+      };
+    });
+}
+
+export async function trimAudioFile(
+  inputPath: string,
+  outputPath: string,
+  startSec: number,
+  endSec: number,
+): Promise<void> {
+  const start = Math.max(0, startSec);
+  const duration = Math.max(0.5, endSec - start);
+  const ext = extname(outputPath).toLowerCase();
+  const codecArgs =
+    ext === '.wav'
+      ? ['-c:a', 'pcm_s16le']
+      : ext === '.ogg'
+        ? ['-c:a', 'libvorbis', '-q:a', '5']
+        : ext === '.flac'
+          ? ['-c:a', 'flac']
+          : ext === '.m4a'
+            ? ['-c:a', 'aac', '-b:a', '192k']
+            : ['-c:a', 'libmp3lame', '-b:a', '192k'];
+
+  await execFileAsync('ffmpeg', [
+    '-y',
+    '-ss',
+    start.toFixed(3),
+    '-t',
+    duration.toFixed(3),
+    '-i',
+    inputPath,
+    '-vn',
+    ...codecArgs,
+    outputPath,
+  ]);
+}
+
+function formatToImageExt(format?: string): string {
+  const f = (format ?? '').toLowerCase();
+  if (f.includes('png')) return '.png';
+  if (f.includes('webp')) return '.webp';
+  if (f.includes('gif')) return '.gif';
+  return '.jpg';
+}
 
 function toTitleCase(str: string): string {
   return str
@@ -83,6 +167,7 @@ export async function extractAudioMetadata(
   let artist = fallback.artist;
   let album: string | undefined;
   let durationSec = 0;
+  let albumArt: AlbumArtData | undefined;
 
   try {
     const parsed = await parseFile(filePath, { duration: true });
@@ -98,6 +183,14 @@ export async function extractAudioMetadata(
     if (parsed.format.duration && Number.isFinite(parsed.format.duration)) {
       durationSec = parsed.format.duration;
     }
+    const pic = parsed.common.picture?.[0];
+    if (pic && pic.data && pic.data.length > 0) {
+      albumArt = {
+        data: pic.data,
+        format: pic.format || 'image/jpeg',
+        ext: formatToImageExt(pic.format),
+      };
+    }
   } catch {
   }
 
@@ -110,5 +203,6 @@ export async function extractAudioMetadata(
     artist: overrides?.artist?.trim() || artist,
     album,
     durationSec,
+    albumArt,
   };
 }

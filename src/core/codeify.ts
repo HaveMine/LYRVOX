@@ -1,5 +1,6 @@
 import { LANGUAGE_META } from './themes.js';
 import type {
+  AiProvider,
   AnimationMode,
   CodeLanguage,
   LyricLine,
@@ -19,14 +20,18 @@ export interface CodeifyOptions {
   mode: AnimationMode;
   language: CodeLanguage;
   visualStyle: VisualStyle;
+  aiProvider?: AiProvider;
   ollamaUrl?: string;
   ollamaModel?: string;
+  openaiBaseUrl?: string;
+  openaiApiKey?: string;
+  openaiModel?: string;
   disableAi?: boolean;
 }
 
 export interface CodeifyResult {
   cues: RawCodeCue[];
-  engineUsed: 'pure-syntax' | 'ollama' | 'rule-based';
+  engineUsed: 'pure-syntax' | 'ollama' | 'openai' | 'rule-based';
   engineLabel: string;
   fallbackReason?: string;
 }
@@ -286,42 +291,105 @@ interface OllamaChatResponse {
   message?: { content?: string };
 }
 
-async function detectOllamaModel(
-  baseUrl: string,
-  preferredModel?: string,
-): Promise<{ ok: true; model: string } | { ok: false; reason: string }> {
+interface OpenAiChatResponse {
+  choices?: Array<{ message?: { content?: string } }>;
+}
+
+export async function listOllamaModels(
+  baseUrl = 'http://127.0.0.1:11434',
+): Promise<{ ok: boolean; models: string[]; reason?: string }> {
+  const cleanUrl = baseUrl.replace(/\/$/, '');
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 1800);
+  const timer = setTimeout(() => controller.abort(), 2200);
   try {
-    const res = await fetch(`${baseUrl}/api/tags`, { signal: controller.signal });
+    const res = await fetch(`${cleanUrl}/api/tags`, { signal: controller.signal });
     if (!res.ok) {
-      return { ok: false, reason: `Ollama HTTP ${res.status}` };
+      return { ok: false, models: [], reason: `Ollama HTTP ${res.status}` };
     }
     const data = (await res.json()) as OllamaTagsResponse;
     const models = (data.models ?? []).map((m) => m.name);
     if (models.length === 0) {
       return {
         ok: false,
+        models: [],
         reason: 'Ollama is running but no models are pulled (e.g. ollama pull qwen2.5:3b)',
       };
     }
-    if (preferredModel) {
-      const exact = models.find(
-        (m) => m === preferredModel || m.startsWith(`${preferredModel}:`),
-      );
-      if (exact) return { ok: true, model: exact };
-    }
-    const priorities = ['qwen2.5', 'qwen', 'llama3.2', 'llama3', 'mistral', 'codellama', 'deepseek'];
-    for (const p of priorities) {
-      const found = models.find((m) => m.toLowerCase().includes(p));
-      if (found) return { ok: true, model: found };
-    }
-    return { ok: true, model: models[0] };
+    return { ok: true, models };
   } catch {
-    return { ok: false, reason: 'Ollama server is not running' };
+    return { ok: false, models: [], reason: 'Ollama server is not running' };
   } finally {
     clearTimeout(timer);
   }
+}
+
+function parseJsonItemsPayload(content: string, expectedLen: number): string[][] | null {
+  const cleaned = content
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const jsonStart = cleaned.indexOf('{');
+  const jsonEnd = cleaned.lastIndexOf('}');
+  const slice = jsonStart >= 0 && jsonEnd > jsonStart ? cleaned.slice(jsonStart, jsonEnd + 1) : cleaned;
+
+  const parsed = JSON.parse(slice) as { items?: unknown };
+  if (!Array.isArray(parsed.items) || parsed.items.length !== expectedLen) {
+    return null;
+  }
+
+  const out: string[][] = [];
+  for (const item of parsed.items) {
+    if (typeof item === 'string') {
+      out.push(item.split('\n').map((s) => s.trimEnd()).filter(Boolean).slice(0, 3));
+    } else if (Array.isArray(item)) {
+      const lines = item
+        .map((s) => String(s).trimEnd())
+        .filter(Boolean)
+        .slice(0, 3);
+      out.push(lines.length > 0 ? lines : ['// ...']);
+    } else {
+      return null;
+    }
+  }
+  return out;
+}
+
+async function detectOllamaModel(
+  baseUrl: string,
+  preferredModel?: string,
+): Promise<{ ok: true; model: string } | { ok: false; reason: string }> {
+  const listed = await listOllamaModels(baseUrl);
+  if (!listed.ok) {
+    return { ok: false, reason: listed.reason ?? 'Ollama server is not running' };
+  }
+  const models = listed.models;
+  if (preferredModel) {
+    const exact = models.find(
+      (m) => m === preferredModel || m.startsWith(`${preferredModel}:`),
+    );
+    if (exact) return { ok: true, model: exact };
+  }
+  const priorities = ['qwen2.5', 'qwen', 'llama3.2', 'llama3', 'mistral', 'codellama', 'deepseek'];
+  for (const p of priorities) {
+    const found = models.find((m) => m.toLowerCase().includes(p));
+    if (found) return { ok: true, model: found };
+  }
+  return { ok: true, model: models[0] };
+}
+
+function buildMetaphorPrompt(batch: LyricLine[], langName: string): string {
+  const numbered = batch.map((l, idx) => `${idx}: ${l.text}`).join('\n');
+  return [
+    `Convert each song lyric line into 1 to 2 short, poetic, syntactically valid ${langName} code lines that express the emotional meaning as a coding metaphor.`,
+    `Rules:`,
+    `- Output ONLY valid JSON: {"items": [["line1"], ["line1", "line2"], ...]} with EXACTLY ${batch.length} items matching input order.`,
+    `- Keep each code line concise (max 48 characters) so it looks crisp on a 9:16 mobile screen.`,
+    `- No markdown fences, no explanations, no comments (comments are added separately).`,
+    ``,
+    `Lyrics:`,
+    numbered,
+  ].join('\n');
 }
 
 async function generateMetaphorsWithOllama(
@@ -336,18 +404,7 @@ async function generateMetaphorsWithOllama(
 
   for (let i = 0; i < lyrics.length; i += batchSize) {
     const batch = lyrics.slice(i, i + batchSize);
-    const numbered = batch.map((l, idx) => `${idx}: ${l.text}`).join('\n');
-
-    const prompt = [
-      `Convert each song lyric line into 1 to 2 short, poetic, syntactically valid ${langName} code lines that express the emotional meaning as a coding metaphor.`,
-      `Rules:`,
-      `- Output ONLY valid JSON: {"items": [["line1"], ["line1", "line2"], ...]} with EXACTLY ${batch.length} items matching input order.`,
-      `- Keep each code line concise (max 48 characters) so it looks crisp on a 9:16 mobile screen.`,
-      `- No markdown fences, no explanations, no comments (comments are added separately).`,
-      ``,
-      `Lyrics:`,
-      numbered,
-    ].join('\n');
+    const prompt = buildMetaphorPrompt(batch, langName);
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45000);
@@ -376,24 +433,9 @@ async function generateMetaphorsWithOllama(
       const content = data.message?.content?.trim();
       if (!content) return null;
 
-      const parsed = JSON.parse(content) as { items?: unknown };
-      if (!Array.isArray(parsed.items) || parsed.items.length !== batch.length) {
-        return null;
-      }
-
-      for (const item of parsed.items) {
-        if (typeof item === 'string') {
-          allCodeLines.push(item.split('\n').map((s) => s.trimEnd()).filter(Boolean).slice(0, 3));
-        } else if (Array.isArray(item)) {
-          const lines = item
-            .map((s) => String(s).trimEnd())
-            .filter(Boolean)
-            .slice(0, 3);
-          allCodeLines.push(lines.length > 0 ? lines : ['// ...']);
-        } else {
-          return null;
-        }
-      }
+      const parsedBatch = parseJsonItemsPayload(content, batch.length);
+      if (!parsedBatch) return null;
+      allCodeLines.push(...parsedBatch);
     } catch {
       return null;
     } finally {
@@ -402,6 +444,79 @@ async function generateMetaphorsWithOllama(
   }
 
   return allCodeLines;
+}
+
+async function generateMetaphorsWithOpenAi(
+  lyrics: LyricLine[],
+  language: CodeLanguage,
+  baseUrl: string,
+  apiKey: string | undefined,
+  model: string,
+): Promise<{ items: string[][] | null; reason?: string }> {
+  const langName = LANGUAGE_META[language].displayName;
+  const cleanBase = baseUrl.trim().replace(/\/$/, '');
+  const endpoint = cleanBase.endsWith('/chat/completions')
+    ? cleanBase
+    : cleanBase.endsWith('/v1')
+      ? `${cleanBase}/chat/completions`
+      : `${cleanBase}/v1/chat/completions`;
+
+  const batchSize = 12;
+  const allCodeLines: string[][] = [];
+
+  for (let i = 0; i < lyrics.length; i += batchSize) {
+    const batch = lyrics.slice(i, i + batchSize);
+    const prompt = buildMetaphorPrompt(batch, langName);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (apiKey?.trim()) {
+        headers.Authorization = `Bearer ${apiKey.trim()}`;
+      }
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        signal: controller.signal,
+        body: JSON.stringify({
+          model,
+          temperature: 0.75,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a creative coder who turns music lyrics into aesthetic, concise, valid code metaphors. Always return strict JSON.',
+            },
+            { role: 'user', content: prompt },
+          ],
+        }),
+      });
+      if (!res.ok) {
+        return { items: null, reason: `OpenAI-compatible API HTTP ${res.status}` };
+      }
+      const data = (await res.json()) as OpenAiChatResponse;
+      const content = data.choices?.[0]?.message?.content?.trim();
+      if (!content) {
+        return { items: null, reason: 'OpenAI-compatible API returned empty response' };
+      }
+
+      const parsedBatch = parseJsonItemsPayload(content, batch.length);
+      if (!parsedBatch) {
+        return { items: null, reason: `API (${model}) did not return valid JSON` };
+      }
+      allCodeLines.push(...parsedBatch);
+    } catch (err) {
+      return {
+        items: null,
+        reason: err instanceof Error ? `API error: ${err.message}` : 'OpenAI-compatible API unreachable',
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return { items: allCodeLines };
 }
 
 function selectHybridCommentIndices(lyrics: LyricLine[]): Set<number> {
@@ -454,6 +569,135 @@ function selectHybridCommentIndices(lyrics: LyricLine[]): Set<number> {
   return selected;
 }
 
+async function runAiMetaphors(
+  metaphorLyrics: LyricLine[],
+  options: CodeifyOptions,
+): Promise<{
+  items: string[][] | null;
+  engineUsed: 'ollama' | 'openai' | 'rule-based';
+  engineLabel: string;
+  fallbackReason?: string;
+}> {
+  const provider: AiProvider =
+    options.disableAi || options.aiProvider === 'none'
+      ? 'none'
+      : options.aiProvider ?? (options.openaiBaseUrl ? 'openai' : 'ollama');
+
+  if (provider === 'none') {
+    return {
+      items: null,
+      engineUsed: 'rule-based',
+      engineLabel: 'Rule-Based Engine',
+      fallbackReason: 'AI disabled',
+    };
+  }
+
+  if (provider === 'openai') {
+    const endpoint = options.openaiBaseUrl?.trim() || 'https://api.openai.com/v1';
+    const model = options.openaiModel?.trim() || 'gpt-4o-mini';
+    const res = await generateMetaphorsWithOpenAi(
+      metaphorLyrics,
+      options.language,
+      endpoint,
+      options.openaiApiKey,
+      model,
+    );
+    if (res.items) {
+      return {
+        items: res.items,
+        engineUsed: 'openai',
+        engineLabel: `API (${model})`,
+      };
+    }
+    return {
+      items: null,
+      engineUsed: 'rule-based',
+      engineLabel: 'Rule-Based Fallback',
+      fallbackReason: res.reason ?? 'OpenAI-compatible API failed',
+    };
+  }
+
+  const baseUrl = (options.ollamaUrl ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
+  const check = await detectOllamaModel(baseUrl, options.ollamaModel);
+  if (!check.ok) {
+    return {
+      items: null,
+      engineUsed: 'rule-based',
+      engineLabel: 'Rule-Based Fallback',
+      fallbackReason: check.reason,
+    };
+  }
+
+  const aiBatches = await generateMetaphorsWithOllama(
+    metaphorLyrics,
+    options.language,
+    baseUrl,
+    check.model,
+  );
+  if (aiBatches) {
+    return {
+      items: aiBatches,
+      engineUsed: 'ollama',
+      engineLabel: `Ollama (${check.model})`,
+    };
+  }
+  return {
+    items: null,
+    engineUsed: 'rule-based',
+    engineLabel: 'Rule-Based Fallback',
+    fallbackReason: `Ollama (${check.model}) did not return valid JSON`,
+  };
+}
+
+export async function codeifySingleCue(
+  lyric: LyricLine,
+  index: number,
+  options: CodeifyOptions & { includeComment?: boolean; variantOffset?: number },
+): Promise<{
+  cue: RawCodeCue;
+  engineUsed: CodeifyResult['engineUsed'];
+  engineLabel: string;
+  fallbackReason?: string;
+}> {
+  const { mode, language, visualStyle } = options;
+  const commentPrefix = LANGUAGE_META[language].commentPrefix;
+  const variantIdx = Math.max(0, index + (options.variantOffset ?? 0));
+
+  if (mode === 'pure' || (mode === 'hybrid' && options.includeComment === false)) {
+    return {
+      cue: {
+        id: index,
+        startSec: lyric.startSec,
+        endSec: lyric.endSec,
+        originalLyric: lyric.text,
+        codeLines: buildPureSyntaxLines(lyric, variantIdx, language, visualStyle),
+        emphasis: detectEmphasis(lyric.text),
+      },
+      engineUsed: 'pure-syntax',
+      engineLabel: 'Pure Syntax',
+    };
+  }
+
+  const aiRes = await runAiMetaphors([lyric], options);
+  const codeBody = aiRes.items?.[0] ?? buildRuleBasedMetaphor(lyric, variantIdx, language);
+  const codeLines =
+    mode === 'hybrid' ? [`${commentPrefix} ${lyric.text}`, ...codeBody] : codeBody;
+
+  return {
+    cue: {
+      id: index,
+      startSec: lyric.startSec,
+      endSec: lyric.endSec,
+      originalLyric: lyric.text,
+      codeLines,
+      emphasis: detectEmphasis(lyric.text),
+    },
+    engineUsed: aiRes.engineUsed,
+    engineLabel: aiRes.engineLabel,
+    fallbackReason: aiRes.fallbackReason,
+  };
+}
+
 export async function codeifyLyrics(
   lyrics: LyricLine[],
   options: CodeifyOptions,
@@ -485,34 +729,15 @@ export async function codeifyLyrics(
       : lyrics.map((_, idx) => idx);
   const metaphorLyrics = metaphorIndices.map((idx) => lyrics[idx]);
 
-  const baseUrl = (options.ollamaUrl ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
   const aiByIndex = new Map<number, string[]>();
-  let usedModel: string | undefined;
-  let fallbackReason: string | undefined;
+  let aiOutcome: Awaited<ReturnType<typeof runAiMetaphors>> | null = null;
 
   if (metaphorLyrics.length > 0) {
-    if (!options.disableAi) {
-      const check = await detectOllamaModel(baseUrl, options.ollamaModel);
-      if (check.ok) {
-        usedModel = check.model;
-        const aiBatches = await generateMetaphorsWithOllama(
-          metaphorLyrics,
-          language,
-          baseUrl,
-          check.model,
-        );
-        if (aiBatches) {
-          metaphorIndices.forEach((origIdx, batchPos) => {
-            aiByIndex.set(origIdx, aiBatches[batchPos]);
-          });
-        } else {
-          fallbackReason = `Ollama (${check.model}) did not return valid JSON`;
-        }
-      } else {
-        fallbackReason = check.reason;
-      }
-    } else {
-      fallbackReason = 'AI disabled (--no-ai)';
+    aiOutcome = await runAiMetaphors(metaphorLyrics, options);
+    if (aiOutcome.items) {
+      metaphorIndices.forEach((origIdx, batchPos) => {
+        aiByIndex.set(origIdx, aiOutcome!.items![batchPos]);
+      });
     }
   }
 
@@ -539,7 +764,7 @@ export async function codeifyLyrics(
     };
   });
 
-  if (metaphorLyrics.length === 0) {
+  if (metaphorLyrics.length === 0 || !aiOutcome) {
     return {
       cues,
       engineUsed: 'pure-syntax',
@@ -547,18 +772,10 @@ export async function codeifyLyrics(
     };
   }
 
-  if (aiByIndex.size > 0 && usedModel) {
-    return {
-      cues,
-      engineUsed: 'ollama',
-      engineLabel: `Ollama (${usedModel})`,
-    };
-  }
-
   return {
     cues,
-    engineUsed: 'rule-based',
-    engineLabel: 'Rule-Based Fallback',
-    fallbackReason,
+    engineUsed: aiOutcome.engineUsed,
+    engineLabel: aiOutcome.engineLabel,
+    fallbackReason: aiOutcome.fallbackReason,
   };
 }

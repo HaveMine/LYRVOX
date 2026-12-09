@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import chalk from 'chalk';
 import { Command } from 'commander';
 import ora from 'ora';
+import { parseTimeToSec } from '../core/audio.js';
 import type { LyricSourceStrategy } from '../core/lyrics.js';
 import {
   PROJECT_ROOT,
@@ -15,6 +16,7 @@ import {
 } from '../core/pipeline.js';
 import { ASPECT_DIMENSIONS, LANGUAGE_META, THEME_PALETTES } from '../core/themes.js';
 import type {
+  AiProvider,
   AnimationMode,
   AspectRatio,
   CameraMode,
@@ -72,9 +74,17 @@ interface CommonCliOptions {
   fps: string;
   title?: string;
   artist?: string;
+  start?: string;
+  end?: string;
   duration?: string;
+  watermark?: string;
+  albumArt?: boolean;
+  aiProvider?: string;
   ollamaUrl?: string;
   ollamaModel?: string;
+  openaiUrl?: string;
+  openaiKey?: string;
+  openaiModel?: string;
   ai: boolean;
   transcribe?: boolean;
   whisperModel?: string;
@@ -90,16 +100,24 @@ function addCommonOptions(cmd: Command): Command {
     .option('-t, --theme <theme>', `VS Code / Shiki color theme (${VALID_THEMES.join(' | ')})`, 'tokyo-night')
     .option('--lang <lang>', `Code language (${VALID_LANGS.join(' | ')})`, 'ts')
     .option('-r, --ratio <ratio>', `Video aspect ratio (${VALID_RATIOS.join(' | ')})`, '9:16')
-    .option('--fps <number>', 'Video frame rate', '60')
+    .option('--fps <number>', 'Video frame rate (30 or 60)', '60')
     .option('--title <title>', 'Override song title for lyrics search & window header')
     .option('--artist <artist>', 'Override artist name for lyrics search & window header')
+    .option('--start <time>', 'Clip start time in seconds or mm:ss (e.g. 30 or 0:45)')
+    .option('--end <time>', 'Clip end time in seconds or mm:ss (e.g. 60 or 1:15)')
     .option('--duration <seconds>', 'Limit max render duration in seconds (great for quick tests)')
+    .option('--watermark <text>', 'Custom status bar watermark/handle (replaces "⎇ main")')
+    .option('--album-art', 'Enable blurred album art backdrop & mini thumbnail from audio cover art')
     .option('--transcribe', 'Transcribe lyrics directly from audio using Whisper Local')
     .option('--whisper-model <model>', 'Local Whisper model (base | small | medium)', 'small')
-    .option('--whisper-lang <lang>', 'Vocal language for Whisper (auto | id | en)', 'auto')
+    .option('--whisper-lang <lang>', 'Vocal language for Whisper (auto | id | en | ja | ko | es | fr | zh | ms)', 'auto')
+    .option('--ai-provider <provider>', 'AI metaphor provider (ollama | openai | none)', 'ollama')
     .option('--ollama-url <url>', 'Local Ollama server URL', 'http://127.0.0.1:11434')
     .option('--ollama-model <model>', 'Preferred Ollama model (e.g. qwen2.5:3b)')
-    .option('--no-ai', 'Skip Ollama and use the Smart Rule-Based Engine directly');
+    .option('--openai-url <url>', 'OpenAI-compatible API base URL (e.g. https://api.openai.com/v1)')
+    .option('--openai-key <key>', 'API key for OpenAI-compatible endpoint (or set OPENAI_API_KEY)')
+    .option('--openai-model <model>', 'Model name for OpenAI-compatible endpoint (e.g. gpt-4o-mini)')
+    .option('--no-ai', 'Skip AI and use the Smart Rule-Based Engine directly');
 }
 
 async function generateDemoAssets(demoDir: string): Promise<{ audioPath: string; lrcPath: string }> {
@@ -147,9 +165,17 @@ async function executeRender(
     fps: number;
     title?: string;
     artist?: string;
+    clipStartSec?: number;
+    clipEndSec?: number;
     maxDurationSec?: number;
+    watermark?: string;
+    showAlbumArt?: boolean;
+    aiProvider?: AiProvider;
     ollamaUrl?: string;
     ollamaModel?: string;
+    openaiBaseUrl?: string;
+    openaiApiKey?: string;
+    openaiModel?: string;
     disableAi?: boolean;
     lyricSource?: LyricSourceStrategy;
     whisperModel?: WhisperModelChoice;
@@ -186,9 +212,17 @@ async function executeRender(
       language: opts.language,
       ratio: opts.ratio,
       fps: opts.fps,
+      clipStartSec: opts.clipStartSec,
+      clipEndSec: opts.clipEndSec,
       maxDurationSec: opts.maxDurationSec,
+      watermark: opts.watermark,
+      showAlbumArt: opts.showAlbumArt,
+      aiProvider: opts.aiProvider,
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
+      openaiBaseUrl: opts.openaiBaseUrl,
+      openaiApiKey: opts.openaiApiKey,
+      openaiModel: opts.openaiModel,
       disableAi: opts.disableAi,
       lyricSource: opts.lyricSource,
       whisperModel: opts.whisperModel,
@@ -261,9 +295,17 @@ async function executePreview(
     fps: number;
     title?: string;
     artist?: string;
+    clipStartSec?: number;
+    clipEndSec?: number;
     maxDurationSec?: number;
+    watermark?: string;
+    showAlbumArt?: boolean;
+    aiProvider?: AiProvider;
     ollamaUrl?: string;
     ollamaModel?: string;
+    openaiBaseUrl?: string;
+    openaiApiKey?: string;
+    openaiModel?: string;
     disableAi?: boolean;
     lyricSource?: LyricSourceStrategy;
     whisperModel?: WhisperModelChoice;
@@ -292,9 +334,17 @@ async function executePreview(
       language: opts.language,
       ratio: opts.ratio,
       fps: opts.fps,
+      clipStartSec: opts.clipStartSec,
+      clipEndSec: opts.clipEndSec,
       maxDurationSec: opts.maxDurationSec,
+      watermark: opts.watermark,
+      showAlbumArt: opts.showAlbumArt,
+      aiProvider: opts.aiProvider,
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
+      openaiBaseUrl: opts.openaiBaseUrl,
+      openaiApiKey: opts.openaiApiKey,
+      openaiModel: opts.openaiModel,
       disableAi: opts.disableAi,
       lyricSource: opts.lyricSource,
       whisperModel: opts.whisperModel,
@@ -531,9 +581,17 @@ async function main(): Promise<void> {
       fps: Math.max(24, Math.min(60, Number.parseInt(opts.fps, 10) || 60)),
       title: opts.title,
       artist: opts.artist,
+      clipStartSec: parseTimeToSec(opts.start),
+      clipEndSec: parseTimeToSec(opts.end),
       maxDurationSec: opts.duration ? Number.parseFloat(opts.duration) : undefined,
+      watermark: opts.watermark,
+      showAlbumArt: Boolean(opts.albumArt),
+      aiProvider: (opts.aiProvider as AiProvider) ?? (opts.openaiUrl ? 'openai' : 'ollama'),
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
+      openaiBaseUrl: opts.openaiUrl,
+      openaiApiKey: opts.openaiKey ?? process.env.OPENAI_API_KEY,
+      openaiModel: opts.openaiModel,
       disableAi: !opts.ai,
       lyricSource: opts.transcribe ? 'whisper' : 'auto',
       whisperModel: (opts.whisperModel as WhisperModelChoice) ?? 'small',
@@ -557,9 +615,17 @@ async function main(): Promise<void> {
       fps: Math.max(24, Math.min(60, Number.parseInt(opts.fps, 10) || 60)),
       title: opts.title,
       artist: opts.artist,
+      clipStartSec: parseTimeToSec(opts.start),
+      clipEndSec: parseTimeToSec(opts.end),
       maxDurationSec: opts.duration ? Number.parseFloat(opts.duration) : undefined,
+      watermark: opts.watermark,
+      showAlbumArt: Boolean(opts.albumArt),
+      aiProvider: (opts.aiProvider as AiProvider) ?? (opts.openaiUrl ? 'openai' : 'ollama'),
       ollamaUrl: opts.ollamaUrl,
       ollamaModel: opts.ollamaModel,
+      openaiBaseUrl: opts.openaiUrl,
+      openaiApiKey: opts.openaiKey ?? process.env.OPENAI_API_KEY,
+      openaiModel: opts.openaiModel,
       disableAi: !opts.ai,
       lyricSource: opts.transcribe ? 'whisper' : 'auto',
       whisperModel: (opts.whisperModel as WhisperModelChoice) ?? 'small',

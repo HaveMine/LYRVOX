@@ -6,6 +6,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LYRVOX Studio — 60FPS Code-Syntax Lyric Video Editor</title>
   <style>
+    @font-face {
+      font-family: "JetBrainsMonoLocal";
+      src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+      font-weight: 400 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "JetBrainsMonoLocal";
+      src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+      font-weight: 600 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "JetBrainsMonoLocal";
+      src: url("/fonts/JetBrainsMono-Italic.woff2") format("woff2");
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+
     :root {
       --bg: #0b0d14;
       --surface: #121521;
@@ -18,7 +42,7 @@
       --success: #9ece6a;
       --warning: #e0af68;
       --error: #f7768e;
-      --mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --mono: "JetBrainsMonoLocal", "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
       --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
@@ -541,18 +565,154 @@
     }
 
     .transport {
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .transport-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .waveform-wrap {
+      position: relative;
+      width: 100%;
+      height: 58px;
+      background: #0b0e18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .waveform-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .waveform-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .clip-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .clip-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(122, 162, 247, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(122, 162, 247, 0.3);
+    }
+
+    .btn-active {
+      background: rgba(224, 175, 104, 0.2) !important;
+      border-color: var(--warning) !important;
+      color: var(--warning) !important;
+    }
+
+    .tap-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: rgba(224, 175, 104, 0.12);
+      border: 1px solid rgba(224, 175, 104, 0.45);
+      color: var(--warning);
+      font-size: 11.5px;
+    }
+
+    .tap-banner.visible {
+      display: flex;
+    }
+
+    .preview-album-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) saturate(1.35) brightness(0.5);
+      transform: scale(1.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .preview-album-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: cover;
+      margin-left: 5px;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .form-row > * {
+      flex: 1;
+    }
+
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 11.5px;
+      color: var(--fg);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .checkbox-pill input {
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
     .seek-slider {
@@ -657,7 +817,10 @@
       <div class="brand">♫ LYRVOX Studio</div>
 
       <input type="file" id="audioFileInput" accept="audio/*" hidden />
+      <input type="file" id="projectFileInput" accept=".json,.lyrvox.json,application/json" hidden />
       <button class="btn" id="uploadBtn">Upload Audio</button>
+      <button class="btn btn-sm" id="loadProjectBtn" title="Load .lyrvox.json project">Load</button>
+      <button class="btn btn-sm" id="saveProjectBtn" title="Save .lyrvox.json project">Save</button>
 
       <div class="divider"></div>
 
@@ -701,6 +864,13 @@
         <option value="1:1">1:1 (Square)</option>
       </select>
 
+      <select id="fpsSelect" title="Export Frame Rate">
+        <option value="60">60 FPS (Final)</option>
+        <option value="30">30 FPS (Draft)</option>
+      </select>
+
+      <button class="btn btn-sm" id="aiSettingsBtn" title="Configure AI Engine (Ollama / OpenAI API / Rule-Based)">AI: Ollama</button>
+
       <div class="spacer"></div>
 
       <button class="btn btn-primary" id="exportMp4Btn">Export MP4 (60fps)</button>
@@ -711,6 +881,11 @@
         <div class="meta-row">
           <input type="text" id="titleInput" placeholder="Song Title" value="Midnight Syntax" />
           <input type="text" id="artistInput" placeholder="Artist Name" value="LYRVOX Studio" />
+          <input type="text" id="watermarkInput" placeholder="Watermark (e.g. @handle)" style="max-width:165px;" title="Custom footer handle (replaces ⎇ main)" />
+          <label class="checkbox-pill" title="Show blurred album art backdrop & mini thumbnail (if embedded in audio)">
+            <input type="checkbox" id="albumArtToggle" />
+            <span>Album Art</span>
+          </label>
         </div>
 
         <div class="pane-toolbar">
@@ -720,14 +895,24 @@
             <option value="auto">Lang: Auto</option>
             <option value="id">Lang: ID</option>
             <option value="en">Lang: EN</option>
+            <option value="ja">Lang: JA</option>
+            <option value="ko">Lang: KO</option>
+            <option value="es">Lang: ES</option>
+            <option value="fr">Lang: FR</option>
+            <option value="zh">Lang: ZH</option>
+            <option value="ms">Lang: MS</option>
           </select>
           <select id="whisperModelSelect" class="btn-sm" title="Whisper model">
             <option value="small">Model: small</option>
+            <option value="medium">Model: medium</option>
             <option value="base">Model: base</option>
           </select>
           <button class="btn btn-sm" id="importLyricsBtn">Paste LRC/TXT</button>
-          <button class="btn btn-sm" id="regenCodeBtn">Regenerate Code</button>
+          <button class="btn btn-sm" id="regenCodeBtn">Regen All</button>
           <button class="btn btn-sm" id="saveLrcBtn">Save .lrc</button>
+          <div class="divider"></div>
+          <button class="btn btn-sm" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶</button>
+          <button class="btn btn-sm" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
           <div class="divider"></div>
           <span style="font-size:11px; color:var(--muted);">Sync:</span>
           <button class="btn btn-sm sync-shift-btn" data-shift="-0.25" title="Shift all cues 0.25s earlier">-0.25s</button>
@@ -747,6 +932,7 @@
       <section class="preview-pane">
         <div class="stage-wrap">
           <div class="preview-frame ratio-9-16" id="previewFrame">
+            <div class="preview-album-bg" id="previewAlbumBg"></div>
             <div class="preview-camera-rig" id="previewCameraRig">
               <div class="ide-window" id="ideWindow">
                 <div class="ide-titlebar" id="ideTitlebar">
@@ -754,6 +940,7 @@
                     <span class="ide-dot" style="background:#ff5f56"></span>
                     <span class="ide-dot" style="background:#ffbd2e"></span>
                     <span class="ide-dot" style="background:#27c93f"></span>
+                    <img class="preview-album-thumb" id="previewAlbumThumb" alt="" />
                     <span id="previewHeaderTitle" style="margin-left:6px; opacity:0.8;"></span>
                   </div>
                   <span id="previewBadge"
@@ -765,6 +952,7 @@
                     <span id="ideTabDot" style="width:6px; height:6px; border-radius:99px;"></span>
                     <span id="previewFileName">song.ts</span>
                   </div>
+                  <div style="font-size:9px; opacity:0.55; padding:0 8px; display:flex; align-items:center;" id="previewSecTab">beat_sync.log</div>
                 </div>
 
                 <div class="ide-viewport" id="ideViewport">
@@ -794,16 +982,42 @@
 
           <div class="transport">
             <audio id="audioEl" crossorigin="anonymous"></audio>
+            <div class="waveform-wrap" id="waveformWrap" title="Click or drag to seek · Markers show cue starts · Highlighted zone is Clip/Trim range">
+              <canvas id="waveformCanvas"></canvas>
+              <div class="waveform-hint" id="waveformHint">Upload audio to view waveform timeline</div>
+            </div>
+            <div class="tap-banner" id="tapBanner">
+              <span id="tapPromptText">Tap [T] to sync Cue #1</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm btn-active" id="tapNowBtn">Tap Now [T]</button>
+                <button class="btn btn-sm" id="tapResetBtn" title="Restart Tap-to-Sync from Cue #1">↺ #1</button>
+              </div>
+            </div>
             <div class="transport-row">
               <button class="btn btn-primary" id="playPauseBtn" style="min-width:74px;">▶ Play</button>
               <button class="btn btn-sm" id="back2Btn">-2s</button>
               <button class="btn btn-sm" id="fwd2Btn">+2s</button>
+              <button class="btn btn-sm" id="tapSyncToggleBtn" title="Toggle Tap-to-Sync mode (press T while playing to stamp cues #1, #2, #3...)">🎯 Tap-to-Sync</button>
               <input type="range" class="seek-slider" id="seekSlider" min="0" max="100" step="0.01" value="0" />
               <div class="clock" id="transportClock">00:00.0 / 00:00.0</div>
             </div>
-            <div class="transport-row" style="justify-content: space-between; font-size: 11px; color: var(--muted);">
-              <span>Shortcuts: <b>Space</b> Play/Pause · Click <b>⏱ Start</b> while playing to snap cue timing</span>
-              <button class="btn btn-sm" id="addCueNowBtn">+ Add Cue at Current Time</button>
+            <div class="transport-row clip-bar" style="justify-content: space-between;">
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span>Clip:</span>
+                <div class="time-group">
+                  <label>In</label>
+                  <input type="number" id="clipStartInput" step="0.1" min="0" value="0.00" />
+                </div>
+                <button class="btn btn-sm" id="setClipStartBtn" title="Set Clip Start to current playhead">Set In</button>
+                <div class="time-group">
+                  <label>Out</label>
+                  <input type="number" id="clipEndInput" step="0.1" min="0" value="0.00" />
+                </div>
+                <button class="btn btn-sm" id="setClipEndBtn" title="Set Clip End to current playhead">Set Out</button>
+                <button class="btn btn-sm" id="resetClipBtn" title="Reset to full track">Full</button>
+                <span class="clip-badge" id="clipBadge">Full track</span>
+              </div>
+              <button class="btn btn-sm" id="addCueNowBtn">+ Add Cue</button>
             </div>
           </div>
       </section>
@@ -822,6 +1036,57 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal">
+      <h3>AI Metaphor Engine Settings</h3>
+      <div class="form-field">
+        <label for="aiProviderSelect">Provider</label>
+        <select id="aiProviderSelect">
+          <option value="ollama">Ollama (Local Free AI)</option>
+          <option value="openai">OpenAI-Compatible API (OpenAI / Groq / OpenRouter / LM Studio)</option>
+          <option value="none">Rule-Based Only (Instant, No AI)</option>
+        </select>
+      </div>
+
+      <div id="ollamaFields" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="form-field">
+          <label for="ollamaUrlInput">Ollama URL</label>
+          <input type="text" id="ollamaUrlInput" placeholder="http://127.0.0.1:11434" value="http://127.0.0.1:11434" />
+        </div>
+        <div class="form-field">
+          <label for="ollamaModelSelect">Ollama Model</label>
+          <div class="form-row">
+            <select id="ollamaModelSelect">
+              <option value="">Auto-detect best local model</option>
+            </select>
+            <button class="btn btn-sm" id="refreshOllamaBtn" style="flex:0 0 auto;">↻ Refresh</button>
+          </div>
+          <div id="ollamaStatusNote" style="font-size:11px; color:var(--muted);"></div>
+        </div>
+      </div>
+
+      <div id="openaiFields" style="display:none; flex-direction:column; gap:10px;">
+        <div class="form-field">
+          <label for="openaiUrlInput">API Base URL</label>
+          <input type="text" id="openaiUrlInput" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1" />
+        </div>
+        <div class="form-field">
+          <label for="openaiKeyInput">API Key</label>
+          <input type="password" id="openaiKeyInput" placeholder="sk-... (optional for local LM Studio / vLLM)" />
+        </div>
+        <div class="form-field">
+          <label for="openaiModelInput">Model Name</label>
+          <input type="text" id="openaiModelInput" placeholder="gpt-4o-mini" value="gpt-4o-mini" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" id="closeAiModalBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveAiSettingsBtn">Save AI Settings</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="renderModal">
     <div class="modal">
       <h3 id="renderModalTitle">Rendering 60fps MP4...</h3>
@@ -832,6 +1097,7 @@
       <div id="renderOutputPath"
         style="font-family: var(--mono); font-size: 11px; color: var(--success); word-break: break-all;"></div>
       <div class="modal-actions">
+        <button class="btn btn-danger" id="cancelRenderBtn" style="display:none;">Cancel Render</button>
         <a class="btn btn-success" id="downloadMp4Link" style="display:none; text-decoration:none;" download>Download
           MP4</a>
         <button class="btn" id="closeRenderModalBtn" disabled>Close</button>
@@ -853,17 +1119,34 @@
     const LANG_COMMENT = { ts: '//', py: '#', cpp: '//', rust: '//', go: '//', bash: '#' };
     const KEYWORDS = new Set(['const', 'let', 'var', 'function', 'return', 'if', 'else', 'while', 'for', 'await', 'async', 'try', 'catch', 'throw', 'new', 'yield', 'export', 'import', 'from', 'class', 'true', 'false', 'null', 'undefined', 'break', 'continue', 'def', 'pass', 'except', 'raise', 'in', 'not', 'and', 'or', 'None', 'True', 'False', 'fn', 'pub', 'match', 'loop', 'mut', 'struct', 'Some', 'Ok', 'Err', 'go', 'func', 'range', 'echo', 'do', 'done']);
 
+    const AUTOSAVE_KEY = 'lyrvox_studio_autosave_v1';
+
     const state = {
       hasAudio: false,
+      hasAlbumArt: false,
+      coverUrl: null,
       durationSec: 12,
       title: 'Midnight Syntax',
       artist: 'LYRVOX Studio',
+      watermark: '',
+      showAlbumArt: false,
       mode: 'hybrid',
       visualStyle: 'vscode',
       cameraMode: 'cinematic-3d',
       themeName: 'tokyo-night',
       language: 'ts',
       ratio: '9:16',
+      fps: 60,
+      clipStartSec: 0,
+      clipEndSec: 0,
+      ai: {
+        provider: 'ollama',
+        ollamaUrl: 'http://127.0.0.1:11434',
+        ollamaModel: '',
+        openaiBaseUrl: 'https://api.openai.com/v1',
+        openaiApiKey: '',
+        openaiModel: 'gpt-4o-mini',
+      },
       cues: [],
       activeCueIndex: -1,
     };
@@ -875,6 +1158,326 @@
     let analyser = null;
     let freqData = null;
     let lastRenderedLinesHtml = '';
+    let waveformPeaks = null;
+    let waveformDragging = false;
+    let tapSyncActive = false;
+    let tapSyncIndex = 0;
+    let activeRenderAbort = null;
+    let isRenderingNow = false;
+    const cueRegenCounters = new Map();
+
+    // Undo / Redo history
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_HISTORY = 60;
+    let autosaveTimer = null;
+
+    function cloneSnapshot() {
+      return JSON.stringify({
+        title: state.title,
+        artist: state.artist,
+        watermark: state.watermark,
+        showAlbumArt: state.showAlbumArt,
+        mode: state.mode,
+        visualStyle: state.visualStyle,
+        cameraMode: state.cameraMode,
+        themeName: state.themeName,
+        language: state.language,
+        ratio: state.ratio,
+        fps: state.fps,
+        clipStartSec: state.clipStartSec,
+        clipEndSec: state.clipEndSec,
+        cues: state.cues.map((c) => ({
+          id: c.id,
+          startSec: Number(c.startSec) || 0,
+          endSec: Number(c.endSec) || 0,
+          originalLyric: c.originalLyric || '',
+          codeText: c.codeText || '',
+          emphasis: c.emphasis || 'normal',
+        })),
+      });
+    }
+
+    function updateHistoryButtons() {
+      $('undoBtn').disabled = undoStack.length === 0;
+      $('redoBtn').disabled = redoStack.length === 0;
+    }
+
+    function pushUndoSnapshot() {
+      const snap = cloneSnapshot();
+      if (undoStack.length > 0 && undoStack[undoStack.length - 1] === snap) return;
+      undoStack.push(snap);
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      updateHistoryButtons();
+      scheduleAutosave();
+    }
+
+    function applySnapshotJson(jsonStr) {
+      try {
+        const snap = JSON.parse(jsonStr);
+        if (typeof snap.title === 'string') state.title = snap.title;
+        if (typeof snap.artist === 'string') state.artist = snap.artist;
+        if (typeof snap.watermark === 'string') state.watermark = snap.watermark;
+        if (typeof snap.showAlbumArt === 'boolean') state.showAlbumArt = snap.showAlbumArt;
+        if (snap.mode) state.mode = snap.mode;
+        if (snap.visualStyle) state.visualStyle = snap.visualStyle;
+        if (snap.cameraMode) state.cameraMode = snap.cameraMode;
+        if (snap.themeName && THEMES[snap.themeName]) state.themeName = snap.themeName;
+        if (snap.language && LANG_EXT[snap.language]) state.language = snap.language;
+        if (snap.ratio) state.ratio = snap.ratio;
+        if (snap.fps) state.fps = Number(snap.fps) === 30 ? 30 : 60;
+        if (typeof snap.clipStartSec === 'number') state.clipStartSec = Math.max(0, snap.clipStartSec);
+        if (typeof snap.clipEndSec === 'number') state.clipEndSec = Math.max(0, snap.clipEndSec);
+        if (Array.isArray(snap.cues)) state.cues = snap.cues;
+        syncControlsFromState();
+        applyThemeAndRatio();
+        renderCuesList();
+        scheduleAutosave();
+      } catch {
+      }
+    }
+
+    function performUndo() {
+      if (undoStack.length === 0) return;
+      redoStack.push(cloneSnapshot());
+      const prev = undoStack.pop();
+      applySnapshotJson(prev);
+      updateHistoryButtons();
+      setStatus('Undid last change', 'info');
+    }
+
+    function performRedo() {
+      if (redoStack.length === 0) return;
+      undoStack.push(cloneSnapshot());
+      const next = redoStack.pop();
+      applySnapshotJson(next);
+      updateHistoryButtons();
+      setStatus('Redid change', 'info');
+    }
+
+    function buildProjectPayload() {
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        title: state.title,
+        artist: state.artist,
+        watermark: state.watermark,
+        showAlbumArt: state.showAlbumArt,
+        mode: state.mode,
+        visualStyle: state.visualStyle,
+        cameraMode: state.cameraMode,
+        themeName: state.themeName,
+        language: state.language,
+        ratio: state.ratio,
+        fps: state.fps,
+        clipStartSec: state.clipStartSec,
+        clipEndSec: state.clipEndSec,
+        ai: {
+          provider: state.ai.provider,
+          ollamaUrl: state.ai.ollamaUrl,
+          ollamaModel: state.ai.ollamaModel,
+          openaiBaseUrl: state.ai.openaiBaseUrl,
+          openaiModel: state.ai.openaiModel,
+        },
+        cues: state.cues,
+      };
+    }
+
+    function scheduleAutosave() {
+      if (autosaveTimer) clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(buildProjectPayload()));
+        } catch {
+        }
+      }, 350);
+    }
+
+    function getAiPayload() {
+      return {
+        aiProvider: state.ai.provider,
+        disableAi: state.ai.provider === 'none',
+        ollamaUrl: state.ai.ollamaUrl,
+        ollamaModel: state.ai.ollamaModel || undefined,
+        openaiBaseUrl: state.ai.openaiBaseUrl,
+        openaiApiKey: state.ai.openaiApiKey || undefined,
+        openaiModel: state.ai.openaiModel || undefined,
+      };
+    }
+
+    function updateAiButtonLabel() {
+      const btn = $('aiSettingsBtn');
+      if (state.ai.provider === 'none') {
+        btn.textContent = 'AI: Rule-Based';
+      } else if (state.ai.provider === 'openai') {
+        btn.textContent = `AI: ${state.ai.openaiModel || 'OpenAI API'}`;
+      } else {
+        btn.textContent = state.ai.ollamaModel ? `AI: ${state.ai.ollamaModel}` : 'AI: Ollama';
+      }
+    }
+
+    function updateClipUi() {
+      const dur = state.durationSec || 0;
+      const start = Math.max(0, Number(state.clipStartSec) || 0);
+      const end = Number(state.clipEndSec) > start ? Math.min(dur || state.clipEndSec, Number(state.clipEndSec)) : dur;
+      $('clipStartInput').value = start.toFixed(2);
+      $('clipEndInput').value = end.toFixed(2);
+      const isTrimmed = dur > 0 && (start > 0.05 || (end > 0 && end < dur - 0.15));
+      if (isTrimmed) {
+        const len = Math.max(0.5, end - start);
+        $('clipBadge').textContent = `${len.toFixed(1)}s clip`;
+        $('exportMp4Btn').textContent = `Export Clip (${state.fps}fps)`;
+      } else {
+        $('clipBadge').textContent = 'Full track';
+        $('exportMp4Btn').textContent = `Export MP4 (${state.fps}fps)`;
+      }
+    }
+
+    function updateTapSyncUi() {
+      const btn = $('tapSyncToggleBtn');
+      const banner = $('tapBanner');
+      btn.classList.toggle('btn-active', tapSyncActive);
+      banner.classList.toggle('visible', tapSyncActive);
+      if (tapSyncActive) {
+        if (state.cues.length === 0) {
+          $('tapPromptText').textContent = 'Load or paste lyrics first before tapping to sync.';
+        } else if (tapSyncIndex >= state.cues.length) {
+          $('tapPromptText').textContent = `All ${state.cues.length} cues synced! Click ↺ #1 to redo.`;
+        } else {
+          const targetCue = state.cues[tapSyncIndex];
+          const preview = (targetCue.originalLyric || targetCue.codeText || '').slice(0, 48);
+          $('tapPromptText').textContent = `Tap [T] for #${tapSyncIndex + 1}/${state.cues.length}: "${preview}"`;
+        }
+      }
+    }
+
+    function syncControlsFromState() {
+      $('titleInput').value = state.title;
+      $('artistInput').value = state.artist;
+      $('watermarkInput').value = state.watermark || '';
+      $('albumArtToggle').checked = Boolean(state.showAlbumArt);
+      $('modeSelect').value = state.mode;
+      $('styleSelect').value = state.visualStyle;
+      $('cameraSelect').value = state.cameraMode;
+      $('themeSelect').value = state.themeName;
+      $('langSelect').value = state.language;
+      $('ratioSelect').value = state.ratio;
+      $('fpsSelect').value = String(state.fps);
+      updateAiButtonLabel();
+      updateClipUi();
+      updateTapSyncUi();
+    }
+
+    async function decodeAudioWaveform(audioUrl) {
+      waveformPeaks = null;
+      $('waveformHint').textContent = 'Analyzing waveform...';
+      $('waveformHint').style.display = 'flex';
+      try {
+        const resp = await fetch(audioUrl);
+        if (!resp.ok) throw new Error('Audio fetch failed');
+        const arrBuf = await resp.arrayBuffer();
+        const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const decoded = await decodeCtx.decodeAudioData(arrBuf);
+        const channel = decoded.getChannelData(0);
+        const bucketCount = 360;
+        const blockSize = Math.max(1, Math.floor(channel.length / bucketCount));
+        const peaks = new Float32Array(bucketCount);
+        let maxPeak = 0.01;
+        for (let i = 0; i < bucketCount; i++) {
+          let peak = 0;
+          const start = i * blockSize;
+          const end = Math.min(channel.length, start + blockSize);
+          const step = Math.max(1, Math.floor((end - start) / 48));
+          for (let j = start; j < end; j += step) {
+            const v = Math.abs(channel[j]);
+            if (v > peak) peak = v;
+          }
+          peaks[i] = peak;
+          if (peak > maxPeak) maxPeak = peak;
+        }
+        for (let i = 0; i < bucketCount; i++) peaks[i] /= maxPeak;
+        waveformPeaks = peaks;
+        $('waveformHint').style.display = 'none';
+        decodeCtx.close().catch(() => {});
+      } catch {
+        waveformPeaks = null;
+        $('waveformHint').textContent = 'Waveform unavailable (click bar to seek)';
+      }
+    }
+
+    function drawWaveform(currentSec, totalSec, theme) {
+      const canvas = $('waveformCanvas');
+      const wrap = $('waveformWrap');
+      if (!canvas || !wrap) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = wrap.clientWidth || 360;
+      const cssH = wrap.clientHeight || 58;
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const dur = Math.max(0.1, totalSec || 1);
+      const clipStart = Math.max(0, Number(state.clipStartSec) || 0);
+      const clipEnd = Number(state.clipEndSec) > clipStart ? Math.min(dur, Number(state.clipEndSec)) : dur;
+      const isTrimmed = clipStart > 0.05 || clipEnd < dur - 0.15;
+
+      // Clip trim highlight region
+      if (isTrimmed) {
+        const x0 = (clipStart / dur) * cssW;
+        const x1 = (clipEnd / dur) * cssW;
+        ctx.fillStyle = 'rgba(122, 162, 247, 0.12)';
+        ctx.fillRect(x0, 0, Math.max(2, x1 - x0), cssH);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.fillRect(0, 0, x0, cssH);
+        ctx.fillRect(x1, 0, cssW - x1, cssH);
+        ctx.fillStyle = theme.accent;
+        ctx.fillRect(x0, 0, 2, cssH);
+        ctx.fillRect(Math.max(0, x1 - 2), 0, 2, cssH);
+      }
+
+      // Waveform bars
+      if (waveformPeaks && waveformPeaks.length > 0) {
+        const n = waveformPeaks.length;
+        const barW = cssW / n;
+        const playX = (currentSec / dur) * cssW;
+        for (let i = 0; i < n; i++) {
+          const x = i * barW;
+          const h = Math.max(3, waveformPeaks[i] * (cssH - 12));
+          const y = (cssH - h) / 2;
+          const tBar = (i / n) * dur;
+          const inClip = !isTrimmed || (tBar >= clipStart && tBar <= clipEnd);
+          ctx.fillStyle = x <= playX
+            ? (inClip ? theme.accent : 'rgba(122,162,247,0.35)')
+            : (inClip ? 'rgba(127, 137, 171, 0.42)' : 'rgba(127, 137, 171, 0.16)');
+          ctx.fillRect(x, y, Math.max(1, barW - 0.6), h);
+        }
+      }
+
+      // Cue markers
+      state.cues.forEach((cue, idx) => {
+        const cx = (Math.max(0, Number(cue.startSec) || 0) / dur) * cssW;
+        const isActive = idx === state.activeCueIndex;
+        const isTapTarget = tapSyncActive && idx === tapSyncIndex;
+        ctx.fillStyle = isTapTarget
+          ? '#e0af68'
+          : isActive
+            ? '#9ece6a'
+            : cue.emphasis === 'error'
+              ? 'rgba(247, 118, 142, 0.65)'
+              : 'rgba(228, 232, 247, 0.28)';
+        ctx.fillRect(cx, isActive || isTapTarget ? 0 : cssH - 14, isActive || isTapTarget ? 2 : 1, isActive || isTapTarget ? cssH : 14);
+      });
+
+      // Playhead needle
+      const px = Math.max(0, Math.min(cssW - 1, (currentSec / dur) * cssW));
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px, 0, 2, cssH);
+    }
 
     const eqContainer = $('eqBars');
     const eqBarEls = [];
@@ -984,6 +1587,7 @@
               <option value="error" ${cue.emphasis === 'error' ? 'selected' : ''}>Error</option>
             </select>
             <div class="spacer"></div>
+            <button class="btn btn-sm regen-single-btn" title="Regenerate code for ONLY this cue (preserves other cues)">↻</button>
             <button class="btn btn-sm insert-btn" title="Insert cue below">+</button>
             <button class="btn btn-sm btn-danger delete-btn" title="Delete cue">×</button>
           </div>
@@ -999,39 +1603,102 @@
         });
 
         card.querySelector('.snap-start-btn').addEventListener('click', () => {
+          pushUndoSnapshot();
           const t = Number(audioEl.currentTime.toFixed(2));
           cue.startSec = t;
           if (cue.endSec <= t + 0.4) cue.endSec = Number((t + 2.5).toFixed(2));
           card.querySelector('.start-input').value = cue.startSec.toFixed(2);
           card.querySelector('.end-input').value = cue.endSec.toFixed(2);
+          scheduleAutosave();
           setStatus(`Cue #${idx + 1} start snapped to ${formatTime(t, true)}`, 'success');
         });
 
         card.querySelector('.snap-end-btn').addEventListener('click', () => {
+          pushUndoSnapshot();
           const t = Number(audioEl.currentTime.toFixed(2));
           cue.endSec = Math.max(cue.startSec + 0.3, t);
           card.querySelector('.end-input').value = cue.endSec.toFixed(2);
+          scheduleAutosave();
           setStatus(`Cue #${idx + 1} end snapped to ${formatTime(cue.endSec, true)}`, 'success');
         });
 
+        card.querySelector('.start-input').addEventListener('focus', () => pushUndoSnapshot());
         card.querySelector('.start-input').addEventListener('input', (e) => {
           cue.startSec = Math.max(0, Number.parseFloat(e.target.value) || 0);
+          scheduleAutosave();
         });
+        card.querySelector('.end-input').addEventListener('focus', () => pushUndoSnapshot());
         card.querySelector('.end-input').addEventListener('input', (e) => {
           cue.endSec = Math.max(0, Number.parseFloat(e.target.value) || 0);
+          scheduleAutosave();
         });
         card.querySelector('.emphasis-select').addEventListener('change', (e) => {
+          pushUndoSnapshot();
           cue.emphasis = e.target.value;
           card.className = `cue-card emphasis-${cue.emphasis}${idx === state.activeCueIndex ? ' active' : ''}`;
+          scheduleAutosave();
         });
+        card.querySelector('.cue-lyric-input').addEventListener('focus', () => pushUndoSnapshot());
         card.querySelector('.cue-lyric-input').addEventListener('input', (e) => {
           cue.originalLyric = e.target.value;
+          scheduleAutosave();
         });
+        card.querySelector('.cue-code-input').addEventListener('focus', () => pushUndoSnapshot());
         card.querySelector('.cue-code-input').addEventListener('input', (e) => {
           cue.codeText = e.target.value;
+          scheduleAutosave();
+        });
+
+        card.querySelector('.regen-single-btn').addEventListener('click', async (ev) => {
+          const btn = ev.currentTarget;
+          btn.disabled = true;
+          const prevCount = cueRegenCounters.get(cue.id) || 0;
+          const nextVariant = prevCount + 1;
+          cueRegenCounters.set(cue.id, nextVariant);
+          const prefix = LANG_COMMENT[state.language] || '//';
+          const currentlyCommented = (cue.codeText || '').trim().startsWith(prefix);
+          // In hybrid mode, alternate between comment+metaphor and pure syntax when regenerating 1 cue, or keep AI metaphor fresh
+          const includeComment = state.mode === 'hybrid'
+            ? (state.ai.provider !== 'none' ? true : !currentlyCommented)
+            : undefined;
+          setStatus(`Regenerating cue #${idx + 1}...`);
+          try {
+            const res = await fetch('/api/codeify/single', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                cue,
+                index: idx,
+                includeComment,
+                variantOffset: nextVariant,
+                mode: state.mode,
+                language: state.language,
+                visualStyle: state.visualStyle,
+                ...getAiPayload(),
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to regenerate cue');
+            pushUndoSnapshot();
+            cue.codeText = data.cue.codeText;
+            cue.emphasis = data.cue.emphasis;
+            card.querySelector('.cue-code-input').value = cue.codeText;
+            card.querySelector('.emphasis-select').value = cue.emphasis;
+            card.className = `cue-card emphasis-${cue.emphasis}${idx === state.activeCueIndex ? ' active' : ''}`;
+            scheduleAutosave();
+            setStatus(
+              `Regenerated cue #${idx + 1} (${data.engineLabel}${data.fallbackReason ? ` · ${data.fallbackReason}` : ''})`,
+              'success',
+            );
+          } catch (err) {
+            setStatus(err.message, 'error');
+          } finally {
+            btn.disabled = false;
+          }
         });
 
         card.querySelector('.insert-btn').addEventListener('click', () => {
+          pushUndoSnapshot();
           const start = Number((cue.endSec + 0.1).toFixed(2));
           state.cues.splice(idx + 1, 0, {
             id: Date.now(),
@@ -1042,15 +1709,19 @@
             emphasis: 'normal',
           });
           renderCuesList();
+          scheduleAutosave();
         });
 
         card.querySelector('.delete-btn').addEventListener('click', () => {
+          pushUndoSnapshot();
           state.cues.splice(idx, 1);
           renderCuesList();
+          scheduleAutosave();
         });
 
         list.appendChild(card);
       });
+      updateTapSyncUi();
     }
 
     function ensureAudioAnalyser() {
@@ -1099,13 +1770,33 @@
       $('ideFooter').style.borderTop = `1px solid ${theme.border}`;
       $('ideProgressTrack').style.background = theme.border;
       $('ideBranch').style.color = theme.accent;
+      const wm = (state.watermark || '').trim();
+      $('ideBranch').textContent = wm || '⎇ main';
+      $('previewSecTab').textContent = wm
+        ? `${wm.replace(/^[@#⎇\s]+/, '').slice(0, 18) || 'studio'}.log`
+        : 'beat_sync.log';
       $('ideFps').style.color = theme.success;
+      $('ideFps').textContent = `${state.fps} FPS`;
+
+      const showArt = Boolean(state.showAlbumArt && state.coverUrl);
+      const artBg = $('previewAlbumBg');
+      const artThumb = $('previewAlbumThumb');
+      if (showArt) {
+        artBg.style.backgroundImage = `url("${state.coverUrl}")`;
+        artBg.style.opacity = '0.45';
+        artThumb.src = state.coverUrl;
+        artThumb.style.display = 'inline-block';
+      } else {
+        artBg.style.opacity = '0';
+        artThumb.style.display = 'none';
+      }
 
       $('previewFileName').textContent = slugifyFile(state.title, state.language);
       $('previewHeaderTitle').textContent =
         state.visualStyle === 'terminal'
           ? `lyrvox@studio:~/tracks — ${slugifyFile(state.title, state.language)}`
           : `${state.artist} — ${state.title}`;
+      updateClipUi();
     }
 
     function findLyricOffsetInLine(raw, originalLyric) {
@@ -1471,6 +2162,7 @@
         vignette.style.opacity = '0';
       }
 
+      drawWaveform(t, dur, theme);
       requestAnimationFrame(tickPreview);
     }
 
@@ -1487,15 +2179,24 @@
         if (!res.ok) throw new Error(data.error || 'Upload failed');
 
         state.hasAudio = true;
+        state.hasAlbumArt = Boolean(data.hasAlbumArt);
+        state.coverUrl = data.coverUrl || null;
         state.title = data.title;
         state.artist = data.artist;
         state.durationSec = data.durationSec;
+        state.clipStartSec = 0;
+        state.clipEndSec = Number(data.durationSec.toFixed(2));
         $('titleInput').value = data.title;
         $('artistInput').value = data.artist;
         audioEl.src = data.audioUrl;
         audioEl.load();
+        decodeAudioWaveform(data.audioUrl);
         applyThemeAndRatio();
-        setStatus(`Loaded "${data.artist} — ${data.title}" (${formatTime(data.durationSec)}). Click Auto (LRCLIB) or Whisper Local to generate lyrics.`, 'success');
+        scheduleAutosave();
+        setStatus(
+          `Loaded "${data.artist} — ${data.title}" (${formatTime(data.durationSec)})${data.hasAlbumArt ? ' · album art detected' : ''}. Click Auto (LRCLIB) or Whisper Local to generate lyrics.`,
+          'success',
+        );
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1503,6 +2204,61 @@
 
     $('uploadBtn').addEventListener('click', () => $('audioFileInput').click());
     $('audioFileInput').addEventListener('change', (e) => uploadAudioFile(e.target.files[0]));
+
+    // Save / Load .lyrvox.json project
+    $('saveProjectBtn').addEventListener('click', () => {
+      const payload = buildProjectPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const base = slugifyFile(state.title || 'project', 'ts').replace(/\.ts$/, '');
+      a.download = `${base}.lyrvox.json`;
+      a.click();
+      setStatus(`Saved project "${base}.lyrvox.json"`, 'success');
+    });
+
+    $('loadProjectBtn').addEventListener('click', () => $('projectFileInput').click());
+    $('projectFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const proj = JSON.parse(text);
+        if (!proj || !Array.isArray(proj.cues)) {
+          throw new Error('Invalid .lyrvox.json project file');
+        }
+        pushUndoSnapshot();
+        if (typeof proj.title === 'string') state.title = proj.title;
+        if (typeof proj.artist === 'string') state.artist = proj.artist;
+        if (typeof proj.watermark === 'string') state.watermark = proj.watermark;
+        if (typeof proj.showAlbumArt === 'boolean') state.showAlbumArt = proj.showAlbumArt;
+        if (proj.mode) state.mode = proj.mode;
+        if (proj.visualStyle) state.visualStyle = proj.visualStyle;
+        if (proj.cameraMode) state.cameraMode = proj.cameraMode;
+        if (proj.themeName && THEMES[proj.themeName]) state.themeName = proj.themeName;
+        if (proj.language && LANG_EXT[proj.language]) state.language = proj.language;
+        if (proj.ratio) state.ratio = proj.ratio;
+        if (proj.fps) state.fps = Number(proj.fps) === 30 ? 30 : 60;
+        if (typeof proj.clipStartSec === 'number') state.clipStartSec = Math.max(0, proj.clipStartSec);
+        if (typeof proj.clipEndSec === 'number') state.clipEndSec = Math.max(0, proj.clipEndSec);
+        if (proj.ai && typeof proj.ai === 'object') {
+          state.ai = { ...state.ai, ...proj.ai };
+        }
+        state.cues = proj.cues;
+        syncControlsFromState();
+        applyThemeAndRatio();
+        renderCuesList();
+        scheduleAutosave();
+        setStatus(`Loaded project "${file.name}" (${state.cues.length} cues)`, 'success');
+      } catch (err) {
+        setStatus(err.message || 'Failed to load project file', 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    $('undoBtn').addEventListener('click', performUndo);
+    $('redoBtn').addEventListener('click', performRedo);
 
     window.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -1515,17 +2271,101 @@
       e.preventDefault();
       $('dropOverlay').classList.remove('visible');
       const file = e.dataTransfer?.files?.[0];
-      if (file) uploadAudioFile(file);
+      if (!file) return;
+      if (file.name.endsWith('.json')) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        $('projectFileInput').files = dt.files;
+        $('projectFileInput').dispatchEvent(new Event('change'));
+      } else {
+        uploadAudioFile(file);
+      }
     });
 
-    $('titleInput').addEventListener('input', (e) => { state.title = e.target.value; applyThemeAndRatio(); });
-    $('artistInput').addEventListener('input', (e) => { state.artist = e.target.value; applyThemeAndRatio(); });
-    $('modeSelect').addEventListener('change', (e) => { state.mode = e.target.value; applyThemeAndRatio(); });
-    $('styleSelect').addEventListener('change', (e) => { state.visualStyle = e.target.value; applyThemeAndRatio(); });
-    $('cameraSelect').addEventListener('change', (e) => { state.cameraMode = e.target.value; });
-    $('themeSelect').addEventListener('change', (e) => { state.themeName = e.target.value; applyThemeAndRatio(); });
-    $('langSelect').addEventListener('change', (e) => { state.language = e.target.value; applyThemeAndRatio(); });
-    $('ratioSelect').addEventListener('change', (e) => { state.ratio = e.target.value; applyThemeAndRatio(); });
+    $('titleInput').addEventListener('input', (e) => { state.title = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('artistInput').addEventListener('input', (e) => { state.artist = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('watermarkInput').addEventListener('input', (e) => { state.watermark = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('albumArtToggle').addEventListener('change', (e) => {
+      state.showAlbumArt = e.target.checked;
+      applyThemeAndRatio();
+      scheduleAutosave();
+      if (state.showAlbumArt && !state.coverUrl) {
+        setStatus('Album Art enabled — upload an audio file with embedded cover art to display it.', 'info');
+      }
+    });
+    $('modeSelect').addEventListener('change', (e) => { state.mode = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('styleSelect').addEventListener('change', (e) => { state.visualStyle = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('cameraSelect').addEventListener('change', (e) => { state.cameraMode = e.target.value; scheduleAutosave(); });
+    $('themeSelect').addEventListener('change', (e) => { state.themeName = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('langSelect').addEventListener('change', (e) => { state.language = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('ratioSelect').addEventListener('change', (e) => { state.ratio = e.target.value; applyThemeAndRatio(); scheduleAutosave(); });
+    $('fpsSelect').addEventListener('change', (e) => {
+      state.fps = Number(e.target.value) === 30 ? 30 : 60;
+      applyThemeAndRatio();
+      scheduleAutosave();
+    });
+
+    // AI Settings modal
+    function updateAiModalFieldVisibility() {
+      const prov = $('aiProviderSelect').value;
+      $('ollamaFields').style.display = prov === 'ollama' ? 'flex' : 'none';
+      $('openaiFields').style.display = prov === 'openai' ? 'flex' : 'none';
+    }
+
+    async function refreshOllamaModelsList() {
+      const ollamaUrl = $('ollamaUrlInput').value.trim() || 'http://127.0.0.1:11434';
+      $('ollamaStatusNote').textContent = 'Checking Ollama models...';
+      try {
+        const res = await fetch(`/api/ai/models?ollamaUrl=${encodeURIComponent(ollamaUrl)}`);
+        const data = await res.json();
+        const sel = $('ollamaModelSelect');
+        const currentVal = state.ai.ollamaModel || '';
+        sel.innerHTML = '<option value="">Auto-detect best local model</option>';
+        if (data.ok && Array.isArray(data.models)) {
+          data.models.forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            if (m === currentVal) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          $('ollamaStatusNote').textContent = `Found ${data.models.length} local model(s) on ${ollamaUrl}`;
+        } else {
+          $('ollamaStatusNote').textContent = data.reason || 'Ollama not detected (will use Rule-Based fallback)';
+        }
+      } catch {
+        $('ollamaStatusNote').textContent = 'Could not reach Ollama endpoint';
+      }
+    }
+
+    $('aiSettingsBtn').addEventListener('click', () => {
+      $('aiProviderSelect').value = state.ai.provider;
+      $('ollamaUrlInput').value = state.ai.ollamaUrl;
+      $('openaiUrlInput').value = state.ai.openaiBaseUrl;
+      $('openaiKeyInput').value = state.ai.openaiApiKey;
+      $('openaiModelInput').value = state.ai.openaiModel;
+      updateAiModalFieldVisibility();
+      $('aiModal').classList.add('open');
+      if (state.ai.provider === 'ollama') refreshOllamaModelsList();
+    });
+    $('aiProviderSelect').addEventListener('change', () => {
+      updateAiModalFieldVisibility();
+      if ($('aiProviderSelect').value === 'ollama') refreshOllamaModelsList();
+    });
+    $('refreshOllamaBtn').addEventListener('click', refreshOllamaModelsList);
+    $('closeAiModalBtn').addEventListener('click', () => $('aiModal').classList.remove('open'));
+    $('saveAiSettingsBtn').addEventListener('click', () => {
+      state.ai.provider = $('aiProviderSelect').value;
+      state.ai.ollamaUrl = $('ollamaUrlInput').value.trim() || 'http://127.0.0.1:11434';
+      state.ai.ollamaModel = $('ollamaModelSelect').value;
+      state.ai.openaiBaseUrl = $('openaiUrlInput').value.trim() || 'https://api.openai.com/v1';
+      state.ai.openaiApiKey = $('openaiKeyInput').value.trim();
+      state.ai.openaiModel = $('openaiModelInput').value.trim() || 'gpt-4o-mini';
+      updateAiButtonLabel();
+      scheduleAutosave();
+      $('aiModal').classList.remove('open');
+      setStatus(`AI settings updated (${$('aiSettingsBtn').textContent})`, 'success');
+    });
 
     $('fetchLrclibBtn').addEventListener('click', async () => {
       setStatus(`Searching LRCLIB for "${state.artist} - ${state.title}"...`);
@@ -1539,17 +2379,21 @@
             mode: state.mode,
             language: state.language,
             visualStyle: state.visualStyle,
+            ...getAiPayload(),
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
+        pushUndoSnapshot();
         state.title = data.title || state.title;
         state.artist = data.artist || state.artist;
         $('titleInput').value = state.title;
         $('artistInput').value = state.artist;
         state.cues = data.cues;
+        tapSyncIndex = 0;
         applyThemeAndRatio();
         renderCuesList();
+        scheduleAutosave();
         setStatus(`Loaded ${data.cues.length} cues from ${data.source} (${data.engineLabel})`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
@@ -1575,12 +2419,16 @@
             mode: state.mode,
             language: state.language,
             visualStyle: state.visualStyle,
+            ...getAiPayload(),
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
+        pushUndoSnapshot();
         state.cues = data.cues;
+        tapSyncIndex = 0;
         renderCuesList();
+        scheduleAutosave();
         setStatus(
           `Whisper finished! ${data.cues.length} cues generated (${data.engineLabel})${data.savedLrcPath ? ' · saved .lrc' : ''}`,
           'success',
@@ -1611,12 +2459,16 @@
             mode: state.mode,
             language: state.language,
             visualStyle: state.visualStyle,
+            ...getAiPayload(),
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
+        pushUndoSnapshot();
         state.cues = data.cues;
+        tapSyncIndex = 0;
         renderCuesList();
+        scheduleAutosave();
         setStatus(`Imported ${data.cues.length} cues (${data.engineLabel})`, 'success');
       } catch (err) {
         setStatus(err.message, 'error');
@@ -1635,13 +2487,19 @@
             mode: state.mode,
             language: state.language,
             visualStyle: state.visualStyle,
+            ...getAiPayload(),
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
+        pushUndoSnapshot();
         state.cues = data.cues;
         renderCuesList();
-        setStatus(`Code regenerated using ${data.engineLabel}`, 'success');
+        scheduleAutosave();
+        setStatus(
+          `Code regenerated using ${data.engineLabel}${data.fallbackReason ? ` (${data.fallbackReason})` : ''}`,
+          'success',
+        );
       } catch (err) {
         setStatus(err.message, 'error');
       }
@@ -1664,6 +2522,7 @@
     document.querySelectorAll('.sync-shift-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (state.cues.length === 0) return;
+        pushUndoSnapshot();
         const delta = Number.parseFloat(btn.dataset.shift) || 0;
         state.cues.forEach((cue) => {
           const nextStart = Math.max(0, Number(((Number(cue.startSec) || 0) + delta).toFixed(2)));
@@ -1672,9 +2531,128 @@
           cue.endSec = Number((nextStart + prevDur).toFixed(2));
         });
         renderCuesList();
+        scheduleAutosave();
         const sign = delta > 0 ? '+' : '';
         setStatus(`Shifted all ${state.cues.length} cues by ${sign}${delta}s`, 'success');
       });
+    });
+
+    // Waveform click/drag seek
+    function seekFromWaveformEvent(e) {
+      if (!state.hasAudio) return;
+      const rect = $('waveformWrap').getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : state.durationSec;
+      audioEl.currentTime = ratio * dur;
+    }
+    $('waveformWrap').addEventListener('mousedown', (e) => {
+      waveformDragging = true;
+      seekFromWaveformEvent(e);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (waveformDragging) seekFromWaveformEvent(e);
+    });
+    window.addEventListener('mouseup', () => {
+      waveformDragging = false;
+    });
+
+    // Clip / Trim Range controls
+    $('clipStartInput').addEventListener('change', (e) => {
+      pushUndoSnapshot();
+      const v = Math.max(0, Number.parseFloat(e.target.value) || 0);
+      state.clipStartSec = Math.min(v, Math.max(0, (state.durationSec || 9999) - 0.5));
+      if (state.clipEndSec > 0 && state.clipEndSec <= state.clipStartSec + 0.5) {
+        state.clipEndSec = Math.min(state.durationSec || state.clipStartSec + 15, state.clipStartSec + 15);
+      }
+      updateClipUi();
+      scheduleAutosave();
+    });
+    $('clipEndInput').addEventListener('change', (e) => {
+      pushUndoSnapshot();
+      const v = Math.max(0, Number.parseFloat(e.target.value) || 0);
+      state.clipEndSec = Math.min(state.durationSec || v, Math.max(state.clipStartSec + 0.5, v));
+      updateClipUi();
+      scheduleAutosave();
+    });
+    $('setClipStartBtn').addEventListener('click', () => {
+      if (!state.hasAudio) return;
+      pushUndoSnapshot();
+      const t = Number(audioEl.currentTime.toFixed(2));
+      state.clipStartSec = t;
+      if (state.clipEndSec <= t + 0.5) {
+        state.clipEndSec = Number(Math.min(state.durationSec || t + 20, t + 20).toFixed(2));
+      }
+      updateClipUi();
+      scheduleAutosave();
+      setStatus(`Clip In set to ${formatTime(t, true)}`, 'success');
+    });
+    $('setClipEndBtn').addEventListener('click', () => {
+      if (!state.hasAudio) return;
+      pushUndoSnapshot();
+      const t = Number(audioEl.currentTime.toFixed(2));
+      state.clipEndSec = Math.max(state.clipStartSec + 0.5, t);
+      updateClipUi();
+      scheduleAutosave();
+      setStatus(`Clip Out set to ${formatTime(state.clipEndSec, true)}`, 'success');
+    });
+    $('resetClipBtn').addEventListener('click', () => {
+      pushUndoSnapshot();
+      state.clipStartSec = 0;
+      state.clipEndSec = Number((state.durationSec || 0).toFixed(2));
+      updateClipUi();
+      scheduleAutosave();
+      setStatus('Clip range reset to full track', 'info');
+    });
+
+    // Tap-to-Sync Mode
+    function triggerTapSyncStamp() {
+      if (state.cues.length === 0) return;
+      if (tapSyncIndex >= state.cues.length) {
+        setStatus('All cues already tapped! Click ↺ #1 to restart Tap-to-Sync.', 'info');
+        return;
+      }
+      pushUndoSnapshot();
+      const t = Number((state.hasAudio ? audioEl.currentTime : 0).toFixed(2));
+      const cue = state.cues[tapSyncIndex];
+      cue.startSec = t;
+      if (tapSyncIndex > 0) {
+        const prev = state.cues[tapSyncIndex - 1];
+        if (t > prev.startSec + 0.25) {
+          prev.endSec = Number(Math.max(prev.startSec + 0.35, t - 0.04).toFixed(2));
+        }
+      }
+      const nextCue = state.cues[tapSyncIndex + 1];
+      if (!nextCue || nextCue.startSec <= t + 0.4) {
+        cue.endSec = Number(Math.min(state.durationSec || t + 3, t + 3.0).toFixed(2));
+      } else {
+        cue.endSec = Number(Math.max(t + 0.4, nextCue.startSec - 0.04).toFixed(2));
+      }
+      const stampedNum = tapSyncIndex + 1;
+      tapSyncIndex++;
+      renderCuesList();
+      scheduleAutosave();
+      const nextCard = document.querySelector(`.cue-card[data-index="${Math.min(tapSyncIndex, state.cues.length - 1)}"]`);
+      if (nextCard) nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setStatus(`Tapped Cue #${stampedNum} @ ${formatTime(t, true)}`, 'success');
+    }
+
+    $('tapSyncToggleBtn').addEventListener('click', () => {
+      tapSyncActive = !tapSyncActive;
+      if (tapSyncActive && tapSyncIndex >= state.cues.length) {
+        tapSyncIndex = 0;
+      }
+      updateTapSyncUi();
+      if (tapSyncActive) {
+        setStatus('Tap-to-Sync ON — Play audio and press [T] on each vocal line!', 'success');
+      } else {
+        setStatus('Tap-to-Sync OFF', 'info');
+      }
+    });
+    $('tapNowBtn').addEventListener('click', triggerTapSyncStamp);
+    $('tapResetBtn').addEventListener('click', () => {
+      tapSyncIndex = 0;
+      updateTapSyncUi();
+      setStatus('Tap-to-Sync pointer reset to Cue #1', 'info');
     });
 
     $('playPauseBtn').addEventListener('click', () => {
@@ -1694,6 +2672,7 @@
     });
 
     $('addCueNowBtn').addEventListener('click', () => {
+      pushUndoSnapshot();
       const t = Number((state.hasAudio ? audioEl.currentTime : 0).toFixed(2));
       state.cues.push({
         id: Date.now(),
@@ -1705,14 +2684,47 @@
       });
       state.cues.sort((a, b) => a.startSec - b.startSec);
       renderCuesList();
+      scheduleAutosave();
     });
 
     window.addEventListener('keydown', (e) => {
+      const mod = e.ctrlKey || e.metaKey;
       const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const isTypingField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if (mod && !isTypingField && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) performRedo();
+        else performUndo();
+        return;
+      }
+      if (mod && !isTypingField && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        performRedo();
+        return;
+      }
+
+      if (isTypingField) return;
+
       if (e.code === 'Space') {
         e.preventDefault();
         $('playPauseBtn').click();
+      } else if (e.key.toLowerCase() === 't' && tapSyncActive) {
+        e.preventDefault();
+        triggerTapSyncStamp();
+      }
+    });
+
+    $('cancelRenderBtn').addEventListener('click', async () => {
+      if (!isRenderingNow) return;
+      $('cancelRenderBtn').disabled = true;
+      $('renderStatusText').textContent = 'Cancelling render...';
+      try {
+        await fetch('/api/render/cancel', { method: 'POST' });
+      } catch {
+      }
+      if (activeRenderAbort) {
+        activeRenderAbort.abort();
       }
     });
 
@@ -1726,19 +2738,26 @@
         return;
       }
 
+      const fps = state.fps === 30 ? 30 : 60;
       const modal = $('renderModal');
       modal.classList.add('open');
-      $('renderModalTitle').textContent = 'Rendering 60fps MP4...';
+      $('renderModalTitle').textContent = `Rendering ${fps}fps MP4...`;
       $('renderStatusText').textContent = 'Preparing composition...';
       $('renderProgressBar').style.width = '2%';
       $('renderOutputPath').textContent = '';
       $('downloadMp4Link').style.display = 'none';
       $('closeRenderModalBtn').disabled = true;
+      $('cancelRenderBtn').style.display = 'inline-flex';
+      $('cancelRenderBtn').disabled = false;
+
+      isRenderingNow = true;
+      activeRenderAbort = new AbortController();
 
       try {
         const res = await fetch('/api/render', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: activeRenderAbort.signal,
           body: JSON.stringify({
             title: state.title,
             artist: state.artist,
@@ -1749,7 +2768,11 @@
             mode: state.mode,
             language: state.language,
             ratio: state.ratio,
-            fps: 60,
+            fps,
+            clipStartSec: state.clipStartSec,
+            clipEndSec: state.clipEndSec > state.clipStartSec ? state.clipEndSec : undefined,
+            watermark: state.watermark,
+            showAlbumArt: state.showAlbumArt,
             cues: state.cues,
           }),
         });
@@ -1771,24 +2794,35 @@
               $('renderStatusText').textContent = evt.message;
             } else if (evt.type === 'progress') {
               $('renderProgressBar').style.width = `${evt.percent}%`;
-              $('renderStatusText').textContent = `Rendering 60fps video... ${evt.percent}%`;
+              $('renderStatusText').textContent = `Rendering ${fps}fps video... ${evt.percent}%`;
             } else if (evt.type === 'done') {
               $('renderProgressBar').style.width = '100%';
               $('renderModalTitle').textContent = 'Render Complete!';
-              $('renderStatusText').textContent = 'Your 60fps MP4 video is ready.';
+              $('renderStatusText').textContent = `Your ${fps}fps MP4 video is ready.`;
               $('renderOutputPath').textContent = `Saved to: ${evt.outputPath}`;
               const dl = $('downloadMp4Link');
               dl.href = evt.downloadUrl;
               dl.style.display = 'inline-flex';
+            } else if (evt.type === 'cancelled') {
+              $('renderModalTitle').textContent = 'Render Cancelled';
+              $('renderStatusText').textContent = evt.message || 'Render was cancelled.';
             } else if (evt.type === 'error') {
               throw new Error(evt.message);
             }
           }
         }
       } catch (err) {
-        $('renderModalTitle').textContent = 'Render Failed';
-        $('renderStatusText').textContent = err.message;
+        if (err.name === 'AbortError') {
+          $('renderModalTitle').textContent = 'Render Cancelled';
+          $('renderStatusText').textContent = 'Render was cancelled by user.';
+        } else {
+          $('renderModalTitle').textContent = 'Render Failed';
+          $('renderStatusText').textContent = err.message;
+        }
       } finally {
+        isRenderingNow = false;
+        activeRenderAbort = null;
+        $('cancelRenderBtn').style.display = 'none';
         $('closeRenderModalBtn').disabled = false;
       }
     });
@@ -1796,17 +2830,46 @@
     $('closeRenderModalBtn').addEventListener('click', () => $('renderModal').classList.remove('open'));
 
     (async () => {
+      let restoredAutosave = false;
+      try {
+        const rawSaved = localStorage.getItem(AUTOSAVE_KEY);
+        if (rawSaved) {
+          const saved = JSON.parse(rawSaved);
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.title === 'string') state.title = saved.title;
+            if (typeof saved.artist === 'string') state.artist = saved.artist;
+            if (typeof saved.watermark === 'string') state.watermark = saved.watermark;
+            if (typeof saved.showAlbumArt === 'boolean') state.showAlbumArt = saved.showAlbumArt;
+            if (saved.mode) state.mode = saved.mode;
+            if (saved.visualStyle) state.visualStyle = saved.visualStyle;
+            if (saved.cameraMode) state.cameraMode = saved.cameraMode;
+            if (saved.themeName && THEMES[saved.themeName]) state.themeName = saved.themeName;
+            if (saved.language && LANG_EXT[saved.language]) state.language = saved.language;
+            if (saved.ratio) state.ratio = saved.ratio;
+            if (saved.fps) state.fps = Number(saved.fps) === 30 ? 30 : 60;
+            if (typeof saved.clipStartSec === 'number') state.clipStartSec = Math.max(0, saved.clipStartSec);
+            if (typeof saved.clipEndSec === 'number') state.clipEndSec = Math.max(0, saved.clipEndSec);
+            if (saved.ai && typeof saved.ai === 'object') state.ai = { ...state.ai, ...saved.ai };
+            if (Array.isArray(saved.cues) && saved.cues.length > 0) {
+              state.cues = saved.cues;
+              restoredAutosave = true;
+            }
+          }
+        }
+      } catch {
+      }
+
       try {
         const res = await fetch('/api/config');
         const cfg = await res.json();
         if (cfg.initialSettings) {
           const s = cfg.initialSettings;
-          if (s.mode) { state.mode = s.mode; $('modeSelect').value = s.mode; }
-          if (s.visualStyle) { state.visualStyle = s.visualStyle; $('styleSelect').value = s.visualStyle; }
-          if (s.cameraMode) { state.cameraMode = s.cameraMode; $('cameraSelect').value = s.cameraMode; }
-          if (s.themeName && THEMES[s.themeName]) { state.themeName = s.themeName; $('themeSelect').value = s.themeName; }
-          if (s.language && LANG_EXT[s.language]) { state.language = s.language; $('langSelect').value = s.language; }
-          if (s.ratio) { state.ratio = s.ratio; $('ratioSelect').value = s.ratio; }
+          if (s.mode) state.mode = s.mode;
+          if (s.visualStyle) state.visualStyle = s.visualStyle;
+          if (s.cameraMode) state.cameraMode = s.cameraMode;
+          if (s.themeName && THEMES[s.themeName]) state.themeName = s.themeName;
+          if (s.language && LANG_EXT[s.language]) state.language = s.language;
+          if (s.ratio) state.ratio = s.ratio;
           if (s.whisperLanguage) { $('whisperLangSelect').value = s.whisperLanguage; }
           if (s.whisperModel && $('whisperModelSelect').querySelector(`option[value="${s.whisperModel}"]`)) {
             $('whisperModelSelect').value = s.whisperModel;
@@ -1814,25 +2877,34 @@
         }
         if (Array.isArray(cfg.initialCues) && cfg.initialCues.length > 0) {
           state.cues = cfg.initialCues;
+          restoredAutosave = false;
         }
         if (cfg.hasAudio && cfg.initialMeta) {
           state.hasAudio = true;
+          state.hasAlbumArt = Boolean(cfg.hasAlbumArt);
+          state.coverUrl = cfg.coverUrl || null;
           state.title = cfg.initialMeta.title;
           state.artist = cfg.initialMeta.artist;
           state.durationSec = cfg.initialMeta.durationSec;
-          $('titleInput').value = state.title;
-          $('artistInput').value = state.artist;
-          audioEl.src = `/api/audio?t=${Date.now()}`;
+          if (!state.clipEndSec || state.clipEndSec > state.durationSec) {
+            state.clipEndSec = Number(state.durationSec.toFixed(2));
+          }
+          const audioUrl = `/api/audio?t=${Date.now()}`;
+          audioEl.src = audioUrl;
           audioEl.load();
+          decodeAudioWaveform(audioUrl);
           setStatus(
             state.cues.length > 0
-              ? `Preloaded "${state.artist} — ${state.title}" with ${state.cues.length} lyric cues.`
+              ? `Preloaded "${state.artist} — ${state.title}" with ${state.cues.length} cues${restoredAutosave ? ' (restored auto-save)' : ''}.`
               : `Preloaded "${state.artist} — ${state.title}". Click Auto (LRCLIB) or Whisper Local to generate cues.`,
             'success',
           );
+        } else if (restoredAutosave) {
+          setStatus(`Restored auto-saved draft (${state.cues.length} cues). Upload audio to preview & export.`, 'info');
         }
       } catch {
       }
+      syncControlsFromState();
       applyThemeAndRatio();
       renderCuesList();
       requestAnimationFrame(tickPreview);

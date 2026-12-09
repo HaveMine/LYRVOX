@@ -32,4 +32,7 @@ export const LyricVideoSchema = z.object({
   height: z.number(),
   durationInFrames: z.number().min(30),
   engineLabel: z.string(),
+  albumArtFileName: z.string().optional(),
+  showAlbumArt: z.boolean().optional(),
+  watermark: z.string().optional(),
 });

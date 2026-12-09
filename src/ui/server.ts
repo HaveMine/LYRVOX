@@ -3,16 +3,26 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { basename, extname, join, resolve } from 'node:path';
+import { makeCancelSignal } from '@remotion/renderer';
 import chalk from 'chalk';
-import { extractAudioMetadata } from '../core/audio.js';
-import { codeifyLyrics, type RawCodeCue } from '../core/codeify.js';
+import { extractAudioMetadata, trimAudioFile } from '../core/audio.js';
+import {
+  codeifyLyrics,
+  codeifySingleCue,
+  listOllamaModels,
+  type RawCodeCue,
+} from '../core/codeify.js';
 import { highlightCues } from '../core/highlight.js';
 import {
   fetchLyricsFromLrclib,
   parseLrc,
   parsePlainTextLyrics,
 } from '../core/lyrics.js';
-import { PROJECT_ROOT, renderLyricVideo } from '../core/pipeline.js';
+import {
+  copyBundledFontsToPublic,
+  PROJECT_ROOT,
+  renderLyricVideo,
+} from '../core/pipeline.js';
 import {
   ASPECT_DIMENSIONS,
   getThemePalette,
@@ -21,12 +31,14 @@ import {
   THEME_PALETTES,
 } from '../core/themes.js';
 import type {
+  AiProvider,
   AnimationMode,
   AspectRatio,
   CameraMode,
   CodeLanguage,
   LyricLine,
   LyricVideoProps,
+  SongMetadata,
   ThemeName,
   VisualStyle,
 } from '../core/types.js';
@@ -35,6 +47,16 @@ import {
   transcribeWithLocalWhisper,
   type WhisperModelChoice,
 } from '../core/whisper.js';
+
+interface AiRequestOptions {
+  aiProvider?: AiProvider;
+  ollamaUrl?: string;
+  ollamaModel?: string;
+  openaiBaseUrl?: string;
+  openaiApiKey?: string;
+  openaiModel?: string;
+  disableAi?: boolean;
+}
 
 export interface WebStudioInitialSettings {
   mode?: AnimationMode;
@@ -62,10 +84,35 @@ interface UiSessionState {
   audioExt: string;
   originalAudioName: string;
   durationSec: number;
+  coverPath: string | null;
+  coverMime: string;
+  coverExt: string;
   initialMeta: { title: string; artist: string; durationSec: number } | null;
   initialSettings: WebStudioInitialSettings | null;
   initialCues: InitialStudioCue[] | null;
   lastRenderedPath: string | null;
+  activeRenderCancel: (() => void) | null;
+}
+
+async function persistAlbumArt(
+  meta: SongMetadata,
+  sessionDir: string,
+  state: UiSessionState,
+): Promise<void> {
+  if (state.coverPath && existsSync(state.coverPath)) {
+    await rm(state.coverPath, { force: true }).catch(() => {});
+  }
+  state.coverPath = null;
+  state.coverMime = 'image/jpeg';
+  state.coverExt = '.jpg';
+
+  if (meta.albumArt && meta.albumArt.data.length > 0) {
+    const coverPath = join(sessionDir, `cover${meta.albumArt.ext}`);
+    await writeFile(coverPath, meta.albumArt.data);
+    state.coverPath = coverPath;
+    state.coverMime = meta.albumArt.format || 'image/jpeg';
+    state.coverExt = meta.albumArt.ext;
+  }
 }
 
 function sendJson(res: ServerResponse, status: number, payload: unknown): void {
@@ -138,10 +185,14 @@ export async function startWebStudioServer(options?: {
     audioExt: '.mp3',
     originalAudioName: '',
     durationSec: 0,
+    coverPath: null,
+    coverMime: 'image/jpeg',
+    coverExt: '.jpg',
     initialMeta: null,
     initialSettings: options?.initialSettings ?? null,
     initialCues: null,
     lastRenderedPath: null,
+    activeRenderCancel: null,
   };
 
   if (options?.initialAudioPath && existsSync(resolve(options.initialAudioPath))) {
@@ -159,6 +210,7 @@ export async function startWebStudioServer(options?: {
       artist: meta.artist,
       durationSec: meta.durationSec,
     };
+    await persistAlbumArt(meta, sessionDir, state);
   }
 
   if (options?.initialSettings?.lyricsPath && existsSync(resolve(options.initialSettings.lyricsPath))) {
@@ -205,6 +257,49 @@ export async function startWebStudioServer(options?: {
         return;
       }
 
+      if (req.method === 'GET' && pathname.startsWith('/fonts/')) {
+        const fontFile = basename(pathname);
+        if (!fontFile.endsWith('.woff2') && !fontFile.endsWith('.ttf')) {
+          sendJson(res, 404, { error: 'Font not found' });
+          return;
+        }
+        const fullFontPath = join(PROJECT_ROOT, 'assets', 'fonts', fontFile);
+        if (!existsSync(fullFontPath)) {
+          sendJson(res, 404, { error: 'Font file missing' });
+          return;
+        }
+        const stat = statSync(fullFontPath);
+        res.writeHead(200, {
+          'Content-Type': fontFile.endsWith('.woff2') ? 'font/woff2' : 'font/ttf',
+          'Content-Length': String(stat.size),
+          'Cache-Control': 'public, max-age=86400',
+        });
+        createReadStream(fullFontPath).pipe(res);
+        return;
+      }
+
+      if (req.method === 'GET' && pathname === '/api/cover') {
+        if (!state.coverPath || !existsSync(state.coverPath)) {
+          sendJson(res, 404, { error: 'No album art embedded in this audio' });
+          return;
+        }
+        const stat = statSync(state.coverPath);
+        res.writeHead(200, {
+          'Content-Type': state.coverMime,
+          'Content-Length': String(stat.size),
+          'Cache-Control': 'no-store',
+        });
+        createReadStream(state.coverPath).pipe(res);
+        return;
+      }
+
+      if (req.method === 'GET' && pathname === '/api/ai/models') {
+        const ollamaUrl = url.searchParams.get('ollamaUrl') || 'http://127.0.0.1:11434';
+        const listed = await listOllamaModels(ollamaUrl);
+        sendJson(res, 200, listed);
+        return;
+      }
+
       if (req.method === 'GET' && pathname === '/api/config') {
         let initialMeta = state.initialMeta;
         if (!initialMeta && state.audioPath && existsSync(state.audioPath)) {
@@ -215,11 +310,14 @@ export async function startWebStudioServer(options?: {
             durationSec: parsed.durationSec,
           };
         }
+        const hasAlbumArt = Boolean(state.coverPath && existsSync(state.coverPath));
         sendJson(res, 200, {
           themes: THEME_PALETTES,
           languages: LANGUAGE_META,
           ratios: ASPECT_DIMENSIONS,
           hasAudio: Boolean(state.audioPath && existsSync(state.audioPath)),
+          hasAlbumArt,
+          coverUrl: hasAlbumArt ? `/api/cover?t=${Date.now()}` : null,
           audioFileName: state.originalAudioName,
           initialMeta,
           initialSettings: state.initialSettings,
@@ -291,6 +389,8 @@ export async function startWebStudioServer(options?: {
           durationSec: meta.durationSec,
         };
         state.initialCues = null;
+        await persistAlbumArt(meta, sessionDir, state);
+        const hasAlbumArt = Boolean(state.coverPath && existsSync(state.coverPath));
 
         sendJson(res, 200, {
           ok: true,
@@ -298,19 +398,22 @@ export async function startWebStudioServer(options?: {
           artist: meta.artist,
           durationSec: meta.durationSec,
           audioUrl: `/api/audio?t=${Date.now()}`,
+          hasAlbumArt,
+          coverUrl: hasAlbumArt ? `/api/cover?t=${Date.now()}` : null,
         });
         return;
       }
 
       if (req.method === 'POST' && pathname === '/api/lyrics/lrclib') {
-        const body = await readJsonBody<{
-          title: string;
-          artist: string;
-          mode: AnimationMode;
-          language: CodeLanguage;
-          visualStyle: VisualStyle;
-          disableAi?: boolean;
-        }>(req);
+        const body = await readJsonBody<
+          {
+            title: string;
+            artist: string;
+            mode: AnimationMode;
+            language: CodeLanguage;
+            visualStyle: VisualStyle;
+          } & AiRequestOptions
+        >(req);
 
         const found = await fetchLyricsFromLrclib({
           title: body.title,
@@ -329,6 +432,12 @@ export async function startWebStudioServer(options?: {
           mode: body.mode,
           language: body.language,
           visualStyle: body.visualStyle,
+          aiProvider: body.aiProvider,
+          ollamaUrl: body.ollamaUrl,
+          ollamaModel: body.ollamaModel,
+          openaiBaseUrl: body.openaiBaseUrl,
+          openaiApiKey: body.openaiApiKey,
+          openaiModel: body.openaiModel,
           disableAi: body.disableAi,
         });
 
@@ -338,6 +447,7 @@ export async function startWebStudioServer(options?: {
           title: found.matchedTitle ?? body.title,
           artist: found.matchedArtist ?? body.artist,
           engineLabel: codeified.engineLabel,
+          fallbackReason: codeified.fallbackReason,
           cues: codeified.cues.map((c) => ({
             id: c.id,
             startSec: Number(c.startSec.toFixed(2)),
@@ -355,14 +465,15 @@ export async function startWebStudioServer(options?: {
           sendJson(res, 400, { error: 'Please upload an audio file first.' });
           return;
         }
-        const body = await readJsonBody<{
-          model?: WhisperModelChoice;
-          whisperLanguage?: string;
-          mode: AnimationMode;
-          language: CodeLanguage;
-          visualStyle: VisualStyle;
-          disableAi?: boolean;
-        }>(req);
+        const body = await readJsonBody<
+          {
+            model?: WhisperModelChoice;
+            whisperLanguage?: string;
+            mode: AnimationMode;
+            language: CodeLanguage;
+            visualStyle: VisualStyle;
+          } & AiRequestOptions
+        >(req);
 
         const whisperRes = await transcribeWithLocalWhisper({
           audioPath: state.audioPath,
@@ -377,6 +488,12 @@ export async function startWebStudioServer(options?: {
           mode: body.mode,
           language: body.language,
           visualStyle: body.visualStyle,
+          aiProvider: body.aiProvider,
+          ollamaUrl: body.ollamaUrl,
+          ollamaModel: body.ollamaModel,
+          openaiBaseUrl: body.openaiBaseUrl,
+          openaiApiKey: body.openaiApiKey,
+          openaiModel: body.openaiModel,
           disableAi: body.disableAi,
         });
 
@@ -384,6 +501,7 @@ export async function startWebStudioServer(options?: {
           source: 'whisper-local',
           savedLrcPath: whisperRes.savedLrcPath,
           engineLabel: codeified.engineLabel,
+          fallbackReason: codeified.fallbackReason,
           cues: codeified.cues.map((c) => ({
             id: c.id,
             startSec: Number(c.startSec.toFixed(2)),
@@ -397,13 +515,14 @@ export async function startWebStudioServer(options?: {
       }
 
       if (req.method === 'POST' && pathname === '/api/lyrics/import') {
-        const body = await readJsonBody<{
-          text: string;
-          mode: AnimationMode;
-          language: CodeLanguage;
-          visualStyle: VisualStyle;
-          disableAi?: boolean;
-        }>(req);
+        const body = await readJsonBody<
+          {
+            text: string;
+            mode: AnimationMode;
+            language: CodeLanguage;
+            visualStyle: VisualStyle;
+          } & AiRequestOptions
+        >(req);
 
         const dur = state.durationSec || 120;
         const hasTimestamps = /\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/.test(body.text);
@@ -420,12 +539,19 @@ export async function startWebStudioServer(options?: {
           mode: body.mode,
           language: body.language,
           visualStyle: body.visualStyle,
+          aiProvider: body.aiProvider,
+          ollamaUrl: body.ollamaUrl,
+          ollamaModel: body.ollamaModel,
+          openaiBaseUrl: body.openaiBaseUrl,
+          openaiApiKey: body.openaiApiKey,
+          openaiModel: body.openaiModel,
           disableAi: body.disableAi,
         });
 
         sendJson(res, 200, {
           source: hasTimestamps ? 'import-lrc' : 'import-txt',
           engineLabel: codeified.engineLabel,
+          fallbackReason: codeified.fallbackReason,
           cues: codeified.cues.map((c) => ({
             id: c.id,
             startSec: Number(c.startSec.toFixed(2)),
@@ -439,13 +565,14 @@ export async function startWebStudioServer(options?: {
       }
 
       if (req.method === 'POST' && pathname === '/api/codeify') {
-        const body = await readJsonBody<{
-          cues: Array<{ startSec: number; endSec: number; originalLyric: string }>;
-          mode: AnimationMode;
-          language: CodeLanguage;
-          visualStyle: VisualStyle;
-          disableAi?: boolean;
-        }>(req);
+        const body = await readJsonBody<
+          {
+            cues: Array<{ startSec: number; endSec: number; originalLyric: string }>;
+            mode: AnimationMode;
+            language: CodeLanguage;
+            visualStyle: VisualStyle;
+          } & AiRequestOptions
+        >(req);
 
         const lyricLines: LyricLine[] = body.cues.map((c) => ({
           startSec: Number(c.startSec) || 0,
@@ -457,6 +584,12 @@ export async function startWebStudioServer(options?: {
           mode: body.mode,
           language: body.language,
           visualStyle: body.visualStyle,
+          aiProvider: body.aiProvider,
+          ollamaUrl: body.ollamaUrl,
+          ollamaModel: body.ollamaModel,
+          openaiBaseUrl: body.openaiBaseUrl,
+          openaiApiKey: body.openaiApiKey,
+          openaiModel: body.openaiModel,
           disableAi: body.disableAi,
         });
 
@@ -471,6 +604,55 @@ export async function startWebStudioServer(options?: {
             codeText: c.codeLines.join('\n'),
             emphasis: c.emphasis,
           })),
+        });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/codeify/single') {
+        const body = await readJsonBody<
+          {
+            cue: { startSec: number; endSec: number; originalLyric: string };
+            index?: number;
+            includeComment?: boolean;
+            variantOffset?: number;
+            mode: AnimationMode;
+            language: CodeLanguage;
+            visualStyle: VisualStyle;
+          } & AiRequestOptions
+        >(req);
+
+        const lyric: LyricLine = {
+          startSec: Number(body.cue.startSec) || 0,
+          endSec: Number(body.cue.endSec) || 1,
+          text: body.cue.originalLyric || '',
+        };
+
+        const result = await codeifySingleCue(lyric, body.index ?? 0, {
+          mode: body.mode,
+          language: body.language,
+          visualStyle: body.visualStyle,
+          includeComment: body.includeComment,
+          variantOffset: body.variantOffset,
+          aiProvider: body.aiProvider,
+          ollamaUrl: body.ollamaUrl,
+          ollamaModel: body.ollamaModel,
+          openaiBaseUrl: body.openaiBaseUrl,
+          openaiApiKey: body.openaiApiKey,
+          openaiModel: body.openaiModel,
+          disableAi: body.disableAi,
+        });
+
+        sendJson(res, 200, {
+          engineLabel: result.engineLabel,
+          fallbackReason: result.fallbackReason,
+          cue: {
+            id: result.cue.id,
+            startSec: Number(result.cue.startSec.toFixed(2)),
+            endSec: Number(result.cue.endSec.toFixed(2)),
+            originalLyric: result.cue.originalLyric,
+            codeText: result.cue.codeLines.join('\n'),
+            emphasis: result.cue.emphasis,
+          },
         });
         return;
       }
@@ -496,6 +678,17 @@ export async function startWebStudioServer(options?: {
         return;
       }
 
+      if (req.method === 'POST' && pathname === '/api/render/cancel') {
+        if (state.activeRenderCancel) {
+          state.activeRenderCancel();
+          state.activeRenderCancel = null;
+          sendJson(res, 200, { ok: true, cancelled: true });
+        } else {
+          sendJson(res, 200, { ok: true, cancelled: false });
+        }
+        return;
+      }
+
       if (req.method === 'POST' && pathname === '/api/render') {
         if (!state.audioPath || !existsSync(state.audioPath)) {
           sendJson(res, 400, { error: 'Please upload an audio file before rendering.' });
@@ -513,6 +706,10 @@ export async function startWebStudioServer(options?: {
           language: CodeLanguage;
           ratio: AspectRatio;
           fps?: number;
+          clipStartSec?: number;
+          clipEndSec?: number;
+          watermark?: string;
+          showAlbumArt?: boolean;
           cues: Array<{
             id: number;
             startSec: number;
@@ -529,31 +726,86 @@ export async function startWebStudioServer(options?: {
           Connection: 'keep-alive',
         });
 
+        let streamClosed = false;
         const sendEvent = (obj: Record<string, unknown>) => {
-          res.write(`${JSON.stringify(obj)}\n`);
+          if (!streamClosed && !res.writableEnded) {
+            res.write(`${JSON.stringify(obj)}\n`);
+          }
         };
+
+        const { cancelSignal, cancel } = makeCancelSignal();
+        let wasCancelled = false;
+        const triggerCancel = () => {
+          if (!wasCancelled) {
+            wasCancelled = true;
+            cancel();
+          }
+        };
+        state.activeRenderCancel = triggerCancel;
+        res.on('close', () => {
+          streamClosed = true;
+          if (!res.writableEnded) {
+            triggerCancel();
+          }
+        });
 
         const runId = `ui-render-${Date.now()}`;
         const tmpRoot = join(PROJECT_ROOT, '.lyricmaker-tmp', runId);
         const tmpPublicDir = join(tmpRoot, 'public');
+        let outPath = '';
 
         try {
           await mkdir(tmpPublicDir, { recursive: true });
+          await copyBundledFontsToPublic(tmpPublicDir);
+
+          const fullDuration = Math.max(
+            3,
+            state.durationSec || Math.max(...body.cues.map((c) => c.endSec), 10),
+          );
+          const clipStart = Math.max(0, Math.min(fullDuration - 0.5, Number(body.clipStartSec) || 0));
+          const rawEnd =
+            body.clipEndSec !== undefined && Number(body.clipEndSec) > clipStart
+              ? Math.min(fullDuration, Number(body.clipEndSec))
+              : fullDuration;
+          const clipEnd = Math.max(clipStart + 0.5, rawEnd);
+          const isTrimmed = clipStart > 0.05 || clipEnd < fullDuration - 0.15;
+          const durationSec = Math.max(1, clipEnd - clipStart);
+
           const audioFileName = `track${state.audioExt}`;
-          await copyFile(state.audioPath, join(tmpPublicDir, audioFileName));
+          const stagedAudioPath = join(tmpPublicDir, audioFileName);
+          if (isTrimmed) {
+            sendEvent({
+              type: 'status',
+              message: `Trimming audio clip (${clipStart.toFixed(1)}s → ${clipEnd.toFixed(1)}s)...`,
+            });
+            await trimAudioFile(state.audioPath, stagedAudioPath, clipStart, clipEnd);
+          } else {
+            await copyFile(state.audioPath, stagedAudioPath);
+          }
+
+          let albumArtFileName: string | undefined;
+          if (body.showAlbumArt && state.coverPath && existsSync(state.coverPath)) {
+            albumArtFileName = `cover${state.coverExt}`;
+            await copyFile(state.coverPath, join(tmpPublicDir, albumArtFileName));
+          }
 
           const theme = getThemePalette(body.themeName);
           const dims = ASPECT_DIMENSIONS[body.ratio] ?? ASPECT_DIMENSIONS['9:16'];
-          const fps = body.fps ?? 60;
-          const durationSec = Math.max(
-            3,
-            state.durationSec ||
-              Math.max(...body.cues.map((c) => c.endSec), 10),
-          );
+          const fps = Math.max(24, Math.min(60, Number(body.fps) || 60));
           const durationInFrames = Math.ceil(durationSec * fps);
 
+          const filteredInputCues = isTrimmed
+            ? body.cues
+                .filter((c) => (Number(c.endSec) || 0) > clipStart + 0.05 && (Number(c.startSec) || 0) < clipEnd - 0.05)
+                .map((c) => {
+                  const s = Math.max(0, (Number(c.startSec) || 0) - clipStart);
+                  const e = Math.min(durationSec, Math.max(s + 0.35, (Number(c.endSec) || s + 1) - clipStart));
+                  return { ...c, startSec: s, endSec: e };
+                })
+            : body.cues;
+
           sendEvent({ type: 'status', message: `Highlighting syntax with Shiki (${theme.label})...` });
-          const rawCues: RawCodeCue[] = body.cues.map((c, idx) => ({
+          const rawCues: RawCodeCue[] = filteredInputCues.map((c, idx) => ({
             id: idx,
             startSec: Number(c.startSec) || 0,
             endSec: Math.max((Number(c.startSec) || 0) + 0.5, Number(c.endSec) || 1),
@@ -580,14 +832,18 @@ export async function startWebStudioServer(options?: {
             mode: body.mode,
             language: body.language,
             engineLabel: 'LYRVOX Web Studio',
+            albumArtFileName,
+            showAlbumArt: Boolean(body.showAlbumArt && albumArtFileName),
+            watermark: body.watermark?.trim() || undefined,
             cues: highlightedCues,
           };
 
           const slug = slugifyFileName(props.title, body.language).replace(/\.[^.]+$/, '');
-          const outPath = resolve(
+          const clipSuffix = isTrimmed ? `_clip_${Math.round(clipStart)}-${Math.round(clipEnd)}s` : '';
+          outPath = resolve(
             process.cwd(),
             'output',
-            `${slug}_${body.mode}_${body.themeName}.mp4`,
+            `${slug}_${body.mode}_${body.themeName}_${fps}fps${clipSuffix}.mp4`,
           );
 
           await renderLyricVideo({
@@ -599,24 +855,44 @@ export async function startWebStudioServer(options?: {
               cleanup: async () => {},
             },
             outputPath: outPath,
+            cancelSignal,
             onStatus: (message) => sendEvent({ type: 'status', message }),
             onProgress: (percent) => sendEvent({ type: 'progress', percent }),
           });
 
-          state.lastRenderedPath = outPath;
-          sendEvent({
-            type: 'done',
-            outputPath: outPath,
-            downloadUrl: `/api/download?t=${Date.now()}`,
-          });
+          if (wasCancelled) {
+            if (outPath && existsSync(outPath)) {
+              await rm(outPath, { force: true }).catch(() => {});
+            }
+            sendEvent({ type: 'cancelled', message: 'Render cancelled by user.' });
+          } else {
+            state.lastRenderedPath = outPath;
+            sendEvent({
+              type: 'done',
+              outputPath: outPath,
+              downloadUrl: `/api/download?t=${Date.now()}`,
+            });
+          }
         } catch (err) {
-          sendEvent({
-            type: 'error',
-            message: err instanceof Error ? err.message : String(err),
-          });
+          if (wasCancelled) {
+            if (outPath && existsSync(outPath)) {
+              await rm(outPath, { force: true }).catch(() => {});
+            }
+            sendEvent({ type: 'cancelled', message: 'Render cancelled by user.' });
+          } else {
+            sendEvent({
+              type: 'error',
+              message: err instanceof Error ? err.message : String(err),
+            });
+          }
         } finally {
+          if (state.activeRenderCancel === triggerCancel) {
+            state.activeRenderCancel = null;
+          }
           await rm(tmpRoot, { recursive: true, force: true }).catch(() => {});
-          res.end();
+          if (!res.writableEnded) {
+            res.end();
+          }
         }
         return;
       }

@@ -1,7 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AbsoluteFill,
   Audio,
+  Img,
+  continueRender,
+  delayRender,
   interpolate,
   spring,
   staticFile,
@@ -39,9 +42,55 @@ function formatClock(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+const LOCAL_FONT_FAMILY = 'JetBrainsMonoLocal';
+let localFontsPromise: Promise<void> | null = null;
+
+function ensureLocalFontsLoaded(): Promise<void> {
+  if (localFontsPromise) return localFontsPromise;
+  if (typeof window === 'undefined' || typeof FontFace === 'undefined' || !document.fonts) {
+    localFontsPromise = Promise.resolve();
+    return localFontsPromise;
+  }
+
+  const specs: Array<{ file: string; weight: string; style: string }> = [
+    { file: 'fonts/JetBrainsMono-Regular.woff2', weight: '400', style: 'normal' },
+    { file: 'fonts/JetBrainsMono-Regular.woff2', weight: '500', style: 'normal' },
+    { file: 'fonts/JetBrainsMono-Bold.woff2', weight: '600', style: 'normal' },
+    { file: 'fonts/JetBrainsMono-Bold.woff2', weight: '700', style: 'normal' },
+    { file: 'fonts/JetBrainsMono-Italic.woff2', weight: '400', style: 'italic' },
+  ];
+
+  localFontsPromise = Promise.all(
+    specs.map(async (spec) => {
+      try {
+        const face = new FontFace(LOCAL_FONT_FAMILY, `url(${staticFile(spec.file)}) format('woff2')`, {
+          weight: spec.weight,
+          style: spec.style,
+        });
+        const loaded = await face.load();
+        document.fonts.add(loaded);
+      } catch {
+      }
+    }),
+  ).then(() => undefined);
+
+  return localFontsPromise;
+}
+
 const LyricCodeScene: React.FC<
   LyricVideoProps & { audioSrc: string | null; audioData: AudioData | null }
 > = (props) => {
+  const [fontHandle] = useState(() => delayRender('Loading local JetBrains Mono fonts'));
+  useEffect(() => {
+    let active = true;
+    ensureLocalFontsLoaded().finally(() => {
+      if (active) continueRender(fontHandle);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fontHandle]);
+
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
   const { visualStyle, mode, language, cues, audioSrc, audioData } = props;
@@ -446,18 +495,47 @@ const LyricCodeScene: React.FC<
 
   const currentLyricText =
     cues.find((c) => c.id === activeCueId)?.originalLyric ?? '';
+  const albumArtSrc =
+    props.showAlbumArt && props.albumArtFileName ? staticFile(props.albumArtFileName) : null;
+  const watermarkText = props.watermark?.trim() || '⎇ main';
+  const secondaryTabText = props.watermark?.trim()
+    ? `${props.watermark.trim().replace(/^[@#⎇\s]+/, '').slice(0, 20) || 'studio'}.log`
+    : 'beat_sync.log';
 
   return (
     <AbsoluteFill
       style={{
         backgroundColor: theme.bg,
         fontFamily:
-          '"JetBrains Mono", "Fira Code", "Cascadia Code", "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+          `"${LOCAL_FONT_FAMILY}", "JetBrains Mono", "Fira Code", "Cascadia Code", "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace`,
         color: theme.fg,
         overflow: 'hidden',
       }}
     >
       {audioSrc && <Audio src={audioSrc} />}
+
+      {albumArtSrc && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+          }}
+        >
+          <Img
+            src={albumArtSrc}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              filter: 'blur(46px) saturate(1.35) brightness(0.55)',
+              transform: `scale(${(1.16 + bassEnergy * 0.04).toFixed(3)})`,
+              opacity: 0.34 + bassEnergy * 0.16,
+            }}
+          />
+        </div>
+      )}
 
       <div
         style={{
@@ -536,9 +614,23 @@ const LyricCodeScene: React.FC<
                   <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#ff5f56' }} />
                   <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#ffbd2e' }} />
                   <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#27c93f' }} />
+                  {albumArtSrc && (
+                    <Img
+                      src={albumArtSrc}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        marginLeft: 10,
+                        borderRadius: 6,
+                        objectFit: 'cover',
+                        border: `1px solid ${theme.border}`,
+                        boxShadow: `0 2px 10px rgba(0, 0, 0, 0.45)`,
+                      }}
+                    />
+                  )}
                   <span
                     style={{
-                      marginLeft: 14,
+                      marginLeft: albumArtSrc ? 4 : 14,
                       fontSize: 17,
                       color: theme.muted,
                       fontWeight: 500,
@@ -624,7 +716,7 @@ const LyricCodeScene: React.FC<
                       color: theme.muted,
                     }}
                   >
-                    beat_sync.log
+                    {secondaryTabText}
                   </div>
 
                   <div style={{ flex: 1 }} />
@@ -805,7 +897,7 @@ const LyricCodeScene: React.FC<
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <span style={{ color: theme.accent, fontWeight: 700 }}>⎇ main</span>
+                  <span style={{ color: theme.accent, fontWeight: 700 }}>{watermarkText}</span>
                   <span style={{ fontVariantNumeric: 'tabular-nums', color: theme.fg }}>
                     {formatClock(currentSec)} / {formatClock(totalSec)}
                   </span>

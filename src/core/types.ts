@@ -1,5 +1,7 @@
 export type AnimationMode = 'pure' | 'metaphor' | 'hybrid';
 
+export type AiProvider = 'ollama' | 'openai' | 'none';
+
 export type VisualStyle = 'vscode' | 'terminal';
 
 export type CameraMode = 'cinematic-3d' | 'static';
@@ -22,11 +24,18 @@ export interface LyricLine {
   text: string;
 }
 
+export interface AlbumArtData {
+  data: Uint8Array;
+  format: string;
+  ext: string;
+}
+
 export interface SongMetadata {
   title: string;
   artist: string;
   album?: string;
   durationSec: number;
+  albumArt?: AlbumArtData;
 }
 
 export interface CodeToken {
@@ -89,5 +98,8 @@ export interface LyricVideoProps {
   mode: AnimationMode;
   language: CodeLanguage;
   engineLabel: string;
+  albumArtFileName?: string;
+  showAlbumArt?: boolean;
+  watermark?: string;
   cues: CodeCue[];
 }

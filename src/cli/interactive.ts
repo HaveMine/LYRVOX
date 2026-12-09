@@ -167,10 +167,17 @@ export async function runInteractiveWizard(
         { label: 'Auto-detect', hint: 'mixed / automatic', value: 'auto' },
         { label: 'Indonesian (id)', value: 'id' },
         { label: 'English (en)', value: 'en' },
+        { label: 'Japanese (ja)', value: 'ja' },
+        { label: 'Korean (ko)', value: 'ko' },
+        { label: 'Spanish (es)', value: 'es' },
+        { label: 'French (fr)', value: 'fr' },
+        { label: 'Chinese (zh)', value: 'zh' },
+        { label: 'Malay (ms)', value: 'ms' },
       ]);
       whisperModel = await selectMenu<WhisperModelChoice>('Local Whisper Model', [
-        { label: 'small (~460MB)', hint: 'recommended — better accuracy for vocals & non-English', value: 'small' },
-        { label: 'base (~150MB)', hint: 'faster & lighter', value: 'base' },
+        { label: 'small (~460MB)', hint: 'recommended — balanced speed & accuracy', value: 'small' },
+        { label: 'medium (~1.5GB)', hint: 'highest accuracy for complex vocals & Japanese/Korean', value: 'medium' },
+        { label: 'base (~150MB)', hint: 'fastest & lightest', value: 'base' },
       ]);
     } else {
       lyricSource = 'auto';
