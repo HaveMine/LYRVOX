@@ -98,8 +98,9 @@ function toTitleCase(str: string): string {
     .join(' ');
 }
 
-function cleanDownloaderJunk(raw: string): string {
+export function cleanDownloaderJunk(raw: string): string {
   return raw
+    .replace(/[_]+/g, ' ')
     .replace(/\[.*?\]|\(.*?(official|lyric|audio|video|hd|hq|kbps|mv|visualizer|remaster).*?\)/gi, ' ')
     .replace(
       /\b(ytshorts|savetube|y2mate|ytmp3|mp3juices|ssyoutube|snapsave|cobalt|spotidown|spotifydown|vevioz|tubidy|flvto|onlinevideoconverter)(\.[a-z]{2,6})*\b/gi,
@@ -107,13 +108,12 @@ function cleanDownloaderJunk(raw: string): string {
     )
     .replace(/\.(me|com|net|org|io|cc|to|app|xyz)\b/gi, ' ')
     .replace(/(?:^|[\s._-])(64|96|128|160|192|256|320)(?:kbps|k)?(?=$|[\s._-])/gi, ' ')
-    .replace(/[_]+/g, ' ')
     .replace(/^[\s._-]+|[\s._-]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-function parseFilenameFallback(filePath: string): { artist: string; title: string } {
+export function parseFilenameFallback(filePath: string): { artist: string; title: string } {
   const rawStem = basename(filePath, extname(filePath));
   const cleaned = cleanDownloaderJunk(rawStem);
 

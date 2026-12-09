@@ -177,7 +177,7 @@ export async function startWebStudioServer(options?: {
   initialSettings?: WebStudioInitialSettings;
 }): Promise<void> {
   const port = options?.port ?? 4173;
-  const sessionDir = join(PROJECT_ROOT, '.lyricmaker-tmp', 'ui-session');
+  const sessionDir = join(PROJECT_ROOT, '.lyrvox-tmp', 'ui-session');
   await mkdir(sessionDir, { recursive: true });
 
   const state: UiSessionState = {
@@ -254,6 +254,26 @@ export async function startWebStudioServer(options?: {
           'Cache-Control': 'no-store',
         });
         res.end(html);
+        return;
+      }
+
+      if (req.method === 'GET' && pathname.startsWith('/shared/')) {
+        const allowedShared: Record<string, string> = {
+          '/shared/core/timing.js': join(PROJECT_ROOT, 'dist', 'core', 'timing.js'),
+          '/shared/core/themes.js': join(PROJECT_ROOT, 'dist', 'core', 'themes.js'),
+          '/shared/remotion/liveHighlight.js': join(PROJECT_ROOT, 'dist', 'remotion', 'liveHighlight.js'),
+        };
+        const targetFile = allowedShared[pathname];
+        if (!targetFile || !existsSync(targetFile)) {
+          sendJson(res, 404, { error: 'Shared module not found (run npm run build first)' });
+          return;
+        }
+        const js = await readFile(targetFile, 'utf-8');
+        res.writeHead(200, {
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(js);
         return;
       }
 
@@ -750,7 +770,7 @@ export async function startWebStudioServer(options?: {
         });
 
         const runId = `ui-render-${Date.now()}`;
-        const tmpRoot = join(PROJECT_ROOT, '.lyricmaker-tmp', runId);
+        const tmpRoot = join(PROJECT_ROOT, '.lyrvox-tmp', runId);
         const tmpPublicDir = join(tmpRoot, 'public');
         let outPath = '';
 

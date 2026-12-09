@@ -2,6 +2,16 @@
 
 Create **60fps code-syntax music lyric videos** (VS Code IDE & Terminal styles) directly from local audio files — completely offline-first with zero API limits.
 
+## Showcase
+
+### 9:16 Cinematic 3D Camera — VS Code vs Terminal
+| VS Code IDE (`tokyo-night` · TypeScript) | Terminal / CLI (`dracula` · Bash) |
+| :---: | :---: |
+| ![VS Code 3D Cam Demo](assets/showcase/demo-vscode.gif) | ![Terminal 3D Cam Demo](assets/showcase/demo-terminal.gif) |
+
+### LYRVOX Web Studio (`lyrvox ui`)
+![LYRVOX Web Studio UI](assets/showcase/web-studio.png)
+
 ## Features
 - **LYRVOX Web Studio (`lyrvox ui`):** All-in-one browser editor with drag-and-drop audio upload, interactive **Waveform Timeline**, **Tap-to-Sync** mode (`T`), Clip/Trim range (`In`/`Out`), per-cue regeneration (`↻`), auto-save (`localStorage`), `.lyrvox.json` save/load, Undo/Redo (`Ctrl+Z`), real-time 60fps live preview, `.lrc` export, FPS selector (`30fps`/`60fps`), and cancellable MP4 rendering.
 - **Interactive CLI (`lyrvox`):** Arrow-key wizard with zero flags to memorize.
@@ -112,6 +122,9 @@ You can also point LYRVOX to any OpenAI-compatible endpoint (OpenAI, Groq, OpenR
 
 ## Usage
 ```bash
+# Check dependencies (FFmpeg, Whisper toolchain, Ollama, Remotion Chromium, fonts)
+lyrvox doctor
+
 # Quick 10s test render to verify everything works
 lyrvox demo
 
@@ -137,4 +150,13 @@ lyrvox render song.mp3 --transcribe --whisper-lang id --whisper-model medium --m
 
 # List all supported modes, styles, themes, languages, and aspect ratios
 lyrvox options
+```
+
+## Development & Tests
+```bash
+# Typecheck
+pnpm run typecheck
+
+# Build & run zero-dependency unit tests (node:test)
+pnpm test
 ```

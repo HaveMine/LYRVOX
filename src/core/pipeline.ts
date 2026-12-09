@@ -77,7 +77,7 @@ export async function copyBundledFontsToPublic(publicDir: string): Promise<void>
   }
 }
 
-function findBundledBrowserExecutable(): string | undefined {
+export function findBundledBrowserExecutable(): string | undefined {
   const baseDir = join(PROJECT_ROOT, 'node_modules', '.remotion', 'chrome-headless-shell');
   if (!existsSync(baseDir)) return undefined;
   try {
@@ -122,7 +122,7 @@ export async function prepareVideoProject(
   const isTrimmed = clipStart > 0.05 || clipEnd < meta.durationSec - 0.15;
 
   const runId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const tmpRoot = join(PROJECT_ROOT, '.lyricmaker-tmp', runId);
+  const tmpRoot = join(PROJECT_ROOT, '.lyrvox-tmp', runId);
   const tmpPublicDir = join(tmpRoot, 'public');
   await mkdir(tmpPublicDir, { recursive: true });
   await copyBundledFontsToPublic(tmpPublicDir);

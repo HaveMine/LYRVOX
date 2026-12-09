@@ -8,6 +8,7 @@ import chalk from 'chalk';
 import { Command } from 'commander';
 import ora from 'ora';
 import { parseTimeToSec } from '../core/audio.js';
+import { runDoctorChecks } from '../core/doctor.js';
 import type { LyricSourceStrategy } from '../core/lyrics.js';
 import {
   PROJECT_ROOT,
@@ -41,6 +42,7 @@ const SUBCOMMANDS = new Set([
   'render',
   'preview',
   'demo',
+  'doctor',
   'options',
   'help',
   '-h',
@@ -424,7 +426,7 @@ async function executeDemo(opts: {
   console.log(chalk.cyan.bold('\n♫ LYRVOX Demo Render\n'));
   const spinner = ora('Generating 10s synth demo audio...').start();
 
-  const demoDir = join(PROJECT_ROOT, '.lyricmaker-tmp', 'demo-assets');
+  const demoDir = join(PROJECT_ROOT, '.lyrvox-tmp', 'demo-assets');
   let prepared: Awaited<ReturnType<typeof prepareVideoProject>> | null = null;
   try {
     const { audioPath, lrcPath } = await generateDemoAssets(demoDir);
@@ -662,6 +664,38 @@ async function main(): Promise<void> {
         ollamaModel: opts.ollamaModel,
         disableAi: !opts.ai,
       });
+    });
+
+  program
+    .command('doctor')
+    .description('Check system dependencies (FFmpeg, FFprobe, Whisper toolchain, Ollama, Remotion Chromium, fonts)')
+    .option('--ollama-url <url>', 'Local Ollama server URL', 'http://127.0.0.1:11434')
+    .action(async (opts: { ollamaUrl: string }) => {
+      console.log(chalk.cyan.bold('\n♫ LYRVOX Doctor — Environment Diagnostics\n'));
+      const checks = await runDoctorChecks(opts.ollamaUrl);
+      let hasFailures = false;
+      for (const c of checks) {
+        const icon =
+          c.status === 'ok'
+            ? chalk.green('✔')
+            : c.status === 'warn'
+              ? chalk.yellow('⚠')
+              : chalk.red('✖');
+        const badge = c.required ? chalk.dim('[required]') : chalk.dim('[optional]');
+        console.log(`  ${icon} ${chalk.bold(c.name)} ${badge}`);
+        console.log(`    ${c.status === 'fail' ? chalk.red(c.detail) : chalk.dim(c.detail)}`);
+        if (c.hint) {
+          console.log(`    ${chalk.cyan(`→ ${c.hint}`)}`);
+        }
+        if (c.status === 'fail') hasFailures = true;
+      }
+      console.log('');
+      if (hasFailures) {
+        console.log(chalk.red.bold('Some required dependencies are missing. Please install them before rendering.\n'));
+        process.exitCode = 1;
+      } else {
+        console.log(chalk.green.bold('All required dependencies are ready!\n'));
+      }
     });
 
   program

@@ -3,7 +3,7 @@ import type { LyricVideoProps } from '../core/types.js';
 
 export const DEFAULT_VIDEO_PROPS: LyricVideoProps = {
   title: 'Midnight Syntax',
-  artist: 'LyricMaker Demo',
+  artist: 'LYRVOX Demo',
   fileName: 'midnight_syntax.ts',
   audioFileName: '',
   fps: 60,

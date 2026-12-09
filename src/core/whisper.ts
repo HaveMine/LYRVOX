@@ -101,7 +101,7 @@ export async function transcribeWithLocalWhisper(
   const mainBin = join(whisperDir, 'main');
   const mainExe = join(whisperDir, 'main.exe');
   if (!existsSync(mainBin) && !existsSync(mainExe)) {
-    const backupModelsDir = join(options.projectRoot, '.lyricmaker-tmp', 'whisper-models-backup');
+    const backupModelsDir = join(options.projectRoot, '.lyrvox-tmp', 'whisper-models-backup');
     const backedUpModels: string[] = [];
 
     if (existsSync(whisperDir)) {
@@ -150,7 +150,7 @@ export async function transcribeWithLocalWhisper(
 
   const tmpDir = join(
     options.projectRoot,
-    '.lyricmaker-tmp',
+    '.lyrvox-tmp',
     `whisper-${Date.now()}`,
   );
   await mkdir(tmpDir, { recursive: true });

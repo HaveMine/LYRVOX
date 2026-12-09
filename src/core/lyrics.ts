@@ -104,7 +104,7 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 8000): Promise<T
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'lyricmaker/0.1.0 (https://github.com/local/lyricmaker)',
+        'User-Agent': 'lyrvox/0.1.0 (https://github.com/HaveMine/LYRVOX)',
       },
     });
     if (!res.ok) return null;

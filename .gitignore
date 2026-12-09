@@ -2,9 +2,14 @@ node_modules/
 dist/
 .pnpm-store/
 .remotion/
-.lyricmaker-tmp/
+.lyrvox-tmp/
 .whisper-cpp/
 output/
 *.mp4
 *.mp3
 *.wav
+*.flac
+*.ogg
+*.m4a
+*.lrc
+*.lyrvox.json

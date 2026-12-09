@@ -10,6 +10,7 @@
     "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs=>{try{fs.chmodSync('dist/cli/index.js',0o755)}catch{}})\"",
     "dev": "tsx src/cli/index.ts",
     "studio": "remotion studio src/remotion/index.ts",
+    "test": "npm run build && node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
