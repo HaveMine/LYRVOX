@@ -7,7 +7,7 @@ Create **60fps code-syntax music lyric videos** (VS Code IDE & Terminal styles) 
 ### 9:16 Cinematic 3D Camera — VS Code vs Terminal
 | VS Code IDE (`tokyo-night` · TypeScript) | Terminal / CLI (`dracula` · Bash) |
 | :---: | :---: |
-| ![VS Code 3D Cam Demo](assets/showcase/demo-vscode.gif) | ![Terminal 3D Cam Demo](assets/showcase/demo-terminal.gif) |
+| <img src="assets/showcase/demo-vscode.gif" alt="VS Code 3D Cam Demo" width="240" height="426" /> | <img src="assets/showcase/demo-terminal.gif" alt="Terminal 3D Cam Demo" width="240" height="426" /> |
 
 ### LYRVOX Web Studio (`lyrvox ui`)
 ![LYRVOX Web Studio UI](assets/showcase/web-studio.png)

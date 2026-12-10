@@ -46,17 +46,17 @@ async function generateDemoAssets() {
 
 async function mp4ToGif(mp4Path, gifPath) {
   const palettePath = `${mp4Path}.palette.png`;
-  const vfBase = 'fps=14,scale=270:-1:flags=lanczos';
+  const vfBase = 'fps=10,scale=240:-1:flags=lanczos';
   await execFileAsync('ffmpeg', [
     '-y',
     '-ss',
     '0.5',
     '-t',
-    '4.5',
+    '4.2',
     '-i',
     mp4Path,
     '-vf',
-    `${vfBase},palettegen=max_colors=64:stats_mode=diff`,
+    `${vfBase},palettegen=max_colors=48:stats_mode=diff`,
     palettePath,
   ]);
   await execFileAsync('ffmpeg', [
@@ -64,7 +64,7 @@ async function mp4ToGif(mp4Path, gifPath) {
     '-ss',
     '0.5',
     '-t',
-    '4.5',
+    '4.2',
     '-i',
     mp4Path,
     '-i',

@@ -47,33 +47,67 @@ async function selectMenu<T>(title: string, choices: Choice<T>[]): Promise<T> {
   }
 
   let selected = 0;
+  let renderedRows = 0;
+
+  const stripAnsi = (str: string) => str.replace(/\x1b\[[0-9;]*m/g, '');
+  const fitText = (str: string, maxChars: number) => {
+    if (maxChars <= 1) return '';
+    if (str.length <= maxChars) return str;
+    return `${str.slice(0, Math.max(1, maxChars - 1))}…`;
+  };
 
   const render = (first: boolean) => {
-    if (!first) {
-      output.write(`\x1b[${choices.length + 1}A`);
+    const cols = Math.max(30, (output.columns || 80) - 1);
+    if (!first && renderedRows > 0) {
+      output.write(`\x1b[${renderedRows}A\r\x1b[J`);
     }
-    output.write(`\x1b[2K${chalk.cyan.bold(`? ${title}`)} ${chalk.dim('(↑↓ to select, Enter to confirm)')}\n`);
+
+    const lines: string[] = [];
+    const headerSuffix = cols >= 54 ? ` ${chalk.dim('(↑↓ to select, Enter to confirm)')}` : '';
+    lines.push(`${chalk.cyan.bold(`? ${fitText(title, cols - 4)}`)}${headerSuffix}`);
+
     for (let i = 0; i < choices.length; i++) {
       const c = choices[i];
       const active = i === selected;
       const pointer = active ? chalk.cyan.bold('❯') : ' ';
-      const text = active ? chalk.white.bold(c.label) : chalk.dim(c.label);
-      const hint = c.hint ? chalk.dim(` — ${c.hint}`) : '';
-      output.write(`\x1b[2K  ${pointer} ${text}${hint}\n`);
+      const prefixLen = 4;
+      const maxContent = Math.max(10, cols - prefixLen);
+      const labelText = fitText(c.label, maxContent);
+      const remaining = maxContent - labelText.length;
+      const hintText =
+        c.hint && remaining > 5 ? ` — ${fitText(c.hint, remaining - 3)}` : '';
+      const styledLabel = active ? chalk.white.bold(labelText) : chalk.dim(labelText);
+      const styledHint = hintText ? chalk.dim(hintText) : '';
+      lines.push(`  ${pointer} ${styledLabel}${styledHint}`);
     }
+
+    let totalRows = 0;
+    const termWidth = Math.max(30, output.columns || 80);
+    for (const line of lines) {
+      const visibleLen = stripAnsi(line).length;
+      totalRows += Math.max(1, Math.ceil(visibleLen / termWidth));
+      output.write(`\x1b[2K${line}\n`);
+    }
+    renderedRows = totalRows;
   };
 
+  output.write('\x1b[?25l');
   render(true);
 
   return new Promise<T>((resolvePromise) => {
     input.setRawMode(true);
     input.resume();
 
+    const cleanupCursor = () => {
+      output.write('\x1b[?25h');
+    };
+
     const onData = (buf: Buffer) => {
       const key = buf.toString('utf8');
       if (key === '\u0003') {
         input.setRawMode(false);
         input.off('data', onData);
+        cleanupCursor();
         output.write('\n');
         process.exit(0);
       } else if (key === '\u001b[A' || key === 'k') {
@@ -86,11 +120,10 @@ async function selectMenu<T>(title: string, choices: Choice<T>[]): Promise<T> {
         input.setRawMode(false);
         input.pause();
         input.off('data', onData);
-        output.write(`\x1b[${choices.length + 1}A`);
-        for (let i = 0; i < choices.length + 1; i++) {
-          output.write('\x1b[2K\n');
+        if (renderedRows > 0) {
+          output.write(`\x1b[${renderedRows}A\r\x1b[J`);
         }
-        output.write(`\x1b[${choices.length + 1}A`);
+        cleanupCursor();
         output.write(
           `${chalk.green('✔')} ${chalk.bold(title)}: ${chalk.cyan(choices[selected].label)}\n`,
         );
