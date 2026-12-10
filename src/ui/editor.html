@@ -31,6 +31,7 @@
     }
 
     :root {
+      color-scheme: dark;
       --bg: #0b0d14;
       --surface: #121521;
       --surface-2: #181c2c;
@@ -294,6 +295,17 @@
       font-weight: 700;
     }
 
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
     .time-group {
       display: inline-flex;
       align-items: center;
@@ -301,23 +313,64 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 2px 5px;
+      padding: 2px 4px 2px 6px;
+      transition: border-color 0.15s;
+    }
+
+    .time-group:focus-within {
+      border-color: var(--accent);
     }
 
     .time-group label {
       font-size: 10px;
       color: var(--muted);
       text-transform: uppercase;
+      user-select: none;
     }
 
     .time-group input {
-      width: 60px;
+      width: 56px;
       border: none;
       background: transparent;
-      padding: 2px 3px;
+      padding: 2px 2px;
       font-family: var(--mono);
       font-size: 11px;
       text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-step-stack {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 1px;
+      margin-left: 2px;
+    }
+
+    .time-step-btn {
+      width: 14px;
+      height: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 3px;
+      background: rgba(127, 137, 171, 0.12);
+      color: var(--muted);
+      font-size: 7px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .time-step-btn:hover {
+      background: rgba(122, 162, 247, 0.25);
+      color: var(--accent);
+    }
+
+    .time-step-btn:active {
+      background: rgba(122, 162, 247, 0.4);
+      color: var(--fg);
     }
 
     .cue-lyric-input {
@@ -1007,11 +1060,19 @@
                 <div class="time-group">
                   <label>In</label>
                   <input type="number" id="clipStartInput" step="0.1" min="0" value="0.00" />
+                  <span class="time-step-stack">
+                    <button type="button" class="time-step-btn" data-dir="1" tabindex="-1" title="Increase (+0.1s)">▲</button>
+                    <button type="button" class="time-step-btn" data-dir="-1" tabindex="-1" title="Decrease (-0.1s)">▼</button>
+                  </span>
                 </div>
                 <button class="btn btn-sm" id="setClipStartBtn" title="Set Clip Start to current playhead">Set In</button>
                 <div class="time-group">
                   <label>Out</label>
                   <input type="number" id="clipEndInput" step="0.1" min="0" value="0.00" />
+                  <span class="time-step-stack">
+                    <button type="button" class="time-step-btn" data-dir="1" tabindex="-1" title="Increase (+0.1s)">▲</button>
+                    <button type="button" class="time-step-btn" data-dir="-1" tabindex="-1" title="Decrease (-0.1s)">▼</button>
+                  </span>
                 </div>
                 <button class="btn btn-sm" id="setClipEndBtn" title="Set Clip End to current playhead">Set Out</button>
                 <button class="btn btn-sm" id="resetClipBtn" title="Reset to full track">Full</button>
@@ -1514,16 +1575,20 @@
         .replace(/'/g, '&#39;');
     }
 
-    function highlightLineHtml(raw, theme, isError) {
-      if (!raw) return '&nbsp;';
-      const tokenized = liveTokenizeCode(raw, state.language, theme, isError ? 'error' : 'normal')[0];
+    function highlightLineHtml(fullRaw, visibleChars, theme, isError) {
+      if (!fullRaw || visibleChars <= 0) return '&nbsp;';
+      const tokenized = liveTokenizeCode(fullRaw, state.language, theme, isError ? 'error' : 'normal')[0];
       if (!tokenized || !tokenized.tokens || tokenized.tokens.length === 0) return '&nbsp;';
-      return tokenized.tokens
-        .map((t) => {
-          const italic = tokenized.isComment || (t.fontStyle && (t.fontStyle & 1)) ? ' font-style:italic;' : '';
-          return `<span style="color:${t.color};${italic}">${escapeHtml(t.content)}</span>`;
-        })
-        .join('') || '&nbsp;';
+      let remaining = visibleChars;
+      let out = '';
+      for (const t of tokenized.tokens) {
+        if (remaining <= 0) break;
+        const slice = t.content.slice(0, remaining);
+        remaining -= slice.length;
+        const italic = tokenized.isComment || (t.fontStyle && (t.fontStyle & 1)) ? ' font-style:italic;' : '';
+        out += `<span style="color:${t.color};${italic}">${escapeHtml(slice)}</span>`;
+      }
+      return out || '&nbsp;';
     }
 
     function renderCuesList() {
@@ -1553,11 +1618,19 @@
             <div class="time-group">
               <label>Start</label>
               <input type="number" step="0.05" min="0" class="start-input" value="${Number(cue.startSec).toFixed(2)}" />
+              <span class="time-step-stack">
+                <button type="button" class="time-step-btn" data-dir="1" tabindex="-1" title="+0.05s">▲</button>
+                <button type="button" class="time-step-btn" data-dir="-1" tabindex="-1" title="-0.05s">▼</button>
+              </span>
             </div>
             <button class="btn btn-sm snap-start-btn" title="Set startSec to current audio time">⏱ Start</button>
             <div class="time-group">
               <label>End</label>
               <input type="number" step="0.05" min="0" class="end-input" value="${Number(cue.endSec).toFixed(2)}" />
+              <span class="time-step-stack">
+                <button type="button" class="time-step-btn" data-dir="1" tabindex="-1" title="+0.05s">▲</button>
+                <button type="button" class="time-step-btn" data-dir="-1" tabindex="-1" title="-0.05s">▼</button>
+              </span>
             </div>
             <button class="btn btn-sm snap-end-btn" title="Set endSec to current audio time">⏱ End</button>
             <select class="emphasis-select btn-sm">
@@ -1902,6 +1975,13 @@
 
       const is3d = state.cameraMode === 'cinematic-3d';
       const cursorOn = Math.floor(performance.now() / 420) % 2 === 0;
+      let nonEmptyCounter = 0;
+      const contentIndex = lines.map((item) => {
+        if (item.raw.length > 0) nonEmptyCounter++;
+        return nonEmptyCounter;
+      });
+      const activeContentIdx = contentIndex[activeLineIdx] ?? 0;
+
       let activeVisibleChars = 0;
       let html = '';
       lines.forEach((l, i) => {
@@ -1910,7 +1990,6 @@
         const isActiveLine = !l.header && i === activeLineIdx;
         const isPast = i < activeLineIdx || t >= (l.cueEndSec ?? l.endSec);
         const shownLen = l.header || isPast ? l.raw.length : computeVisibleChars(t, l.raw.length, l);
-        const shown = l.raw.slice(0, shownLen);
         if (isActiveLine) activeVisibleChars = shownLen;
 
         const rowBg = isActiveLine ? (l.emphasis === 'error' ? 'rgba(247,118,142,0.14)' : theme.activeLineBg) : 'transparent';
@@ -1927,19 +2006,19 @@
           ? `<span class="ide-cursor" style="${caretStyle}"></span>`
           : '';
 
-        const dist = Math.abs(i - activeLineIdx);
+        const nonEmptyDist = Math.abs((contentIndex[i] ?? 0) - activeContentIdx);
         const eng = is3d ? camState.engagement : 0;
         const blurPx = is3d
-          ? (dist === 0 ? 0 : dist === 1 ? 0.85 * eng : dist === 2 ? 1.8 * eng : 3.0 * eng)
+          ? (nonEmptyDist === 0 || isActiveCue ? 0 : nonEmptyDist === 1 ? 0.22 * eng : nonEmptyDist === 2 ? 0.5 * eng : 0.85 * eng)
           : 0;
         const lineOpacity = is3d
-          ? (dist === 0 ? 1 : dist === 1 ? 1 - 0.28 * eng : dist === 2 ? 1 - 0.54 * eng : Math.max(0.24, (isActiveCue ? 1 : 0.45) - 0.28 * eng))
-          : (isActiveCue ? 1 : 0.45);
+          ? (nonEmptyDist === 0 ? 1 : isActiveCue ? 0.9 : nonEmptyDist === 1 ? 1 - 0.18 * eng : nonEmptyDist === 2 ? 1 - 0.36 * eng : Math.max(0.42, 1 - 0.54 * eng))
+          : (isActiveCue ? 1 : 0.58);
         const wrapStyle = is3d ? 'white-space:pre; word-break:normal;' : '';
 
         html += `<div class="ide-line" style="background:${rowBg}; border-left:${borderLeft}; opacity:${lineOpacity.toFixed(2)}; filter:${blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none'}; ${wrapStyle}">
           ${gutter}
-          <span style="flex:1">${highlightLineHtml(shown, theme, l.emphasis === 'error')}${caret}</span>
+          <span style="flex:1">${highlightLineHtml(l.raw, shownLen, theme, l.emphasis === 'error')}${caret}</span>
         </div>`;
       });
 
@@ -2137,6 +2216,22 @@
 
     $('undoBtn').addEventListener('click', performUndo);
     $('redoBtn').addEventListener('click', performRedo);
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('.time-step-btn');
+      if (!btn) return;
+      const group = btn.closest('.time-group');
+      const input = group?.querySelector('input[type="number"]');
+      if (!input) return;
+      const step = Number.parseFloat(input.step) || 0.05;
+      const dir = Number.parseFloat(btn.dataset.dir) || 1;
+      const cur = Number.parseFloat(input.value) || 0;
+      const next = Math.max(0, Number((cur + step * dir).toFixed(2)));
+      pushUndoSnapshot();
+      input.value = next.toFixed(2);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
 
     window.addEventListener('dragover', (e) => {
       e.preventDefault();

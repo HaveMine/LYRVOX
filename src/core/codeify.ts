@@ -59,20 +59,220 @@ function detectEmphasis(text: string): 'normal' | 'intense' | 'error' {
   return 'normal';
 }
 
-function extractKeywordIdentifier(text: string): string {
-  const stopWords = new Set([
-    'the', 'and', 'for', 'that', 'with', 'this', 'from', 'have', 'just', 'like',
-    'what', 'when', 'your', 'you', 'are', 'was', 'were', 'not', 'but', 'all',
-    'aku', 'kamu', 'yang', 'dan', 'ini', 'itu', 'ada', 'tak', 'tidak', 'dari',
-    'untuk', 'pada', 'dengan', 'kita', 'akan', 'sudah', 'bisa', 'jadi', 'saja',
-  ]);
-  const words = text
+const RESERVED_IDENTIFIERS = new Set([
+  'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'delete',
+  'do', 'else', 'enum', 'export', 'extends', 'false', 'finally', 'for', 'from',
+  'function', 'if', 'import', 'in', 'let', 'match', 'mut', 'new', 'null', 'pub',
+  'return', 'self', 'struct', 'super', 'switch', 'this', 'throw', 'true', 'try',
+  'type', 'typeof', 'var', 'void', 'while', 'with', 'yield', 'def', 'pass',
+  'lambda', 'none', 'and', 'or', 'not', 'is', 'as', 'async', 'await', 'go',
+  'func', 'chan', 'defer', 'package', 'range', 'select', 'auto', 'int', 'fn',
+  'loop', 'mod', 'ref', 'use', 'where', 'move', 'impl', 'trait', 'static',
+]);
+
+const STOP_WORDS = new Set([
+  'the', 'and', 'for', 'that', 'with', 'this', 'from', 'have', 'just', 'like',
+  'what', 'when', 'your', 'you', 'are', 'was', 'were', 'not', 'but', 'all',
+  'aku', 'kamu', 'yang', 'dan', 'ini', 'itu', 'ada', 'tak', 'tidak', 'dari',
+  'untuk', 'pada', 'dengan', 'kita', 'akan', 'sudah', 'bisa', 'jadi', 'saja',
+]);
+
+function safeIdent(raw: string, fallback = 'moment'): string {
+  const cleaned = raw.replace(/[^a-zA-Z0-9_]/g, '').replace(/^[0-9]+/, '');
+  if (!cleaned) return fallback;
+  if (RESERVED_IDENTIFIERS.has(cleaned.toLowerCase())) {
+    return `${cleaned}_`;
+  }
+  return cleaned;
+}
+
+function tokenizeWords(text: string): string[] {
+  return text
     .toLowerCase()
+    .replace(/['’`]/g, '')
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !stopWords.has(w));
-  const picked = words[0] ?? 'moment';
-  return picked.replace(/^[0-9]+/, '') || 'moment';
+    .filter(Boolean);
+}
+
+function toCamel(words: string[], fallback = 'moment'): string {
+  const filtered = words.filter(Boolean);
+  if (filtered.length === 0) return fallback;
+  const joined = filtered
+    .map((w, i) => (i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join('');
+  return safeIdent(joined, fallback);
+}
+
+function toSnake(words: string[], fallback = 'moment'): string {
+  const filtered = words.filter(Boolean);
+  if (filtered.length === 0) return fallback;
+  return safeIdent(filtered.join('_'), fallback);
+}
+
+function toPascal(words: string[], fallback = 'Moment'): string {
+  const filtered = words.filter(Boolean).slice(0, 3);
+  if (filtered.length === 0) return fallback;
+  const joined = filtered
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join('');
+  return safeIdent(joined, fallback);
+}
+
+function toKebab(words: string[], fallback = 'moment'): string {
+  const filtered = words.filter(Boolean);
+  return filtered.length > 0 ? filtered.join('-') : fallback;
+}
+
+function extractKeywordIdentifier(text: string): string {
+  const words = tokenizeWords(text).filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+  return safeIdent(words[0] ?? 'moment', 'moment');
+}
+
+interface FormattedCall {
+  fnCamel: string;
+  fnSnake: string;
+  argsCamel: string;
+  argsSnake: string;
+  kebabCmd: string;
+  kebabArg: string;
+}
+
+interface ParsedPhrase {
+  kw: string;
+  headCamel: string;
+  headSnake: string;
+  main: FormattedCall;
+  fullCamel: string;
+  fullSnake: string;
+  pascal: string;
+  isNegated: boolean;
+  isDesire: boolean;
+  clauses: [FormattedCall, FormattedCall] | null;
+}
+
+/**
+ * Splits ALL lyric words into a function name + 1..3 argument identifiers
+ * without dropping or truncating a single word.
+ */
+function partitionWordsIntoCall(words: string[], fallbackFn = 'sing'): FormattedCall {
+  if (words.length === 0) {
+    return {
+      fnCamel: fallbackFn,
+      fnSnake: fallbackFn,
+      argsCamel: 'moment',
+      argsSnake: 'moment',
+      kebabCmd: fallbackFn,
+      kebabArg: 'moment',
+    };
+  }
+  if (words.length === 1) {
+    return {
+      fnCamel: fallbackFn,
+      fnSnake: fallbackFn,
+      argsCamel: toCamel(words),
+      argsSnake: toSnake(words),
+      kebabCmd: fallbackFn,
+      kebabArg: toKebab(words),
+    };
+  }
+  if (words.length === 2) {
+    return {
+      fnCamel: toCamel([words[0]]),
+      fnSnake: toSnake([words[0]]),
+      argsCamel: toCamel([words[1]]),
+      argsSnake: toSnake([words[1]]),
+      kebabCmd: toKebab([words[0]]),
+      kebabArg: toKebab([words[1]]),
+    };
+  }
+  if (words.length === 3) {
+    return {
+      fnCamel: toCamel([words[0]]),
+      fnSnake: toSnake([words[0]]),
+      argsCamel: toCamel(words.slice(1)),
+      argsSnake: toSnake(words.slice(1)),
+      kebabCmd: toKebab([words[0]]),
+      kebabArg: toKebab(words.slice(1)),
+    };
+  }
+
+  // 4+ words: choose clean 2-3 word function name, then group all remaining words into 1-3 readable args
+  const fnLen = words.length <= 5 ? 2 : 3;
+  const fnWords = words.slice(0, fnLen);
+  const rest = words.slice(fnLen);
+
+  const argGroups: string[][] = [];
+  if (rest.length <= 4) {
+    argGroups.push(rest);
+  } else if (rest.length <= 8) {
+    const mid = Math.ceil(rest.length / 2);
+    argGroups.push(rest.slice(0, mid), rest.slice(mid));
+  } else {
+    const step = Math.ceil(rest.length / 3);
+    argGroups.push(rest.slice(0, step), rest.slice(step, step * 2), rest.slice(step * 2));
+  }
+
+  return {
+    fnCamel: toCamel(fnWords),
+    fnSnake: toSnake(fnWords),
+    argsCamel: argGroups.map((g) => toCamel(g)).join(', '),
+    argsSnake: argGroups.map((g) => toSnake(g)).join(', '),
+    kebabCmd: toKebab(fnWords),
+    kebabArg: argGroups.map((g) => toKebab(g)).join(' '),
+  };
+}
+
+function parseLyricPhrase(text: string): ParsedPhrase {
+  const lower = text.toLowerCase();
+  const kw = extractKeywordIdentifier(text);
+  const allWords = tokenizeWords(text);
+
+  const isNegated = /\b(don'?t|doesn'?t|didn'?t|not|never|can'?t|won'?t|nothing|nobody|tak|tidak|bukan|jangan|gak|nggak|enggak|belum|tanpa)\b/i.test(
+    lower,
+  );
+  const isDesire = /\b(wanna|want|gonna|going to|will|need|wish|ingin|mau|akan|pengen|harap)\b/i.test(
+    lower,
+  );
+
+  // Split 2-clause lyrics cleanly on comma or "then" while keeping ALL words intact
+  let clauses: [FormattedCall, FormattedCall] | null = null;
+  const commaParts = text
+    .split(/,\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (commaParts.length === 2) {
+    const w1 = tokenizeWords(commaParts[0]);
+    const w2 = tokenizeWords(commaParts[1]);
+    if (w1.length >= 2 && w2.length >= 2) {
+      clauses = [partitionWordsIntoCall(w1, 'run'), partitionWordsIntoCall(w2, 'emit')];
+    }
+  } else {
+    const thenMatch = text.match(/^(.+?)\s+(then|lalu)\s+(.+)$/i);
+    if (thenMatch) {
+      const w1 = tokenizeWords(thenMatch[1]);
+      const w2 = tokenizeWords(`${thenMatch[2]} ${thenMatch[3]}`);
+      if (w1.length >= 2 && w2.length >= 2) {
+        clauses = [partitionWordsIntoCall(w1, 'run'), partitionWordsIntoCall(w2, 'then')];
+      }
+    }
+  }
+
+  const main = partitionWordsIntoCall(allWords, 'feel');
+  const headWord = kw;
+
+  return {
+    kw,
+    headCamel: toCamel([headWord], kw),
+    headSnake: toSnake([headWord], kw),
+    main,
+    fullCamel: toCamel(allWords, kw),
+    fullSnake: toSnake(allWords, kw),
+    pascal: toPascal(allWords.slice(0, 2), 'Moment'),
+    isNegated,
+    isDesire,
+    clauses,
+  };
 }
 
 function buildPureSyntaxLines(
@@ -83,19 +283,24 @@ function buildPureSyntaxLines(
 ): string[] {
   const escaped = escapeStr(lyric.text);
   const emphasis = detectEmphasis(lyric.text);
-  const kw = extractKeywordIdentifier(lyric.text);
+  const p = parseLyricPhrase(lyric.text);
+  const m = p.main;
 
   if (visualStyle === 'terminal' || language === 'bash') {
     if (emphasis === 'error') {
-      return [`ERR! "${escaped}"`];
+      return index % 2 === 0
+        ? [`ERR! ${m.kebabCmd} ${m.kebabArg}`]
+        : [`ERR! "${escaped}"`];
+    }
+    if (p.clauses) {
+      const [a, b] = p.clauses;
+      return [`$ ${a.kebabCmd} ${a.kebabArg} && ${b.kebabCmd} ${b.kebabArg}`];
     }
     const termPatterns: string[][] = [
+      [`$ ${m.kebabCmd} ${m.kebabArg}`],
+      [`$ run ${m.kebabCmd} -- ${m.kebabArg}`],
+      [`$ ${m.kebabCmd} ${m.kebabArg} | tee mood.log`],
       [`$ echo "${escaped}"`],
-      [`> "${escaped}"`],
-      [`$ printf "%s\\n" "${escaped}"`],
-      [`$ log "${escaped}"`],
-      [`$ git commit -m "${escaped}"`],
-      [`$ ${kw}="${escaped}"`],
     ];
     return termPatterns[index % termPatterns.length];
   }
@@ -104,69 +309,132 @@ function buildPureSyntaxLines(
     case 'ts': {
       if (emphasis === 'error') {
         const errPatterns: string[][] = [
+          [`throw new Error(${m.fnCamel}(${m.argsCamel}));`],
+          [`try { ${m.fnCamel}(${m.argsCamel}); } catch (err) {`, `  fail(err);`, `}`],
           [`throw new Error("${escaped}");`],
-          [`console.error("${escaped}");`],
-          [`try { moveOn(); } catch {`, `  log("${escaped}");`, `}`],
         ];
         return errPatterns[index % errPatterns.length];
       }
+      if (p.clauses && index % 5 !== 4) {
+        const [a, b] = p.clauses;
+        return index % 2 === 0
+          ? [`${a.fnCamel}(${a.argsCamel}).then(() => ${b.fnCamel}(${b.argsCamel}));`]
+          : [`${a.fnCamel}(${a.argsCamel});`, `${b.fnCamel}(${b.argsCamel});`];
+      }
+      if (p.isNegated && index % 5 !== 4) {
+        const negPatterns: string[][] = [
+          [`if (${m.fnCamel}(${m.argsCamel})) return;`],
+          [`const ${p.headCamel} = ${m.fnCamel}(${m.argsCamel});`],
+          [`assert(${m.fnCamel}(${m.argsCamel}));`],
+        ];
+        return negPatterns[index % negPatterns.length];
+      }
+      if (p.isDesire && index % 5 !== 4) {
+        return index % 2 === 0
+          ? [`await ${m.fnCamel}(${m.argsCamel});`]
+          : [`schedule(() => ${m.fnCamel}(${m.argsCamel}));`];
+      }
       const tsPatterns: string[][] = [
-        [`const ${kw} = "${escaped}";`],
-        [`await sing("${escaped}");`],
-        [`if (heart.active) {`, `  emit("${escaped}");`, `}`],
-        [`return "${escaped}";`],
-        [`memory.push("${escaped}");`],
-        [`while (playing) {`, `  yield "${escaped}";`, `}`],
-        [`export const line_${index + 1} = "${escaped}";`],
-        [`console.info("${escaped}");`],
+        [`await ${m.fnCamel}(${m.argsCamel});`],
+        [`const ${p.headCamel} = ${m.fnCamel}(${m.argsCamel});`],
+        [`if (playing) {`, `  ${m.fnCamel}(${m.argsCamel});`, `}`],
+        [`return ${m.fnCamel}(${m.argsCamel});`],
+        [`emit("${escaped}");`],
+        [`state.next(() => ${m.fnCamel}(${m.argsCamel}));`],
       ];
       return tsPatterns[index % tsPatterns.length];
     }
     case 'py': {
       if (emphasis === 'error') {
-        return [`raise HeartError("${escaped}")`];
+        return index % 2 === 0
+          ? [`raise HeartError(${m.fnSnake}(${m.argsSnake}))`]
+          : [`raise HeartError("${escaped}")`];
+      }
+      if (p.clauses && index % 5 !== 4) {
+        const [a, b] = p.clauses;
+        return [`${a.fnSnake}(${a.argsSnake})`, `${b.fnSnake}(${b.argsSnake})`];
+      }
+      if (p.isNegated && index % 5 !== 4) {
+        return index % 2 === 0
+          ? [`if ${m.fnSnake}(${m.argsSnake}):`, `    pass`]
+          : [`assert ${m.fnSnake}(${m.argsSnake})`];
+      }
+      if (p.isDesire && index % 5 !== 4) {
+        return [`await ${m.fnSnake}(${m.argsSnake})`];
       }
       const pyPatterns: string[][] = [
-        [`${kw} = "${escaped}"`],
-        [`await sing("${escaped}")`],
-        [`if heart.beats:`, `    echo("${escaped}")`],
-        [`yield "${escaped}"`],
-        [`memory.append("${escaped}")`],
-        [`return "${escaped}"`],
+        [`await ${m.fnSnake}(${m.argsSnake})`],
+        [`${p.headSnake} = ${m.fnSnake}(${m.argsSnake})`],
+        [`if playing:`, `    ${m.fnSnake}(${m.argsSnake})`],
+        [`yield ${m.fnSnake}(${m.argsSnake})`],
         [`print("${escaped}")`],
+        [`return ${m.fnSnake}(${m.argsSnake})`],
       ];
       return pyPatterns[index % pyPatterns.length];
     }
     case 'cpp': {
-      if (emphasis === 'error') return [`throw std::runtime_error("${escaped}");`];
+      if (emphasis === 'error') {
+        return index % 2 === 0
+          ? [`throw ${p.pascal}Error(${m.fnSnake}(${m.argsSnake}));`]
+          : [`throw std::runtime_error("${escaped}");`];
+      }
+      if (p.clauses && index % 5 !== 4) {
+        const [a, b] = p.clauses;
+        return [`${a.fnSnake}(${a.argsSnake});`, `${b.fnSnake}(${b.argsSnake});`];
+      }
+      if (p.isNegated && index % 5 !== 4) {
+        return [`if (${m.fnSnake}(${m.argsSnake})) return;`];
+      }
       const cppPatterns: string[][] = [
-        [`std::string ${kw} = "${escaped}";`],
+        [`co_await ${m.fnSnake}(${m.argsSnake});`],
+        [`auto ${p.headSnake} = ${m.fnSnake}(${m.argsSnake});`],
+        [`if (alive) { ${m.fnSnake}(${m.argsSnake}); }`],
+        [`co_yield ${m.fnSnake}(${m.argsSnake});`],
         [`std::cout << "${escaped}" << "\\n";`],
-        [`if (alive) { emit("${escaped}"); }`],
-        [`memory.push_back("${escaped}");`],
-        [`co_yield "${escaped}";`],
       ];
       return cppPatterns[index % cppPatterns.length];
     }
     case 'rust': {
-      if (emphasis === 'error') return [`Err("${escaped}")?;`];
+      if (emphasis === 'error') {
+        return index % 2 === 0
+          ? [`Err(${m.fnSnake}(${m.argsSnake}))?;`]
+          : [`Err("${escaped}")?;`];
+      }
+      if (p.clauses && index % 5 !== 4) {
+        const [a, b] = p.clauses;
+        return [`${a.fnSnake}(${a.argsSnake}).and_then(|_| ${b.fnSnake}(${b.argsSnake}));`];
+      }
+      if (p.isNegated && index % 5 !== 4) {
+        return [`if ${m.fnSnake}(${m.argsSnake}) { return; }`];
+      }
       const rustPatterns: string[][] = [
-        [`let ${kw} = "${escaped}";`],
+        [`${m.fnSnake}(${m.argsSnake}).await?;`],
+        [`let ${p.headSnake} = ${m.fnSnake}(${m.argsSnake});`],
+        [`if playing { ${m.fnSnake}(${m.argsSnake}); }`],
+        [`Some(${m.fnSnake}(${m.argsSnake}))`],
         [`println!("${escaped}");`],
-        [`heart.send("${escaped}").ok();`],
-        [`if playing { emit("${escaped}"); }`],
-        [`Some("${escaped}")`],
       ];
       return rustPatterns[index % rustPatterns.length];
     }
     case 'go': {
-      if (emphasis === 'error') return [`return errors.New("${escaped}")`];
+      if (emphasis === 'error') {
+        return index % 2 === 0
+          ? [`return fmt.Errorf("%v", ${m.fnCamel}(${m.argsCamel}))`]
+          : [`return errors.New("${escaped}")`];
+      }
+      if (p.clauses && index % 5 !== 4) {
+        const [a, b] = p.clauses;
+        return [`${a.fnCamel}(${a.argsCamel})`, `${b.fnCamel}(${b.argsCamel})`];
+      }
+      if (p.isNegated && index % 5 !== 4) {
+        return [`if ${m.fnCamel}(${m.argsCamel}) { return }`];
+      }
       const goPatterns: string[][] = [
-        [`${kw} := "${escaped}"`],
+        [`go ${m.fnCamel}(${m.argsCamel})`],
+        [`${p.headCamel} := ${m.fnCamel}(${m.argsCamel})`],
+        [`heart <- ${m.fnCamel}(${m.argsCamel})`],
+        [`if active { ${m.fnCamel}(${m.argsCamel}) }`],
         [`fmt.Println("${escaped}")`],
-        [`heart <- "${escaped}"`],
-        [`go emit("${escaped}")`],
-        [`log.Printf("${escaped}")`],
       ];
       return goPatterns[index % goPatterns.length];
     }
@@ -179,81 +447,94 @@ function buildRuleBasedMetaphor(
   language: CodeLanguage,
 ): string[] {
   const lower = lyric.text.toLowerCase();
-  const escaped = escapeStr(lyric.text);
-  const shortText =
-    escaped.length > 36 ? `${escaped.slice(0, 33)}...` : escaped;
-  const kw = extractKeywordIdentifier(lyric.text);
+  const p = parseLyricPhrase(lyric.text);
+  const m = p.main;
+  const kw = p.kw;
 
   const isWaiting = /(wait|stay|here|still|tunggu|menunggu|bertahan|sini|masih)/.test(lower);
   const isGone = /(gone|leave|left|away|bye|goodbye|fade|pergi|jauh|tinggal|hilang|usai|selesai)/.test(lower);
   const isMemory = /(miss|remember|memory|forget|past|kangen|rindu|ingat|kenangan|lupa|dulu)/.test(lower);
   const isHurt = /(hurt|pain|broken|cry|tears|sorry|fail|sakit|luka|patah|hancur|tangis|nangis|maaf|salah)/.test(lower);
   const isForever = /(forever|always|never|eternal|selamanya|selalu|takkan|jangan|abadi)/.test(lower);
-  const isLove = /(love|heart|soul|feel|hold|cinta|sayang|hati|rasa|peluk|genggam)/.test(lower);
-  const isNight = /(night|dream|sleep|dark|star|moon|time|malam|mimpi|tidur|gelap|bintang|waktu)/.test(lower);
+  const isLove = /(love|heart|soul|hold|cinta|sayang|hati|rasa|peluk|genggam)/.test(lower);
+  const isNight = /(night|dream|sleep|bed|dark|star|moon|time|malam|mimpi|tidur|gelap|bintang|waktu)/.test(lower);
+  const isComm = /(phone|call|message|text|tone|ring|speak|talk|tell|pesan|telepon|bicara|bilang)/.test(lower);
 
   if (language === 'py') {
-    if (isHurt) return [`try:`, `    heal("${shortText}")`, `except HeartError: pass`];
+    if (isComm) return [`on_tone(lambda: ${m.fnSnake}(${m.argsSnake}))`];
+    if (isHurt) return [`try:`, `    heal(${m.argsSnake})`, `except HeartError: pass`];
     if (isGone) return [`if you.status == "gone":`, `    connection.close()`];
     if (isWaiting) return [`while still_here:`, `    await wait_for(you)`];
-    if (isMemory) return [`memory.recall("${kw}")  # readonly`];
-    if (isForever) return [`while True:`, `    keep("${kw}")`];
-    if (isLove) return [`heart.emit("${kw}", target=you)`];
-    if (isNight) return [`await dream_about("${kw}", hour=3)`];
+    if (isMemory) return [`memory.recall(${p.headSnake})  # readonly`];
+    if (isForever) return [`while True:`, `    keep(${p.headSnake})`];
+    if (isLove) return [`heart.emit(${p.headSnake}, target=you)`];
+    if (isNight) return [`await ${m.fnSnake}(${m.argsSnake})`];
+    if (p.isNegated) return [`assert ${m.fnSnake}(${m.argsSnake})`];
+    if (p.clauses) return [`${p.clauses[0].fnSnake}(${p.clauses[0].argsSnake})`, `${p.clauses[1].fnSnake}(${p.clauses[1].argsSnake})`];
     const pyFallbacks = [
-      [`state["${kw}"] = True`],
-      [`yield feel("${shortText}")`],
-      [`assert "${kw}" in heart`],
+      [`state[${p.headSnake}] = ${m.fnSnake}(${m.argsSnake})`],
+      [`yield ${m.fnSnake}(${m.argsSnake})`],
+      [`assert ${m.fnSnake}(${m.argsSnake})`],
     ];
     return pyFallbacks[index % pyFallbacks.length];
   }
 
   if (language === 'cpp') {
-    if (isHurt) return [`throw HeartbreakError("${shortText}");`];
+    if (isComm) return [`phone.on_ring([&] { ${m.fnSnake}(${m.argsSnake}); });`];
+    if (isHurt) return [`throw HeartbreakError(${m.argsSnake});`];
     if (isGone) return [`if (you == nullptr) return;`];
     if (isWaiting) return [`while (waiting) { std::this_thread::yield(); }`];
-    if (isMemory) return [`auto mem = cache.find("${kw}");`];
-    if (isForever) return [`for (;;) { hold_on("${kw}"); }`];
-    if (isLove) return [`heart.push_back("${kw}");`];
-    if (isNight) return [`night::dream("${kw}");`];
-    return [`std::optional<Feeling> ${kw} = true;`];
+    if (isMemory) return [`auto mem = cache.find(${p.headSnake});`];
+    if (isForever) return [`for (;;) { hold_on(${p.headSnake}); }`];
+    if (isLove) return [`heart.push_back(${p.headSnake});`];
+    if (isNight) return [`night::${m.fnSnake}(${m.argsSnake});`];
+    if (p.isNegated) return [`if (${m.fnSnake}(${m.argsSnake})) return;`];
+    return [`auto ${p.headSnake} = ${m.fnSnake}(${m.argsSnake});`];
   }
 
   if (language === 'rust') {
-    if (isHurt) return [`Err("${shortText}")?;`];
+    if (isComm) return [`tone.on_beep(|| ${m.fnSnake}(${m.argsSnake}));`];
+    if (isHurt) return [`Err(${p.pascal}Error(${m.argsSnake}))?;`];
     if (isGone) return [`drop(us); // moved away`];
     if (isWaiting) return [`loop { if let Some(u) = wait().await { break; } }`];
-    if (isMemory) return [`let _ = memory.borrow("${kw}");`];
-    if (isForever) return [`const PROMISE: &str = "${kw}";`];
-    if (isLove) return [`heart.send(Signal::Love("${kw}")).ok();`];
-    if (isNight) return [`sleep_until(midnight("${kw}")).await;`];
-    return [`let ${kw} = Some("${shortText}");`];
+    if (isMemory) return [`let _ = memory.borrow(${p.headSnake});`];
+    if (isForever) return [`const PROMISE: State = State::${p.pascal};`];
+    if (isLove) return [`heart.send(Signal::${p.pascal}).ok();`];
+    if (isNight) return [`sleep_until(midnight(${p.headSnake})).await;`];
+    if (p.isNegated) return [`assert!(${m.fnSnake}(${m.argsSnake}));`];
+    return [`let ${p.headSnake} = Some(${m.fnSnake}(${m.argsSnake}));`];
   }
 
   if (language === 'go') {
-    if (isHurt) return [`return errors.New("${shortText}")`];
+    if (isComm) return [`tone.OnReady(func() { ${m.fnCamel}(${m.argsCamel}) })`];
+    if (isHurt) return [`return fmt.Errorf("%v", ${m.fnCamel}(${m.argsCamel}))`];
     if (isGone) return [`close(usCh) // disconnected`];
     if (isWaiting) return [`for range waiting { <-youCh }`];
-    if (isMemory) return [`mem := recall("${kw}")`];
-    if (isForever) return [`for { keepAlive("${kw}") }`];
-    if (isLove) return [`heart <- "${kw}"`];
-    if (isNight) return [`go dream("${kw}")`];
-    return [`log.Printf("${kw}: %s", "${shortText}")`];
+    if (isMemory) return [`mem := recall(${p.headCamel})`];
+    if (isForever) return [`for { keepAlive(${p.headCamel}) }`];
+    if (isLove) return [`heart <- ${p.headCamel}`];
+    if (isNight) return [`go ${m.fnCamel}(${m.argsCamel})`];
+    if (p.isNegated) return [`if ${m.fnCamel}(${m.argsCamel}) { return nil }`];
+    return [`${p.headCamel} := ${m.fnCamel}(${m.argsCamel})`];
   }
 
   if (language === 'bash') {
-    if (isHurt) return [`git revert --hard us # ${shortText}`];
-    if (isGone) return [`ping -c 1 you.local || echo "unreachable"`];
+    if (isComm) return [`$ ${m.kebabCmd} ${m.kebabArg} --at tone`];
+    if (isHurt) return [`git revert --hard ${p.headSnake}`];
+    if (isGone) return [`ping -c 1 you.local || echo unreachable`];
     if (isWaiting) return [`until [ -f ./you ]; do sleep 1; done`];
-    if (isMemory) return [`grep -rn "${kw}" ~/.memories/`];
-    if (isForever) return [`while true; do echo "${kw}"; done`];
-    if (isLove) return [`export HEART="${kw}"`];
-    if (isNight) return [`at 03:00 <<< "dream ${kw}"`];
-    return [`echo "${shortText}" >> ~/journal.log`];
+    if (isMemory) return [`grep -rn ${kw} ~/.memories/`];
+    if (isForever) return [`while true; do keep ${p.headSnake}; done`];
+    if (isLove) return [`export HEART=${p.headSnake}`];
+    if (isNight) return [`at 03:00 <<< "${m.kebabCmd} ${m.kebabArg}"`];
+    return [`$ ${m.kebabCmd} ${m.kebabArg}`];
   }
 
+  if (isComm) {
+    return [`onTone(() => ${m.fnCamel}(${m.argsCamel}));`];
+  }
   if (isHurt) {
-    return [`try { moveOn(); }`, `catch (err) { throw new PainError("${kw}"); }`];
+    return [`try { moveOn(); }`, `catch (err) { throw new PainError(${p.headCamel}); }`];
   }
   if (isGone) {
     return [`if (you.status === "gone") {`, `  return null;`, `}`];
@@ -265,20 +546,27 @@ function buildRuleBasedMetaphor(
     return [`const ${kw} = memory.recall(you);`];
   }
   if (isForever) {
-    return [`while (true) {`, `  holdOn("${kw}");`, `}`];
+    return [`while (true) {`, `  holdOn(${p.headCamel});`, `}`];
   }
   if (isLove) {
-    return [`heart.emit("love", { target: "${kw}" });`];
+    return [`heart.emit(Signal.Love, { target: ${p.headCamel} });`];
   }
   if (isNight) {
-    return [`setTimeout(() => dreamOf("${kw}"), 0x0300);`];
+    return [`await ${m.fnCamel}(${m.argsCamel});`];
+  }
+  if (p.isNegated) {
+    return [`if (${m.fnCamel}(${m.argsCamel})) {`, `  return false;`, `}`];
+  }
+  if (p.clauses) {
+    const [a, b] = p.clauses;
+    return [`${a.fnCamel}(${a.argsCamel}).then(() => ${b.fnCamel}(${b.argsCamel}));`];
   }
 
   const tsFallbacks = [
-    [`const ${kw} = await feel("${shortText}");`],
-    [`if (heart.has("${kw}")) pulse();`],
-    [`yield { mood: "${kw}", echo: true };`],
-    [`state.commit("${kw}");`],
+    [`const ${p.headCamel} = await ${m.fnCamel}(${m.argsCamel});`],
+    [`if (ready) ${m.fnCamel}(${m.argsCamel});`],
+    [`yield ${m.fnCamel}(${m.argsCamel});`],
+    [`state.commit(${m.fnCamel}(${m.argsCamel}));`],
   ];
   return tsFallbacks[index % tsFallbacks.length];
 }

@@ -57,6 +57,60 @@ describe('codeify.ts', () => {
     }
   });
 
+  it('generates varied code syntax (not all quoted string wrappers) across pure, hybrid, and metaphor modes', async () => {
+    const lazySong = [
+      { startSec: 8.9, endSec: 14.11, text: "Today, I don't feel like doing anything" },
+      { startSec: 14.11, endSec: 19.32, text: 'I just wanna lay in my bed' },
+      { startSec: 19.32, endSec: 22.42, text: "Don't feel like picking up my phone" },
+      { startSec: 22.42, endSec: 24.9, text: 'So leave a message at the tone' },
+      { startSec: 24.9, endSec: 29.79, text: "'Cause today, I swear I'm not doing anything" },
+      { startSec: 29.79, endSec: 33.26, text: "Uh, I'm gonna kick my feet up then stare at the fan" },
+      { startSec: 33.26, endSec: 36.18, text: 'Turn the TV on, throw my hand in my pants' },
+    ];
+
+    for (const mode of ['pure', 'hybrid', 'metaphor']) {
+      const res = await codeifyLyrics(lazySong, {
+        mode,
+        language: 'ts',
+        visualStyle: 'vscode',
+        disableAi: true,
+      });
+      const fullStringLines = res.cues.filter((c) => {
+        const joined = c.codeLines.join('\n');
+        return joined.includes(`"${c.originalLyric}"`);
+      }).length;
+      assert.ok(
+        fullStringLines <= Math.ceil(lazySong.length * 0.35),
+        `mode=${mode} has too many full-string wrappers (${fullStringLines}/${lazySong.length})`,
+      );
+    }
+
+    // In pure mode, verify 100% of lyric words are preserved (none dropped/truncated)
+    for (const lang of ['py', 'ts', 'rust', 'go', 'cpp', 'bash']) {
+      const pureRes = await codeifyLyrics(lazySong, {
+        mode: 'pure',
+        language: lang,
+        visualStyle: lang === 'bash' ? 'terminal' : 'vscode',
+        disableAi: true,
+      });
+      for (const cue of pureRes.cues) {
+        const words = cue.originalLyric
+          .toLowerCase()
+          .replace(/['’`]/g, '')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .split(/\s+/)
+          .filter(Boolean);
+        const flatCode = cue.codeLines.join(' ').toLowerCase().replace(/[^a-z0-9]/g, '');
+        for (const w of words) {
+          assert.ok(
+            flatCode.includes(w),
+            `[${lang}] missing word "${w}" from "${cue.originalLyric}" in: ${cue.codeLines.join(' | ')}`,
+          );
+        }
+      }
+    }
+  });
+
   it('regenerates a single cue with codeifySingleCue without comments or with comments', async () => {
     const lyric = { startSec: 1, endSec: 4, text: 'Tonight I dream of you' };
     const pureCue = await codeifySingleCue(lyric, 0, {
@@ -68,7 +122,7 @@ describe('codeify.ts', () => {
       variantOffset: 1,
     });
     assert.equal(pureCue.cue.codeLines[0].startsWith('//'), false);
-    assert.ok(pureCue.cue.codeLines[0].includes('Tonight I dream of you'));
+    assert.match(pureCue.cue.codeLines.join(' ').toLowerCase(), /tonight|dream/);
 
     const commentCue = await codeifySingleCue(lyric, 0, {
       mode: 'hybrid',

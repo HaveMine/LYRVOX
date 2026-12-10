@@ -777,7 +777,15 @@ const LyricCodeScene: React.FC<
                   willChange: 'transform',
                 }}
               >
-                {flattened.map((item, idx) => {
+                {(() => {
+                  let nonEmptyCounter = 0;
+                  const contentIndex = flattened.map((fItem) => {
+                    if (fItem.line.raw.length > 0) nonEmptyCounter++;
+                    return nonEmptyCounter;
+                  });
+                  const activeContentIdx = contentIndex[activeLineIdx] ?? 0;
+
+                  return flattened.map((item, idx) => {
                   const isFuture = frame < item.lineStartFrame;
                   const isActiveCue =
                     item.isHeader || item.cueId === activeCueId;
@@ -795,27 +803,29 @@ const LyricCodeScene: React.FC<
                           prefixLen: item.prefixLen,
                         });
 
-                  const lineDistance = Math.abs(idx - activeLineIdx);
+                  const nonEmptyDist = Math.abs((contentIndex[idx] ?? 0) - activeContentIdx);
                   const dofBlur = isCinematic3d
-                    ? lineDistance === 0
+                    ? nonEmptyDist === 0 || isActiveCue
                       ? 0
-                      : lineDistance === 1
-                        ? 1.15 * cameraRig.engagement
-                        : lineDistance === 2
-                          ? 2.7 * cameraRig.engagement
-                          : 4.5 * cameraRig.engagement
+                      : nonEmptyDist === 1
+                        ? 0.35 * cameraRig.engagement
+                        : nonEmptyDist === 2
+                          ? 0.8 * cameraRig.engagement
+                          : 1.3 * cameraRig.engagement
                     : 0;
                   const lineOpacity = isCinematic3d
-                    ? lineDistance === 0
+                    ? nonEmptyDist === 0
                       ? 1
-                      : lineDistance === 1
-                        ? 1 - 0.28 * cameraRig.engagement
-                        : lineDistance === 2
-                          ? 1 - 0.56 * cameraRig.engagement
-                          : Math.max(0.22, (isActiveCue ? 1 : 0.46) - 0.32 * cameraRig.engagement)
+                      : isActiveCue
+                        ? 0.9
+                        : nonEmptyDist === 1
+                          ? 1 - 0.18 * cameraRig.engagement
+                          : nonEmptyDist === 2
+                            ? 1 - 0.36 * cameraRig.engagement
+                            : Math.max(0.42, 1 - 0.54 * cameraRig.engagement)
                     : isActiveCue
                       ? 1
-                      : 0.46;
+                      : 0.58;
 
                   return (
                     <CodeLine
@@ -837,7 +847,8 @@ const LyricCodeScene: React.FC<
                       dimOpacity={lineOpacity}
                     />
                   );
-                })}
+                });
+                })()}
               </div>
 
               {visualStyle === 'terminal' && (

@@ -1,1 +1,2649 @@
-{}
+{
+  "title": "The Lazy Song",
+  "artist": "Bruno Mars",
+  "fileName": "the_lazy_song.py",
+  "audioFileName": "track.mp3",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 11948,
+  "themeName": "tokyo-night",
+  "theme": {
+    "name": "tokyo-night",
+    "shikiTheme": "tokyo-night",
+    "label": "Tokyo Night",
+    "bg": "#0f1018",
+    "bgAccent": "#1a1b26",
+    "editorBg": "#1a1b26",
+    "chromeBg": "#16161e",
+    "sidebarBg": "#13141c",
+    "border": "#292e42",
+    "fg": "#c0caf5",
+    "muted": "#565f89",
+    "accent": "#7aa2f7",
+    "glow": "rgba(122, 162, 247, 0.35)",
+    "error": "#f7768e",
+    "success": "#9ece6a",
+    "warning": "#e0af68",
+    "lineNumber": "#3b4261",
+    "activeLineBg": "rgba(122, 162, 247, 0.08)"
+  },
+  "visualStyle": "vscode",
+  "cameraMode": "cinematic-3d",
+  "mode": "pure",
+  "language": "py",
+  "engineLabel": "Pure Syntax",
+  "showAlbumArt": false,
+  "cues": [
+    {
+      "id": 0,
+      "startSec": 8.9,
+      "endSec": 14.11,
+      "originalLyric": "Today, I don't feel like doing anything",
+      "codeText": "today = \"Today, I don't feel like doing anything\"",
+      "lines": [
+        {
+          "raw": "today = \"Today, I don't feel like doing anything\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "today ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Today, I don't feel like doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 1,
+      "startSec": 14.11,
+      "endSec": 19.32,
+      "originalLyric": "I just wanna lay in my bed",
+      "codeText": "await sing(\"I just wanna lay in my bed\")",
+      "lines": [
+        {
+          "raw": "await sing(\"I just wanna lay in my bed\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "await",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "sing",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I just wanna lay in my bed",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 2,
+      "startSec": 19.32,
+      "endSec": 22.42,
+      "originalLyric": "Don't feel like picking up my phone",
+      "codeText": "if heart.beats:\n    echo(\"Don't feel like picking up my phone\")",
+      "lines": [
+        {
+          "raw": "if heart.beats:",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " heart",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "beats",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ":",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        },
+        {
+          "raw": "    echo(\"Don't feel like picking up my phone\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "    ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "echo",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Don't feel like picking up my phone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 3,
+      "startSec": 22.42,
+      "endSec": 24.9,
+      "originalLyric": "So leave a message at the tone",
+      "codeText": "yield \"So leave a message at the tone\"",
+      "lines": [
+        {
+          "raw": "yield \"So leave a message at the tone\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "yield",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "So leave a message at the tone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 4,
+      "startSec": 24.9,
+      "endSec": 29.79,
+      "originalLyric": "'Cause today, I swear I'm not doing anything",
+      "codeText": "memory.append(\"'Cause today, I swear I'm not doing anything\")",
+      "lines": [
+        {
+          "raw": "memory.append(\"'Cause today, I swear I'm not doing anything\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "memory",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "append",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "'Cause today, I swear I'm not doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 5,
+      "startSec": 29.79,
+      "endSec": 33.26,
+      "originalLyric": "Uh, I'm gonna kick my feet up then stare at the fan",
+      "codeText": "return \"Uh, I'm gonna kick my feet up then stare at the fan\"",
+      "lines": [
+        {
+          "raw": "return \"Uh, I'm gonna kick my feet up then stare at the fan\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "return",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Uh, I'm gonna kick my feet up then stare at the fan",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 6,
+      "startSec": 33.26,
+      "endSec": 36.16,
+      "originalLyric": "Turn the TV on, throw my hand in my pants",
+      "codeText": "print(\"Turn the TV on, throw my hand in my pants\")",
+      "lines": [
+        {
+          "raw": "print(\"Turn the TV on, throw my hand in my pants\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "print",
+              "color": "#0DB9D7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Turn the TV on, throw my hand in my pants",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 7,
+      "startSec": 36.16,
+      "endSec": 41.24,
+      "originalLyric": "Nobody's gon' tell me, I can't, nah",
+      "codeText": "nobody = \"Nobody's gon' tell me, I can't, nah\"",
+      "lines": [
+        {
+          "raw": "nobody = \"Nobody's gon' tell me, I can't, nah\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "nobody ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Nobody's gon' tell me, I can't, nah",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 8,
+      "startSec": 41.24,
+      "endSec": 44.31,
+      "originalLyric": "I'll be lounging on the couch, just chilling in my Snuggie",
+      "codeText": "await sing(\"I'll be lounging on the couch, just chilling in my Snuggie\")",
+      "lines": [
+        {
+          "raw": "await sing(\"I'll be lounging on the couch, just chilling in my Snuggie\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "await",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "sing",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I'll be lounging on the couch, just chilling in my Snuggie",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 9,
+      "startSec": 44.31,
+      "endSec": 47.27,
+      "originalLyric": "Click to MTV, so they can teach me how to dougie",
+      "codeText": "if heart.beats:\n    echo(\"Click to MTV, so they can teach me how to dougie\")",
+      "lines": [
+        {
+          "raw": "if heart.beats:",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " heart",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "beats",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ":",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        },
+        {
+          "raw": "    echo(\"Click to MTV, so they can teach me how to dougie\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "    ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "echo",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Click to MTV, so they can teach me how to dougie",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 10,
+      "startSec": 47.27,
+      "endSec": 51.81,
+      "originalLyric": "'Cause in my castle, I'm the freaking man",
+      "codeText": "yield \"'Cause in my castle, I'm the freaking man\"",
+      "lines": [
+        {
+          "raw": "yield \"'Cause in my castle, I'm the freaking man\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "yield",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "'Cause in my castle, I'm the freaking man",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 11,
+      "startSec": 51.81,
+      "endSec": 55.22,
+      "originalLyric": "Oh-oh, yes, I said it, I said it",
+      "codeText": "memory.append(\"Oh-oh, yes, I said it, I said it\")",
+      "lines": [
+        {
+          "raw": "memory.append(\"Oh-oh, yes, I said it, I said it\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "memory",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "append",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Oh-oh, yes, I said it, I said it",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 12,
+      "startSec": 55.22,
+      "endSec": 57.84,
+      "originalLyric": "I said it 'cause I can",
+      "codeText": "return \"I said it 'cause I can\"",
+      "lines": [
+        {
+          "raw": "return \"I said it 'cause I can\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "return",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I said it 'cause I can",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 13,
+      "startSec": 57.84,
+      "endSec": 63.44,
+      "originalLyric": "Today, I don't feel like doing anything",
+      "codeText": "print(\"Today, I don't feel like doing anything\")",
+      "lines": [
+        {
+          "raw": "print(\"Today, I don't feel like doing anything\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "print",
+              "color": "#0DB9D7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Today, I don't feel like doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 14,
+      "startSec": 63.44,
+      "endSec": 68.52,
+      "originalLyric": "I just wanna lay in my bed",
+      "codeText": "wanna = \"I just wanna lay in my bed\"",
+      "lines": [
+        {
+          "raw": "wanna = \"I just wanna lay in my bed\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "wanna ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I just wanna lay in my bed",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 15,
+      "startSec": 68.52,
+      "endSec": 71.56,
+      "originalLyric": "Don't feel like picking up my phone",
+      "codeText": "await sing(\"Don't feel like picking up my phone\")",
+      "lines": [
+        {
+          "raw": "await sing(\"Don't feel like picking up my phone\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "await",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "sing",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Don't feel like picking up my phone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 16,
+      "startSec": 71.56,
+      "endSec": 74.28,
+      "originalLyric": "So leave a message at the tone",
+      "codeText": "if heart.beats:\n    echo(\"So leave a message at the tone\")",
+      "lines": [
+        {
+          "raw": "if heart.beats:",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " heart",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "beats",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ":",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        },
+        {
+          "raw": "    echo(\"So leave a message at the tone\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "    ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "echo",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "So leave a message at the tone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 17,
+      "startSec": 74.28,
+      "endSec": 78.53,
+      "originalLyric": "'Cause today, I swear I'm not doing anything",
+      "codeText": "yield \"'Cause today, I swear I'm not doing anything\"",
+      "lines": [
+        {
+          "raw": "yield \"'Cause today, I swear I'm not doing anything\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "yield",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "'Cause today, I swear I'm not doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 18,
+      "startSec": 78.53,
+      "endSec": 84.66,
+      "originalLyric": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+      "codeText": "memory.append(\"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\")",
+      "lines": [
+        {
+          "raw": "memory.append(\"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "memory",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "append",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 19,
+      "startSec": 84.66,
+      "endSec": 90.55,
+      "originalLyric": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+      "codeText": "return \"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\"",
+      "lines": [
+        {
+          "raw": "return \"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "return",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 20,
+      "startSec": 90.55,
+      "endSec": 93.59,
+      "originalLyric": "Tomorrow, I'll wake up, do some P90X",
+      "codeText": "print(\"Tomorrow, I'll wake up, do some P90X\")",
+      "lines": [
+        {
+          "raw": "print(\"Tomorrow, I'll wake up, do some P90X\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "print",
+              "color": "#0DB9D7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Tomorrow, I'll wake up, do some P90X",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 21,
+      "startSec": 93.59,
+      "endSec": 96.52,
+      "originalLyric": "Meet a really nice girl, have some really nice sex",
+      "codeText": "meet = \"Meet a really nice girl, have some really nice sex\"",
+      "lines": [
+        {
+          "raw": "meet = \"Meet a really nice girl, have some really nice sex\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "meet ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Meet a really nice girl, have some really nice sex",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 22,
+      "startSec": 96.52,
+      "endSec": 100.06,
+      "originalLyric": "And she's gonna scream out, \"This is great\"",
+      "codeText": "await sing(\"And she's gonna scream out, \\\"This is great\\\"\")",
+      "lines": [
+        {
+          "raw": "await sing(\"And she's gonna scream out, \\\"This is great\\\"\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "await",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "sing",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "And she's gonna scream out, ",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\\\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "This is great",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\\\"\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 23,
+      "startSec": 100.06,
+      "endSec": 101.77,
+      "originalLyric": "(Oh, my God, this is great) yeah",
+      "codeText": "if heart.beats:\n    echo(\"(Oh, my God, this is great) yeah\")",
+      "lines": [
+        {
+          "raw": "if heart.beats:",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " heart",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "beats",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ":",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        },
+        {
+          "raw": "    echo(\"(Oh, my God, this is great) yeah\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "    ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "echo",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "(Oh, my God, this is great) yeah",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 24,
+      "startSec": 101.77,
+      "endSec": 104.65,
+      "originalLyric": "I might mess around and get my college degree",
+      "codeText": "yield \"I might mess around and get my college degree\"",
+      "lines": [
+        {
+          "raw": "yield \"I might mess around and get my college degree\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "yield",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I might mess around and get my college degree",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 25,
+      "startSec": 104.65,
+      "endSec": 107.36,
+      "originalLyric": "I bet my old man will be so proud of me",
+      "codeText": "memory.append(\"I bet my old man will be so proud of me\")",
+      "lines": [
+        {
+          "raw": "memory.append(\"I bet my old man will be so proud of me\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "memory",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "append",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I bet my old man will be so proud of me",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 26,
+      "startSec": 107.36,
+      "endSec": 111.8,
+      "originalLyric": "But sorry, pops, you'll just have to wait",
+      "codeText": "raise HeartError(\"But sorry, pops, you'll just have to wait\")",
+      "lines": [
+        {
+          "raw": "raise HeartError(\"But sorry, pops, you'll just have to wait\")",
+          "isComment": false,
+          "kind": "error",
+          "tokens": [
+            {
+              "content": "raise",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "HeartError",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "But sorry, pops, you'll just have to wait",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "error"
+    },
+    {
+      "id": 27,
+      "startSec": 111.8,
+      "endSec": 115.47,
+      "originalLyric": "Oh-oh-oh, yes, I said it, I said it",
+      "codeText": "print(\"Oh-oh-oh, yes, I said it, I said it\")",
+      "lines": [
+        {
+          "raw": "print(\"Oh-oh-oh, yes, I said it, I said it\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "print",
+              "color": "#0DB9D7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Oh-oh-oh, yes, I said it, I said it",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 28,
+      "startSec": 115.47,
+      "endSec": 117.93,
+      "originalLyric": "I said it 'cause I can",
+      "codeText": "said = \"I said it 'cause I can\"",
+      "lines": [
+        {
+          "raw": "said = \"I said it 'cause I can\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "said ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I said it 'cause I can",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 29,
+      "startSec": 117.93,
+      "endSec": 123.3,
+      "originalLyric": "Today, I don't feel like doing anything",
+      "codeText": "await sing(\"Today, I don't feel like doing anything\")",
+      "lines": [
+        {
+          "raw": "await sing(\"Today, I don't feel like doing anything\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "await",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "sing",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Today, I don't feel like doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 30,
+      "startSec": 123.3,
+      "endSec": 128.98,
+      "originalLyric": "I just wanna lay in my bed",
+      "codeText": "if heart.beats:\n    echo(\"I just wanna lay in my bed\")",
+      "lines": [
+        {
+          "raw": "if heart.beats:",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " heart",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "beats",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ":",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        },
+        {
+          "raw": "    echo(\"I just wanna lay in my bed\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "    ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "echo",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I just wanna lay in my bed",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 31,
+      "startSec": 128.98,
+      "endSec": 132.35,
+      "originalLyric": "Don't feel like picking up my phone",
+      "codeText": "yield \"Don't feel like picking up my phone\"",
+      "lines": [
+        {
+          "raw": "yield \"Don't feel like picking up my phone\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "yield",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Don't feel like picking up my phone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 32,
+      "startSec": 132.35,
+      "endSec": 134.52,
+      "originalLyric": "So leave a message at the tone",
+      "codeText": "memory.append(\"So leave a message at the tone\")",
+      "lines": [
+        {
+          "raw": "memory.append(\"So leave a message at the tone\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "memory",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "append",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "So leave a message at the tone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 33,
+      "startSec": 134.52,
+      "endSec": 138.9,
+      "originalLyric": "'Cause today, I swear I'm not doing anything",
+      "codeText": "return \"'Cause today, I swear I'm not doing anything\"",
+      "lines": [
+        {
+          "raw": "return \"'Cause today, I swear I'm not doing anything\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "return",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "'Cause today, I swear I'm not doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 34,
+      "startSec": 138.9,
+      "endSec": 142.55,
+      "originalLyric": "No, I ain't gonna comb my hair",
+      "codeText": "print(\"No, I ain't gonna comb my hair\")",
+      "lines": [
+        {
+          "raw": "print(\"No, I ain't gonna comb my hair\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "print",
+              "color": "#0DB9D7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "No, I ain't gonna comb my hair",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 35,
+      "startSec": 142.55,
+      "endSec": 145.51,
+      "originalLyric": "'Cause I ain't going anywhere",
+      "codeText": "cause = \"'Cause I ain't going anywhere\"",
+      "lines": [
+        {
+          "raw": "cause = \"'Cause I ain't going anywhere\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "cause ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "'Cause I ain't going anywhere",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 36,
+      "startSec": 145.51,
+      "endSec": 150.77,
+      "originalLyric": "No, no, no, no, no, no, no, no, no, oh",
+      "codeText": "await sing(\"No, no, no, no, no, no, no, no, no, oh\")",
+      "lines": [
+        {
+          "raw": "await sing(\"No, no, no, no, no, no, no, no, no, oh\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "await",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "sing",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "No, no, no, no, no, no, no, no, no, oh",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 37,
+      "startSec": 150.77,
+      "endSec": 153.51,
+      "originalLyric": "I'll just strut in my birthday suit",
+      "codeText": "if heart.beats:\n    echo(\"I'll just strut in my birthday suit\")",
+      "lines": [
+        {
+          "raw": "if heart.beats:",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " heart",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "beats",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ":",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        },
+        {
+          "raw": "    echo(\"I'll just strut in my birthday suit\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "    ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "echo",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I'll just strut in my birthday suit",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 38,
+      "startSec": 153.51,
+      "endSec": 156.56,
+      "originalLyric": "And let everything hang loose",
+      "codeText": "yield \"And let everything hang loose\"",
+      "lines": [
+        {
+          "raw": "yield \"And let everything hang loose\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "yield",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "And let everything hang loose",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 39,
+      "startSec": 156.56,
+      "endSec": 161.08,
+      "originalLyric": "Yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah",
+      "codeText": "memory.append(\"Yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah\")",
+      "lines": [
+        {
+          "raw": "memory.append(\"Yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "memory",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "append",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah, yeah",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 40,
+      "startSec": 161.08,
+      "endSec": 167.49,
+      "originalLyric": "Oh-oh-oh, today, I don't feel like doing anything",
+      "codeText": "return \"Oh-oh-oh, today, I don't feel like doing anything\"",
+      "lines": [
+        {
+          "raw": "return \"Oh-oh-oh, today, I don't feel like doing anything\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "return",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Oh-oh-oh, today, I don't feel like doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 41,
+      "startSec": 167.49,
+      "endSec": 172.97,
+      "originalLyric": "I just wanna lay in my bed",
+      "codeText": "print(\"I just wanna lay in my bed\")",
+      "lines": [
+        {
+          "raw": "print(\"I just wanna lay in my bed\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "print",
+              "color": "#0DB9D7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "I just wanna lay in my bed",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 42,
+      "startSec": 172.97,
+      "endSec": 175.8,
+      "originalLyric": "Don't feel like picking up my phone",
+      "codeText": "don = \"Don't feel like picking up my phone\"",
+      "lines": [
+        {
+          "raw": "don = \"Don't feel like picking up my phone\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "don ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "=",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Don't feel like picking up my phone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 43,
+      "startSec": 175.8,
+      "endSec": 178.63,
+      "originalLyric": "So leave a message at the tone",
+      "codeText": "await sing(\"So leave a message at the tone\")",
+      "lines": [
+        {
+          "raw": "await sing(\"So leave a message at the tone\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "await",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "sing",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "So leave a message at the tone",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 44,
+      "startSec": 178.63,
+      "endSec": 182.91,
+      "originalLyric": "'Cause today, I swear I'm not doing anything",
+      "codeText": "if heart.beats:\n    echo(\"'Cause today, I swear I'm not doing anything\")",
+      "lines": [
+        {
+          "raw": "if heart.beats:",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "if",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " heart",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "beats",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ":",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        },
+        {
+          "raw": "    echo(\"'Cause today, I swear I'm not doing anything\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "    ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "echo",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "'Cause today, I swear I'm not doing anything",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 45,
+      "startSec": 182.91,
+      "endSec": 188.41,
+      "originalLyric": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+      "codeText": "yield \"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\"",
+      "lines": [
+        {
+          "raw": "yield \"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "yield",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 46,
+      "startSec": 188.41,
+      "endSec": 193.98,
+      "originalLyric": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+      "codeText": "memory.append(\"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\")",
+      "lines": [
+        {
+          "raw": "memory.append(\"Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)\")",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "memory",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": ".",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "append",
+              "color": "#7AA2F7",
+              "fontStyle": 0
+            },
+            {
+              "content": "(",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Nothing at all (ooh-ooh-ooh, ooh-ooh-ooh, ooh-ooh-ooh)",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": ")",
+              "color": "#9ABDF5",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    },
+    {
+      "id": 47,
+      "startSec": 193.98,
+      "endSec": 198.48,
+      "originalLyric": "Nothing at all",
+      "codeText": "return \"Nothing at all\"",
+      "lines": [
+        {
+          "raw": "return \"Nothing at all\"",
+          "isComment": false,
+          "kind": "code",
+          "tokens": [
+            {
+              "content": "return",
+              "color": "#BB9AF7",
+              "fontStyle": 0
+            },
+            {
+              "content": " ",
+              "color": "#A9B1D6",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            },
+            {
+              "content": "Nothing at all",
+              "color": "#9ECE6A",
+              "fontStyle": 0
+            },
+            {
+              "content": "\"",
+              "color": "#89DDFF",
+              "fontStyle": 0
+            }
+          ]
+        }
+      ],
+      "emphasis": "normal"
+    }
+  ]
+}
