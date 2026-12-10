@@ -36,7 +36,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
   const isWin = process.platform === 'win32';
   const isMac = process.platform === 'darwin';
 
-  // 1. Node.js >= 20
   const nodeMajor = Number.parseInt(process.versions.node.split('.')[0] ?? '0', 10);
   checks.push({
     name: 'Node.js',
@@ -46,7 +45,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
     hint: nodeMajor >= 20 ? undefined : 'Install Node.js >= 20 (https://nodejs.org)',
   });
 
-  // 2. FFmpeg
   const ffmpeg = await probeCommandVersion('ffmpeg', ['-version']);
   checks.push({
     name: 'FFmpeg',
@@ -62,7 +60,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
           : 'Install via: sudo apt install ffmpeg (or sudo pacman -S ffmpeg)',
   });
 
-  // 3. FFprobe
   const ffprobe = await probeCommandVersion('ffprobe', ['-version']);
   checks.push({
     name: 'FFprobe',
@@ -72,7 +69,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
     hint: ffprobe.ok ? undefined : 'Bundled with FFmpeg — make sure FFmpeg bin folder is in PATH',
   });
 
-  // 4. Bundled local JetBrains Mono fonts
   const fontsDir = join(PROJECT_ROOT, 'assets', 'fonts');
   const expectedFonts = [
     'JetBrainsMono-Regular.woff2',
@@ -94,7 +90,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
         : 'Missing bundled fonts will fall back to system monospace fonts.',
   });
 
-  // 5. Remotion Chromium Shell
   const remotionChrome = findBundledBrowserExecutable();
   checks.push({
     name: 'Remotion Chromium Shell',
@@ -106,7 +101,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
       : 'Run "lyrvox demo" once with internet access to download & cache it.',
   });
 
-  // 6. C++ Build Tools (make & g++) for Whisper Local
   if (isWin) {
     checks.push({
       name: 'Whisper Local Toolchain',
@@ -135,7 +129,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
     });
   }
 
-  // 7. Whisper Local cached models (informational)
   const whisperDir = join(PROJECT_ROOT, '.whisper-cpp');
   if (existsSync(whisperDir)) {
     const models = readdirSync(whisperDir).filter((f) => f.startsWith('ggml-') && f.endsWith('.bin'));
@@ -150,7 +143,6 @@ export async function runDoctorChecks(ollamaUrl = 'http://127.0.0.1:11434'): Pro
     });
   }
 
-  // 8. Ollama CLI & Server
   const [ollamaCli, ollamaServer] = await Promise.all([
     probeCommandVersion('ollama', ['--version']),
     listOllamaModels(ollamaUrl),

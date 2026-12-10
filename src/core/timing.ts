@@ -84,14 +84,12 @@ export function scheduleCueLines(
   const maxAllowedPreRoll = Math.max(0, startSec - earliestStart);
   const actualPreRoll = Math.min(idealPreRoll, maxAllowedPreRoll);
 
-  // Even when cues are tight with no gap, keep syntax prefix super brisk
   const totalPreDuration =
     totalPreChars > 0
       ? Math.min(0.14 + actualPreRoll, Math.max(actualPreRoll, Math.min(0.14, totalPreChars * 0.008)))
       : actualPreRoll;
   const effectiveStartSec = Math.max(0.02, startSec - actualPreRoll);
 
-  // Count body characters (from lyric start to the end of the cue)
   let totalBodyChars = 0;
   for (let i = 0; i < rawLines.length; i++) {
     if (lyricLineIdx >= 0 && i < lyricLineIdx) continue;
@@ -111,7 +109,6 @@ export function scheduleCueLines(
   const lines: ScheduledLineTiming[] = [];
   let cursor = effectiveStartSec;
 
-  // 1. Pre-lyric wrapper lines (e.g. "if heart.beats:")
   if (lyricLineIdx > 0) {
     for (let i = 0; i < lyricLineIdx; i++) {
       const weight = Math.max(2, rawLines[i].length) / Math.max(1, totalPreChars);
@@ -127,7 +124,6 @@ export function scheduleCueLines(
     }
   }
 
-  // 2. Lyric line and subsequent lines
   const startIdx = lyricLineIdx >= 0 ? lyricLineIdx : 0;
   for (let i = startIdx; i < rawLines.length; i++) {
     const isLyricLine = i === lyricLineIdx && lyricOffset > 0;
@@ -188,6 +184,5 @@ export function computeVisibleChars(
     0,
     Math.min(1, (nowSec - lyricStartSec) / Math.max(0.01, endSec - lyricStartSec)),
   );
-  // Reveal the first lyric character right on the beat (nowSec >= lyricStartSec)
   return Math.min(totalLen, prefixLen + Math.max(1, Math.ceil(bodyLen * p)));
 }

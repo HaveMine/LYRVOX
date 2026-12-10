@@ -85,7 +85,6 @@ describe('codeify.ts', () => {
       );
     }
 
-    // In pure mode, verify 100% of lyric words are preserved (none dropped/truncated)
     for (const lang of ['py', 'ts', 'rust', 'go', 'cpp', 'bash']) {
       const pureRes = await codeifyLyrics(lazySong, {
         mode: 'pure',

@@ -175,9 +175,7 @@ async function captureViaCdp(chromeBin, targetUrl, outPng) {
       mobile: false,
     });
     await send('Page.navigate', { url: targetUrl });
-    // Wait for audio decode, waveform draw, fonts, and live preview
     await new Promise((r) => setTimeout(r, 2200));
-    // Seek preview to t=2.85s so active typing + 3D camera + waveform playhead look great
     await send('Runtime.evaluate', {
       expression: `(() => { const a = document.getElementById('audioEl'); if (a) a.currentTime = 2.85; })()`,
     });

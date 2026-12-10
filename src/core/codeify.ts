@@ -151,10 +151,6 @@ interface ParsedPhrase {
   clauses: [FormattedCall, FormattedCall] | null;
 }
 
-/**
- * Splits ALL lyric words into a function name + 1..3 argument identifiers
- * without dropping or truncating a single word.
- */
 function partitionWordsIntoCall(words: string[], fallbackFn = 'sing'): FormattedCall {
   if (words.length === 0) {
     return {
@@ -197,7 +193,6 @@ function partitionWordsIntoCall(words: string[], fallbackFn = 'sing'): Formatted
     };
   }
 
-  // 4+ words: choose clean 2-3 word function name, then group all remaining words into 1-3 readable args
   const fnLen = words.length <= 5 ? 2 : 3;
   const fnWords = words.slice(0, fnLen);
   const rest = words.slice(fnLen);
@@ -235,7 +230,6 @@ function parseLyricPhrase(text: string): ParsedPhrase {
     lower,
   );
 
-  // Split 2-clause lyrics cleanly on comma or "then" while keeping ALL words intact
   let clauses: [FormattedCall, FormattedCall] | null = null;
   const commaParts = text
     .split(/,\s+/)
