@@ -140,7 +140,7 @@ export function parseFilenameFallback(filePath: string): { artist: string; title
   };
 }
 
-async function getDurationWithFfprobe(filePath: string): Promise<number> {
+async function getDurationWithFfprobe(filePath: string): Promise<number | undefined> {
   try {
     const { stdout } = await execFileAsync('ffprobe', [
       '-v',
@@ -152,9 +152,9 @@ async function getDurationWithFfprobe(filePath: string): Promise<number> {
       filePath,
     ]);
     const parsed = Number.parseFloat(stdout.trim());
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 30;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
   } catch {
-    return 30;
+    return undefined;
   }
 }
 
@@ -194,8 +194,11 @@ export async function extractAudioMetadata(
   } catch {
   }
 
-  if (!durationSec || durationSec <= 0) {
-    durationSec = await getDurationWithFfprobe(filePath);
+  const ffprobeDuration = await getDurationWithFfprobe(filePath);
+  if (ffprobeDuration && ffprobeDuration > 0) {
+    durationSec = ffprobeDuration;
+  } else if (!durationSec || durationSec <= 0) {
+    durationSec = 30;
   }
 
   return {

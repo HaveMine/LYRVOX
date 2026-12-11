@@ -1168,7 +1168,7 @@
 
   <script type="module">
     import { LANGUAGE_META, slugifyFileName, THEME_PALETTES } from '/shared/core/themes.js';
-    import { computeVisibleChars, scheduleCueLines } from '/shared/core/timing.js';
+    import { computeVisibleChars, resolveCueEndSec, scheduleCueLines } from '/shared/core/timing.js';
     import { liveTokenizeCode } from '/shared/remotion/liveHighlight.js';
 
     const THEMES = THEME_PALETTES;
@@ -1268,6 +1268,26 @@
       scheduleAutosave();
     }
 
+    function sanitizeCueTimings(cues, maxDur) {
+      if (!Array.isArray(cues)) return false;
+      let changed = false;
+      for (let i = 0; i < cues.length; i++) {
+        const cue = cues[i];
+        const start = Math.max(0, Number(cue.startSec) || 0);
+        const curEnd = Number(cue.endSec) || 0;
+        if (curEnd <= start + 0.25) {
+          const nextStart = cues[i + 1] ? Number(cues[i + 1].startSec) : undefined;
+          let repaired = resolveCueEndSec(start, curEnd, nextStart);
+          if (Number.isFinite(maxDur) && maxDur > start + 0.6) {
+            repaired = Math.min(repaired, maxDur);
+          }
+          cue.endSec = Number(repaired.toFixed(2));
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
     function applySnapshotJson(jsonStr) {
       try {
         const snap = JSON.parse(jsonStr);
@@ -1284,7 +1304,10 @@
         if (snap.fps) state.fps = Number(snap.fps) === 30 ? 30 : 60;
         if (typeof snap.clipStartSec === 'number') state.clipStartSec = Math.max(0, snap.clipStartSec);
         if (typeof snap.clipEndSec === 'number') state.clipEndSec = Math.max(0, snap.clipEndSec);
-        if (Array.isArray(snap.cues)) state.cues = snap.cues;
+        if (Array.isArray(snap.cues)) {
+          state.cues = snap.cues;
+          sanitizeCueTimings(state.cues, state.durationSec);
+        }
         syncControlsFromState();
         applyThemeAndRatio();
         renderCuesList();
@@ -1885,10 +1908,14 @@
       let prevTypingEndSec = 0;
       state.cues.forEach((cue, cIdx) => {
         const subLines = (cue.codeText || '').split('\n');
+        const cueStart = Number(cue.startSec) || 0;
+        const nextCue = state.cues[cIdx + 1];
+        const nextCueStart = nextCue ? Number(nextCue.startSec) : undefined;
+        const cueEnd = resolveCueEndSec(cueStart, Number(cue.endSec) || 0, nextCueStart);
         const scheduled = scheduleCueLines(
           subLines,
-          Number(cue.startSec) || 0,
-          Number(cue.endSec) || ((Number(cue.startSec) || 0) + 2),
+          cueStart,
+          cueEnd,
           cue.originalLyric || '',
           prevTypingEndSec,
         );
@@ -1901,7 +1928,7 @@
             lyricStartSec: st.lyricStartSec,
             endSec: st.endSec,
             prefixLen: st.prefixLen,
-            cueEndSec: cue.endSec,
+            cueEndSec: cueEnd,
             cueIdx: cIdx,
             emphasis: cue.emphasis || 'normal',
             header: false,
@@ -1913,7 +1940,7 @@
           lyricStartSec: scheduled.effectiveStartSec,
           endSec: scheduled.effectiveStartSec + 0.05,
           prefixLen: 0,
-          cueEndSec: cue.endSec,
+          cueEndSec: cueEnd,
           cueIdx: cIdx,
           emphasis: cue.emphasis || 'normal',
           header: false,
@@ -1982,7 +2009,7 @@
         if (!l.header && t < l.startSec) return;
         const isActiveCue = l.header || l.cueIdx === activeCueIdx;
         const isActiveLine = !l.header && i === activeLineIdx;
-        const isPast = i < activeLineIdx || t >= (l.cueEndSec ?? l.endSec);
+        const isPast = i < activeLineIdx;
         const shownLen = l.header || isPast ? l.raw.length : computeVisibleChars(t, l.raw.length, l);
         if (isActiveLine) activeVisibleChars = shownLen;
 
@@ -2022,26 +2049,13 @@
         lastRenderedLinesHtml = html;
       }
 
-      const camLookT = !audioEl.paused ? t + 0.08 : t;
-      let camLineIdx = activeLineIdx;
-      let camVisibleChars = activeVisibleChars;
-      if (!audioEl.paused) {
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (!l.header && l.raw.length > 0 && camLookT >= l.startSec) {
-            camLineIdx = i;
-          }
-        }
-        const camLine = lines[camLineIdx];
-        if (camLine && !camLine.header) {
-          camVisibleChars = computeVisibleChars(camLookT, camLine.raw.length, camLine);
-        }
-      }
+      const camLineIdx = activeLineIdx;
+      const camVisibleChars = activeVisibleChars;
 
       const viewportH = $('ideViewport').clientHeight || 300;
       const lineH = 20;
       const targetScrollY = Math.max(0, camLineIdx * lineH - viewportH * 0.52);
-      const scrollAlpha = 1 - Math.exp(-dt * 14);
+      const scrollAlpha = 1 - Math.exp(-dt * 11);
       camState.scrollY += (targetScrollY - camState.scrollY) * scrollAlpha;
 
       const rig = $('previewCameraRig');
@@ -2083,8 +2097,8 @@
         const targetShiftX = frameW * 0.52 - cursorX;
         const targetShiftY = frameH * 0.5 - cursorY;
         const targetCharRatio = Math.min(1, camVisibleChars / 32);
-        const camAlpha = 1 - Math.exp(-dt * 11);
-        const engAlpha = 1 - Math.exp(-dt * 8);
+        const camAlpha = 1 - Math.exp(-dt * 9);
+        const engAlpha = 1 - Math.exp(-dt * 7);
         camState.shiftX += (targetShiftX - camState.shiftX) * camAlpha;
         camState.shiftY += (targetShiftY - camState.shiftY) * camAlpha;
         camState.scrollX += (targetScrollX - camState.scrollX) * camAlpha;
@@ -2195,6 +2209,7 @@
           state.ai = { ...state.ai, ...proj.ai };
         }
         state.cues = proj.cues;
+        sanitizeCueTimings(state.cues, state.durationSec);
         syncControlsFromState();
         applyThemeAndRatio();
         renderCuesList();
@@ -2341,6 +2356,7 @@
           body: JSON.stringify({
             title: state.title,
             artist: state.artist,
+            durationSec: Number.isFinite(audioEl.duration) && audioEl.duration > 1 ? audioEl.duration : state.durationSec,
             mode: state.mode,
             language: state.language,
             visualStyle: state.visualStyle,
@@ -2355,6 +2371,7 @@
         $('titleInput').value = state.title;
         $('artistInput').value = state.artist;
         state.cues = data.cues;
+        sanitizeCueTimings(state.cues, Number.isFinite(audioEl.duration) && audioEl.duration > 1 ? audioEl.duration : state.durationSec);
         tapSyncIndex = 0;
         applyThemeAndRatio();
         renderCuesList();
@@ -2421,6 +2438,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text,
+            durationSec: Number.isFinite(audioEl.duration) && audioEl.duration > 1 ? audioEl.duration : state.durationSec,
             mode: state.mode,
             language: state.language,
             visualStyle: state.visualStyle,
@@ -2791,6 +2809,24 @@
 
     $('closeRenderModalBtn').addEventListener('click', () => $('renderModal').classList.remove('open'));
 
+    audioEl.addEventListener('loadedmetadata', () => {
+      if (!Number.isFinite(audioEl.duration) || audioEl.duration <= 1) return;
+      const realDur = Number(audioEl.duration.toFixed(2));
+      const wasBroken = !state.durationSec || state.durationSec < 1 || Math.abs(state.durationSec - realDur) > 1.5;
+      if (wasBroken) {
+        state.durationSec = realDur;
+      }
+      if (!state.clipEndSec || state.clipEndSec < 1 || state.clipEndSec <= state.clipStartSec + 0.4 || state.clipEndSec > realDur + 0.5) {
+        state.clipEndSec = realDur;
+      }
+      const repaired = sanitizeCueTimings(state.cues, realDur);
+      updateClipUi();
+      if (repaired) {
+        renderCuesList();
+        scheduleAutosave();
+      }
+    });
+
     (async () => {
       let restoredAutosave = false;
       try {
@@ -2814,6 +2850,7 @@
             if (saved.ai && typeof saved.ai === 'object') state.ai = { ...state.ai, ...saved.ai };
             if (Array.isArray(saved.cues) && saved.cues.length > 0) {
               state.cues = saved.cues;
+              sanitizeCueTimings(state.cues);
               restoredAutosave = true;
             }
           }
@@ -2839,6 +2876,7 @@
         }
         if (Array.isArray(cfg.initialCues) && cfg.initialCues.length > 0) {
           state.cues = cfg.initialCues;
+          sanitizeCueTimings(state.cues, cfg.initialMeta?.durationSec);
           restoredAutosave = false;
         }
         if (cfg.hasAudio && cfg.initialMeta) {
@@ -2848,9 +2886,10 @@
           state.title = cfg.initialMeta.title;
           state.artist = cfg.initialMeta.artist;
           state.durationSec = cfg.initialMeta.durationSec;
-          if (!state.clipEndSec || state.clipEndSec > state.durationSec) {
+          if (!state.clipEndSec || state.clipEndSec < 1 || state.clipEndSec > state.durationSec) {
             state.clipEndSec = Number(state.durationSec.toFixed(2));
           }
+          sanitizeCueTimings(state.cues, state.durationSec);
           const audioUrl = `/api/audio?t=${Date.now()}`;
           audioEl.src = audioUrl;
           audioEl.load();

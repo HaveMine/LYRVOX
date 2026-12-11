@@ -40,9 +40,12 @@ export function parseLrc(content: string, totalDurationSec: number): LyricLine[]
 
   rawEntries.sort((a, b) => a.startSec - b.startSec);
 
+  const lastStart = rawEntries.length > 0 ? rawEntries[rawEntries.length - 1].startSec : 0;
+  const safeTotal = Math.max(totalDurationSec, lastStart + 3);
+
   return rawEntries.map((entry, idx) => {
     const nextStart = rawEntries[idx + 1]?.startSec;
-    const defaultEnd = Math.min(entry.startSec + 4.5, totalDurationSec);
+    const defaultEnd = Math.min(entry.startSec + 4.5, safeTotal);
     const endSec =
       nextStart !== undefined
         ? Math.max(entry.startSec + 0.6, Math.min(nextStart, entry.startSec + 8))
@@ -50,7 +53,7 @@ export function parseLrc(content: string, totalDurationSec: number): LyricLine[]
 
     return {
       startSec: entry.startSec,
-      endSec: Math.min(endSec, totalDurationSec),
+      endSec: Math.max(entry.startSec + 0.6, Math.min(endSec, safeTotal)),
       text: entry.text,
     };
   });

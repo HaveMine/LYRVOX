@@ -12,6 +12,25 @@ export interface ScheduledCueTiming {
   lines: ScheduledLineTiming[];
 }
 
+export function resolveCueEndSec(
+  startSec: number,
+  endSec: number,
+  nextStartSec?: number,
+): number {
+  const safeStart = Number.isFinite(startSec) ? Math.max(0, startSec) : 0;
+  if (Number.isFinite(endSec) && endSec > safeStart + 0.25) {
+    return endSec;
+  }
+  if (
+    nextStartSec !== undefined &&
+    Number.isFinite(nextStartSec) &&
+    nextStartSec > safeStart + 0.35
+  ) {
+    return Math.min(nextStartSec, safeStart + 8);
+  }
+  return safeStart + 2.5;
+}
+
 export function findLyricOffsetInLine(raw: string, originalLyric: string): number {
   const trimmed = raw.trim();
   if (!trimmed) return -1;
@@ -77,8 +96,8 @@ export function scheduleCueLines(
 
   const idealPreRoll =
     totalPreChars > 0
-      ? Math.min(0.45, Math.max(0.08, totalPreChars * 0.015))
-      : 0.05;
+      ? Math.min(0.18, Math.max(0.05, totalPreChars * 0.008))
+      : 0;
 
   const earliestStart = prevTypingEndSec > 0 ? prevTypingEndSec + 0.04 : 0.02;
   const maxAllowedPreRoll = Math.max(0, startSec - earliestStart);
@@ -86,8 +105,8 @@ export function scheduleCueLines(
 
   const totalPreDuration =
     totalPreChars > 0
-      ? Math.min(0.14 + actualPreRoll, Math.max(actualPreRoll, Math.min(0.14, totalPreChars * 0.008)))
-      : actualPreRoll;
+      ? Math.max(actualPreRoll, Math.min(0.12, totalPreChars * 0.008))
+      : 0;
   const effectiveStartSec = Math.max(0.02, startSec - actualPreRoll);
 
   let totalBodyChars = 0;
@@ -98,12 +117,13 @@ export function scheduleCueLines(
     totalBodyChars += bodyLen;
   }
 
-  const availableSec = Math.max(0.35, endSec - startSec);
-  const naturalBodySec = totalBodyChars / 26;
-  const maxWindow = rawLines.length > 1 ? 2.3 : 2.0;
+  const safeEndSec = resolveCueEndSec(startSec, endSec);
+  const availableSec = Math.max(0.45, safeEndSec - startSec);
+  const rhythmicBodySec = totalBodyChars / 14;
+  const maxWindow = rawLines.length > 1 ? 3.6 : 3.2;
   const bodyDurSec = Math.max(
-    0.32,
-    Math.min(availableSec * 0.72, Math.max(0.68, naturalBodySec), maxWindow),
+    0.45,
+    Math.min(availableSec * 0.78, Math.max(availableSec * 0.55, rhythmicBodySec), maxWindow),
   );
 
   const lines: ScheduledLineTiming[] = [];

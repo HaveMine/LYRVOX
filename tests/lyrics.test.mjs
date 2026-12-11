@@ -48,4 +48,21 @@ describe('lyrics.ts', () => {
     }
     assert.ok(lines[3].endSec <= 24);
   });
+
+  it('never clamps LRC endSec below startSec even when reported audio duration is tiny', () => {
+    const lrc = [
+      '[00:11.52]Mum-mum-mum-mah',
+      '[00:15.54]Mum-mum-mum-mah',
+      '[00:23.40]Mum-mum-mum-mah',
+      '[00:25.01]I wanna hold em like they do in Texas please',
+    ].join('\n');
+
+    const lines = parseLrc(lrc, 0.1);
+    assert.equal(lines.length, 4);
+    for (const line of lines) {
+      assert.ok(line.endSec > line.startSec + 0.5, `endSec (${line.endSec}) must exceed startSec (${line.startSec})`);
+    }
+    assert.equal(lines[0].endSec, 15.54);
+    assert.equal(lines[2].endSec, 25.01);
+  });
 });

@@ -30,6 +30,7 @@ import {
   slugifyFileName,
   THEME_PALETTES,
 } from '../core/themes.js';
+import { resolveCueEndSec } from '../core/timing.js';
 import type {
   AiProvider,
   AnimationMode,
@@ -429,16 +430,22 @@ export async function startWebStudioServer(options?: {
           {
             title: string;
             artist: string;
+            durationSec?: number;
             mode: AnimationMode;
             language: CodeLanguage;
             visualStyle: VisualStyle;
           } & AiRequestOptions
         >(req);
 
+        const resolvedDuration = Math.max(state.durationSec || 0, Number(body.durationSec) || 0) || 180;
+        if (resolvedDuration > state.durationSec) {
+          state.durationSec = resolvedDuration;
+        }
+
         const found = await fetchLyricsFromLrclib({
           title: body.title,
           artist: body.artist,
-          durationSec: state.durationSec || 180,
+          durationSec: resolvedDuration,
         });
 
         if (!found) {
@@ -538,13 +545,14 @@ export async function startWebStudioServer(options?: {
         const body = await readJsonBody<
           {
             text: string;
+            durationSec?: number;
             mode: AnimationMode;
             language: CodeLanguage;
             visualStyle: VisualStyle;
           } & AiRequestOptions
         >(req);
 
-        const dur = state.durationSec || 120;
+        const dur = Math.max(state.durationSec || 0, Number(body.durationSec) || 0) || 120;
         const hasTimestamps = /\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/.test(body.text);
         const lines: LyricLine[] = hasTimestamps
           ? parseLrc(body.text, dur)
@@ -778,13 +786,27 @@ export async function startWebStudioServer(options?: {
           await mkdir(tmpPublicDir, { recursive: true });
           await copyBundledFontsToPublic(tmpPublicDir);
 
+          if (state.durationSec < 1 && state.audioPath && existsSync(state.audioPath)) {
+            const reprobed = await extractAudioMetadata(state.audioPath);
+            if (reprobed.durationSec > state.durationSec) {
+              state.durationSec = reprobed.durationSec;
+            }
+          }
+
+          const sanitizedCues = body.cues.map((c, idx) => {
+            const start = Math.max(0, Number(c.startSec) || 0);
+            const nextStart = body.cues[idx + 1] ? Number(body.cues[idx + 1].startSec) : undefined;
+            const end = resolveCueEndSec(start, Number(c.endSec) || 0, nextStart);
+            return { ...c, startSec: start, endSec: end };
+          });
+
           const fullDuration = Math.max(
             3,
-            state.durationSec || Math.max(...body.cues.map((c) => c.endSec), 10),
+            state.durationSec || Math.max(...sanitizedCues.map((c) => c.endSec), 10),
           );
           const clipStart = Math.max(0, Math.min(fullDuration - 0.5, Number(body.clipStartSec) || 0));
           const rawEnd =
-            body.clipEndSec !== undefined && Number(body.clipEndSec) > clipStart
+            body.clipEndSec !== undefined && Number(body.clipEndSec) > clipStart + 0.4
               ? Math.min(fullDuration, Number(body.clipEndSec))
               : fullDuration;
           const clipEnd = Math.max(clipStart + 0.5, rawEnd);
@@ -815,20 +837,20 @@ export async function startWebStudioServer(options?: {
           const durationInFrames = Math.ceil(durationSec * fps);
 
           const filteredInputCues = isTrimmed
-            ? body.cues
-                .filter((c) => (Number(c.endSec) || 0) > clipStart + 0.05 && (Number(c.startSec) || 0) < clipEnd - 0.05)
+            ? sanitizedCues
+                .filter((c) => c.endSec > clipStart + 0.05 && c.startSec < clipEnd - 0.05)
                 .map((c) => {
-                  const s = Math.max(0, (Number(c.startSec) || 0) - clipStart);
-                  const e = Math.min(durationSec, Math.max(s + 0.35, (Number(c.endSec) || s + 1) - clipStart));
+                  const s = Math.max(0, c.startSec - clipStart);
+                  const e = Math.min(durationSec, Math.max(s + 0.35, c.endSec - clipStart));
                   return { ...c, startSec: s, endSec: e };
                 })
-            : body.cues;
+            : sanitizedCues;
 
           sendEvent({ type: 'status', message: `Highlighting syntax with Shiki (${theme.label})...` });
           const rawCues: RawCodeCue[] = filteredInputCues.map((c, idx) => ({
             id: idx,
-            startSec: Number(c.startSec) || 0,
-            endSec: Math.max((Number(c.startSec) || 0) + 0.5, Number(c.endSec) || 1),
+            startSec: c.startSec,
+            endSec: Math.max(c.startSec + 0.5, c.endSec),
             originalLyric: c.originalLyric || '',
             codeLines: (c.codeText || '').split('\n'),
             emphasis: c.emphasis ?? 'normal',

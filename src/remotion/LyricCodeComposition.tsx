@@ -14,7 +14,7 @@ import {
 import type { AudioData } from '@remotion/media-utils';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { getThemePalette, LANGUAGE_META } from '../core/themes.js';
-import { computeVisibleChars, scheduleCueLines } from '../core/timing.js';
+import { computeVisibleChars, resolveCueEndSec, scheduleCueLines } from '../core/timing.js';
 import type { LyricVideoProps, TokenizedLine } from '../core/types.js';
 import { AudioBars } from './components/AudioBars.js';
 import { CodeLine } from './components/CodeLine.js';
@@ -190,7 +190,9 @@ const LyricCodeScene: React.FC<
 
     let prevTypingEndSec = 0;
 
-    for (const cue of cues) {
+    for (let cueIdx = 0; cueIdx < cues.length; cueIdx++) {
+      const cue = cues[cueIdx];
+      const nextCue = cues[cueIdx + 1];
       const preTokenizedMatches =
         Array.isArray(cue.lines) &&
         cue.lines.length > 0 &&
@@ -201,17 +203,22 @@ const LyricCodeScene: React.FC<
         ? cue.lines!
         : liveTokenizeCode(cue.codeText ?? cue.originalLyric ?? '', language, theme, cue.emphasis);
 
+      const safeEndSec = resolveCueEndSec(cue.startSec, cue.endSec, nextCue?.startSec);
       const scheduled = scheduleCueLines(
         resolvedLines.map((l) => l.raw),
         cue.startSec,
-        cue.endSec,
+        safeEndSec,
         cue.originalLyric ?? '',
         prevTypingEndSec,
       );
       prevTypingEndSec = scheduled.typingEndSec;
 
       const cueStartFrame = Math.max(1, Math.round(scheduled.effectiveStartSec * fps));
-      const cueEndFrame = Math.max(cueStartFrame + 18, Math.round(cue.endSec * fps));
+      const cueEndFrame = Math.max(
+        cueStartFrame + 18,
+        Math.round(scheduled.typingEndSec * fps),
+        Math.round(safeEndSec * fps),
+      );
 
       for (let idxLine = 0; idxLine < resolvedLines.length; idxLine++) {
         const line = resolvedLines[idxLine];
@@ -395,7 +402,12 @@ const LyricCodeScene: React.FC<
           [1, 0],
           { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
         );
-      } else if (item && !item.isHeader && nextStartF - item.lineEndFrame > fps * 3.4) {
+      } else if (
+        item &&
+        !item.isHeader &&
+        nextStartF - item.cueEndFrame > fps * 3.5 &&
+        nextStartF - item.lineEndFrame > fps * 4.5
+      ) {
         const breakStart = item.lineEndFrame + Math.round(fps * 0.7);
         const breakEnd = nextStartF - Math.round(fps * 0.55);
         if (clampedF > breakStart && clampedF < breakEnd) {
@@ -425,9 +437,8 @@ const LyricCodeScene: React.FC<
       };
     };
 
-    const lookBack = 10;
-    const lookAhead = 6;
-    const tau = 4.2;
+    const windowLen = 18;
+    const tau = 5.0;
     let wSum = 0;
     let accShiftX = 0;
     let accShiftY = 0;
@@ -435,9 +446,9 @@ const LyricCodeScene: React.FC<
     let accCharRatio = 0;
     let accEng = 0;
 
-    for (let d = -lookBack; d <= lookAhead; d++) {
-      const w = Math.exp(-Math.abs(d - 2) / tau);
-      const sample = rawCameraSample(frame + d);
+    for (let k = 0; k < windowLen; k++) {
+      const w = Math.exp(-k / tau);
+      const sample = rawCameraSample(frame - k);
       accShiftX += sample.shiftX * w;
       accShiftY += sample.shiftY * w;
       accScrollX += sample.scrollX * w;
@@ -792,7 +803,7 @@ const LyricCodeScene: React.FC<
                   const isActiveLine = idx === activeLineIdx && !item.isHeader;
 
                   const totalLen = item.line.raw.length;
-                  const isCompletedPastLine = idx < activeLineIdx || frame >= item.cueEndFrame;
+                  const isCompletedPastLine = idx < activeLineIdx;
                   const visibleChars =
                     item.isHeader || isCompletedPastLine
                       ? totalLen
